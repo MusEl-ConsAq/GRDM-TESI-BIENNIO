@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayer-Kress 1993: un circuito caotico che suona</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>#c-att svg .ph { display: none; } td.scelto { font-weight: 600; } #tab tr { cursor: pointer; } #tab tr:hover td { background: var(--wash); }</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/mayerkress1993.md</code></p>
+  <h1>Un circuito caotico che suona</h1>
+  <p class="lede">Il circuito di Chua è fatto di pochi componenti e di un resistore che non segue la legge di Ohm. Girando una sola manopola passa da una nota a un rumore. In mezzo ci sono suoni che gli autori paragonano a un fagotto.</p>
+  <p class="fonte">G. Mayer-Kress, I. Choi, N. Weber, R. Bargar e A. Hübler, «Musical Signals from Chua's Circuit», <i>IEEE Trans. Circuits and Systems II</i> 40(10), 1993, pp. 688-695.</p>
+</header>
+<div class="rbar"><div class="wrap rbar-in"><div class="rmain"><label for="R">R</label><input type="range" id="R" data-k="R" data-d="2" data-u=" Ω" min="1780" max="2100" step="0.25"><output></output></div><div id="lett" style="flex:1 1 420px"></div></div></div>
+<main class="wrap">
+<section>
+  <h2>1. L'attrattore e la sua onda</h2>
+  <p class="formula"><i>C</i>₁ d<i>v</i>₁/d<i>t</i> = <i>G</i>(<i>v</i>₂ − <i>v</i>₁) − <i>g</i>(<i>v</i>₁) &nbsp;&nbsp; <i>C</i>₂ d<i>v</i>₂/d<i>t</i> = <i>G</i>(<i>v</i>₁ − <i>v</i>₂) + <i>i</i>₃ &nbsp;&nbsp; <i>L</i> d<i>i</i>₃/d<i>t</i> = −(<i>v</i>₂ + <i>R</i>₀<i>i</i>₃)</p>
+  <p><i>G</i> è 1/<i>R</i>, e <i>g</i> è la corrente nel resistore non lineare. Il suono è la tensione <i>v</i>₁, senza altri filtri né inviluppi. Le piccole oscillazioni sono giri che si allargano; quella grande è il salto che riporta l'orbita all'inizio.</p>
+  <div class="chips">
+    <button class="chip" type="button" data-set='{"R":1925}'>cinque giri: fagotto</button><button class="chip" type="button" data-set='{"R":1985}'>fra due finestre</button><button class="chip" type="button" data-set='{"R":1850}'>caos</button><button class="chip" type="button" data-set='{"R":2030}'>periodo uno</button><button class="chip" type="button" data-set='{"R":2090}'>si spegne</button>
+  </div>
+  <div class="card"><div class="duo">
+    <div><h3>Lo spazio delle fasi</h3><p class="sub">Tensione v₁ in orizzontale, v₂ in verticale.</p><div class="chart" id="c-att"></div></div>
+    <div><h3>Il resistore non lineare</h3><p class="sub">Corrente contro tensione. I punti in cui la retta si spezza non sono simmetrici: da questa asimmetria, dicono gli autori, nasce il fagotto.</p><div class="chart" id="c-g" tabindex="0"></div></div></div>
+    <h3>L'onda</h3><div class="chart" id="c-ond"></div><h3>Lo spettro</h3><div class="chart" id="c-spe" tabindex="0"></div><dl class="read" id="read-a"></dl></div>
+</section>
+<section>
+  <h2>2. La scala del fagotto</h2>
+  <p>Aumentando la resistenza si aggiunge un giro alla volta fra un salto e l'altro: gli autori la chiamano sequenza di <strong>aggiunta di periodo</strong>. Ogni giro in più allunga il ciclo, e l'altezza scende. Non sono i rapporti interi della scala armonica: il terzo suono ha il doppio delle oscillazioni del primo, ma non sta un'ottava sotto. Dai numeri della figura 3 (243 e 132 Hz) manca circa un semitono e mezzo. Il testo dell'articolo dice invece un'ottava più un tono, che è la distanza fra il primo suono e il quarto.</p>
+  <div class="card"><div class="tablebox"><table id="tab"><thead><tr><th>giri per ciclo</th><th>R nell'articolo</th><th>altezza nell'articolo</th><th>R qui</th><th>altezza misurata qui</th></tr></thead><tbody></tbody></table></div><div class="chart" id="c-fag"></div><div id="l-fag"></div></div>
+  <p class="note">Clicca una riga per sentirla da sola nella sezione 1. Le resistenze sono più alte di quelle dell'articolo: gli autori segnalano lo stesso scarto, di alcuni punti percentuali, fra il loro circuito e la loro simulazione. Degli altri suoni della figura 3 (otto, nove e dieci giri) qui ho trovato solo finestre strettissime, e li ho lasciati fuori.</p>
+</section>
+<section>
+  <h2>3. Da che parte lo guardi</h2>
+  <p>L'orbita vive in tre dimensioni, ma il suono ne ha una. Scegliere l'angolo da cui proiettarla vuol dire dosare oscillazioni piccole e grandi, cioè scegliere un timbro. L'altezza non cambia.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="ang">da v₁ a i₃</label><input type="range" id="ang" data-k="ang" data-u="°" min="0" max="180" step="1"><output></output></div></div>
+  <div class="card"><div class="chart" id="c-pro"></div><div id="l-pro"></div><dl class="read" id="read-p"></dl></div>
+</section>
+<section>
+  <h2>4. Il suono del cadere in un punto</h2>
+  <p>Alla scienza interessa dove un sistema finisce; alla musica anche come ci arriva, scrivono gli autori. Quando c'è un punto che attira, l'orbita ci cade a spirale: la spirale è un suono che si smorza, simile a una percussione. La partenza e la resistenza ne decidono durata e timbro. Qui i punti che attirano sono due, uno positivo e uno negativo: a parità di resistenza, è la partenza a scegliere in quale cadere.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="Rp">R</label><input type="range" id="Rp" data-k="Rp" data-d="1" data-u=" Ω" min="2045" max="2150" step="0.5"><output></output></div>
+    <div class="ctl"><label class="lab" for="p1">v₁ iniziale</label><input type="range" id="p1" data-k="p1" data-d="1" data-u=" V" min="-7" max="4" step="0.1"><output></output></div>
+    <div class="ctl"><label class="lab" for="p2">v₂ iniziale</label><input type="range" id="p2" data-k="p2" data-d="1" data-u=" V" min="-4" max="4" step="0.1"><output></output></div>
+  </div>
+  <div class="card"><div class="chart" id="c-per"></div><div id="l-per"></div><dl class="read" id="read-c"></dl></div>
+</section>
+<section>
+  <h2>5. Muovere la resistenza mentre suona</h2>
+  <p>Gli autori hanno costruito un resistore comandato dal computer, più veloce delle frequenze udibili. Nella figura 1 lo fanno oscillare a 300 Hz con ampiezza crescente: se cambia troppo in fretta, l'attrattore non viene mai raggiunto e si ascolta solo il transitorio.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="fm">oscillazione di R</label><input type="range" id="fm" data-k="fm" data-log="0.5,1000" data-u=" Hz" data-d="1"><output></output></div>
+    <div class="ctl"><label class="lab" for="am">ampiezza finale</label><input type="range" id="am" data-k="am" data-u=" Ω" min="0" max="400" step="5"><output></output></div>
+    <div class="ctl"><label class="lab" for="Rm">attorno a</label><input type="range" id="Rm" data-k="Rm" data-u=" Ω" min="1800" max="2300" step="5"><output></output></div>
+  </div>
+  <div class="card"><div class="chart" id="c-mod"></div><div id="l-mod"></div></div>
+  <p class="foot">Circuito simulato in questa pagina con i valori dell'articolo e due correzioni: il segno meno nella terza equazione, che manca nel testo stampato e senza il quale l'orbita esplode, e <i>R</i>₀ = 6,6 Ω invece di 66. Con 66 la sequenza del fagotto non l'ho trovata, con 6,6 sì. La pendenza del resistore oltre le ultime spezzate è letta dalla figura 2. I valori esatti della modulazione non sono nell'articolo.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, lg = Math.log10;
+  const S = { R: 1925, ang: 0, Rp: 2058, p1: -6, p2: -1, fm: 300, am: 200, Rm: 2000 };
+  const FAG = [[2, 1695, 243, 1832.5], [3, 1712, 169, 1874.5], [4, 1737, 132, 1902], [5, 1757, 108, 1925], [6, 1773, 91, 1947], [7, 1788, 78, 1967.5]];
+  const NOMI = ['do', 'do♯', 're', 'mi♭', 'mi', 'fa', 'fa♯', 'sol', 'la♭', 'la', 'si♭', 'si'], nota = f => { const m = Math.round(69 + 12 * Math.log2(f / 440)); return NOMI[m % 12] + (Math.floor(m / 12) - 1); };
+  const fin = b => Suono.rifinisci([Suono.senzaContinua(Float32Array.from(b))])[0];
+  /* picchi per ciclo e altezza, dai massimi dell'onda */
+  function ciclo(x) {
+    const pk = []; let lo = Infinity, hi = -Infinity; for (let i = 1; i < x.length - 1; i++) if (x[i] > x[i - 1] && x[i] >= x[i + 1]) { pk.push(i); lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
+    let a = Infinity, z = -Infinity; for (const v of x) { if (v < a) a = v; if (v > z) z = v; } if (z - a < 0.02 || pk.length < 6) return { fermo: true, v: x[x.length - 1] };
+    const tol = 0.02 * Math.max(0.05, hi - lo) + 0.01; for (let p = 1; p <= 20; p++) { let ok = pk.length > 3 * p; for (let i = 0; i + p < pk.length && ok; i++) if (Math.abs(x[pk[i + p]] - x[pk[i]]) > tol) ok = false; if (ok) { const n = Math.floor((pk.length - 1) / p); return { p, f: SR * n / (pk[n * p] - pk[0]) }; } } return { caos: true, f: SR * (pk.length - 1) / (pk[pk.length - 1] - pk[0]) };
+  }
+  const onda = (id, b, da, n, h, unita) => { const o = { h, xd: [0, n / SR * 1000], yd: null, xt: tacche(0, n / SR * 1000, 4), xf: v => it(v, 0), yt: [0], yf: () => '0', xl: 'millisecondi', m: { t: 8 } }; let m = 0.001, lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { lo = Math.min(lo, b[da + i]); hi = Math.max(hi, b[da + i]); } m = Math.max(0.01, (hi - lo) * 0.05); o.yd = [Math.min(0, lo) - m, Math.max(0, hi) + m]; if (unita) { o.yt = [...new Set([lo, 0, hi].map(v => +v.toFixed(1)))]; o.yf = v => it(v, 1); o.yl = unita; o.m = { t: 22 }; } G.tela($(id), o, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / SR * 1000), p.Y(b[da + i])); c.stroke(); }, '', [], 'Forma d’onda'); };
+  /* ---- 1 e 3 ---- */
+  let D = null, out = null; const N1 = 4 * SR;
+  function simula() { D = M.chua(S.R, N1, null, 20000); D.c = ciclo(D.v1.subarray(0, SR)); out = fin(D.v1); }
+  function disegna1() {
+    const n = 22050, x = D.v1, y = D.v2, est = v => { let a = Infinity, z = -Infinity; for (let i = 0; i < n; i++) { if (v[i] < a) a = v[i]; if (v[i] > z) z = v[i]; } const m = Math.max(0.3, (z - a) * 0.06); return [a - m, z + m]; }, X = est(x), Y = est(y);
+    G.tela($('c-att'), { h: 280, xd: X, yd: Y, xt: tacche(X[0], X[1], 2), yt: tacche(Y[0], Y[1], 2), xf: v => it(v, 1), yf: v => it(v, 1), xl: 'v₁, volt', yl: 'v₂, volt' }, (c, p) => { c.strokeStyle = G.col('--series'); c.globalAlpha = 0.5; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(x[i]), p.Y(y[i])); c.stroke(); }, '', [], 'Attrattore');
+    const V = tacche(-9, 3.6, 300), pg = plot($('c-g'), { h: 240, xd: [-9.2, 3.8], yd: [-1.6, 3.8], xt: [-8, -6, -4, -2, 0, 2], yt: [-1, 0, 1, 2, 3], xl: 'volt', yl: 'milliampere' }), P = V.map(v => [pg.X(v), pg.Y(M.chuaG(v) * 1000)]).filter(a => a[1] > pg.m.t - 4), cr = M.CH;
+    mount($('c-g'), pg, poly('ln', P) + [cr.h1, cr.b1, cr.b2, cr.h2].map(v => '<circle class="dot2" r="4.5" cx="' + q(pg.X(v)) + '" cy="' + q(pg.Y(M.chuaG(v) * 1000)) + '"/>').join(''), [cr.h1, cr.b1, cr.b2, cr.h2].map(v => ({ x: q(pg.X(v)), y: q(pg.Y(M.chuaG(v) * 1000)), v: it(v, 2) + ' V', s: 'punto di spezzata · ' + it(M.chuaG(v) * 1000, 2) + ' mA' })), 'Caratteristica del resistore non lineare');
+    onda('c-ond', x, 0, Math.round(0.068 * SR), 180, 'volt');
+    const s = Suono.spettroMedio(out, 16384), hz = k => k * SR / 16384, ps = plot($('c-spe'), { h: 160, xd: [lg(30), lg(12000)], yd: [-80, 0], xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lg), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], xl: 'Hz', yl: 'dB' }), mm = new Map(); for (let k = 12; hz(k) < 12000; k++) { const a = Math.round(ps.X(lg(hz(k)))), v = Math.max(-80, 20 * lg(s[k] + 1e-9)); if (!mm.has(a) || mm.get(a)[0] < v) mm.set(a, [v, hz(k)]); } const L = [...mm].sort((a, b) => a[0] - b[0]);
+    mount($('c-spe'), ps, poly('ln" style="stroke-width:1.3', L.map(([a, v]) => [a, ps.Y(v[0])])), L.map(([a, v]) => ({ x: a, y: q(ps.Y(v[0])), v: Math.round(v[1]) + ' Hz', s: it(v[0], 0) + ' dB' })), 'Spettro');
+    const c = D.c; fillRead('read-a', c.fermo ? [['esito', 'fermo a ' + it(c.v, 2) + ' V: silenzio']] : c.caos ? [['esito', 'nessun ciclo fino a 20 massimi'], ['oscillazioni piccole', it(c.f, 0) + ' al secondo']] : [['massimi per ciclo', String(c.p)], ['altezza', it(c.f, 1) + ' Hz'], ['nota più vicina', nota(c.f)]]);
+  }
+  const l1 = Suono.lettore($('lett'), { nome: 'chua', ciclo: false, rendi: () => [out] });
+  let pr = null; function proietta() { const a = S.ang * Math.PI / 180, n = N1, sc = v => { let m = 0, e = 0; for (const x of v) m += x / n; for (const x of v) e += (x - m) ** 2 / n; return [m, Math.sqrt(e) || 1]; }, [m1, s1] = sc(D.v1), [m3, s3] = sc(D.i3), o = new Float32Array(n), vivo = !D.c.fermo; for (let i = 0; i < n && vivo; i++) o[i] = Math.cos(a) * (D.v1[i] - m1) / s1 + Math.sin(a) * (D.i3[i] - m3) / s3; pr = Suono.rifinisci([o])[0]; onda('c-pro', pr, Math.round(0.2 * SR), Math.round(0.05 * SR), 150); const c = vivo ? Suono.centroide(pr, SR, 8192) : 0; fillRead('read-p', [['proiezione', S.ang === 0 ? 'solo v₁' : S.ang === 90 ? 'solo i₃' : S.ang === 180 ? 'v₁ rovesciata' : it(Math.cos(a), 2) + ' · v₁ + ' + it(Math.sin(a), 2) + ' · i₃'], ['baricentro dello spettro', it(c, 0) + ' Hz']]); }
+  const l3 = Suono.lettore($('l-pro'), { nome: 'chua-proiezione', ciclo: true, rendi: () => [pr] });
+  /* ---- 2 ---- */
+  const fag = FAG.map(a => { const x = M.chua(a[3], SR, null, 40000).v1; return { a, x, c: ciclo(x) }; });
+  fag.forEach(({ a, c }) => { const tr = document.createElement('tr'); [[a[0]], [a[1] + ' Ω'], [a[2] + ' Hz'], [it(a[3], 1) + ' Ω'], [it(c.f, 1) + ' Hz · ' + nota(c.f)]].forEach(t => { const td = document.createElement('td'); td.className = 'num'; td.textContent = t[0]; tr.appendChild(td); }); tr.addEventListener('click', () => { S.R = a[3]; agg(); cambia(['R']); l1.suona(0); }); $('tab').tBodies[0].appendChild(tr); });
+  function disegnaFag() { const n = Math.round(0.068 * SR); G.tela($('c-fag'), { h: 380, xd: [0, 68], yd: [0, 6], xt: [0, 20, 40, 60], yt: [], xl: 'millisecondi', m: { l: 60, t: 6 } }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1.2; fag.forEach(({ x }, k) => { const y0 = 5 - k; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / SR * 1000), p.Y(y0 + 0.1 + 0.8 * (x[i] + 8) / 10)); c.stroke(); }); }, '', [], 'I sei suoni di fagotto'); const sv = $('c-fag').querySelector('svg'), p = $('c-fag')._p; sv.insertAdjacentHTML('beforeend', fag.map((f, k) => '<text x="4" y="' + q(p.Y(5.5 - k)) + '" dy="0.3em">' + f.a[0] + ' giri</text>').join('')); }
+  const l2 = Suono.lettore($('l-fag'), { nome: 'chua-fagotto', rendi: () => { const d = 0.7, o = new Float32Array(Math.round((fag.length * d + 0.1) * SR)); fag.forEach(({ x }, k) => { const n = Math.round(d * SR), b = Suono.senzaContinua(x.slice(0, n)); for (let i = 0; i < n; i++) o[k * n + i] = b[i] * Math.min(1, i / 400, (n - i) / 2500); }); return Suono.rifinisci([o]); } });
+  /* ---- 4 ---- */
+  let per = null; function percuoti() { const n = SR, x = M.chua(S.Rp, n, [S.p1, S.p2, 0], 0).v1, f = x[n - 1]; let a = 0, t = n; for (let i = 0; i < n; i++) a = Math.max(a, Math.abs(x[i] - f)); let vivo = 0; for (let i = n - 2000; i < n; i++) vivo = Math.max(vivo, Math.abs(x[i] - f)); for (let i = n - 1; i >= 0; i--) if (Math.abs(x[i] - f) > a / 1000) { t = i; break; } const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = x[i] - f; per = { o: Suono.rifinisci([o])[0], x }; onda('c-per', x, 0, Math.round(0.4 * SR), 180, 'volt'); let g = 0; for (let i = 1; i < t; i++) if ((x[i - 1] - f) < 0 && (x[i] - f) >= 0) g++; fillRead('read-c', vivo > 0.02 ? [['esito', 'non si spegne: qui c’è ancora un’oscillazione']] : [['si spegne in', it(t / SR * 1000, 0) + ' ms (a un millesimo)'], ['altezza media', it(g / (t / SR), 0) + ' Hz'], ['finisce a', it(f, 2) + ' V']]); }
+  const l4 = Suono.lettore($('l-per'), { nome: 'chua-percussione', ciclo: true, rendi: () => [per.o] });
+  /* ---- 5 ---- */
+  let mod = null; function modula() { const n = 2 * SR; mod = fin(M.chua(t => Math.max(900, S.Rm + S.am * (t / 2) * Math.sin(2 * Math.PI * S.fm * t)), n, null, 2000).v1); G.tela($('c-mod'), { h: 220, xd: [0, 2], yd: [0, 1], xt: [0, 0.5, 1, 1.5, 2], xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, mod, 40, 12000), '', [], 'Spettrogramma'); }
+  const l5 = Suono.lettore($('l-mod'), { nome: 'chua-resistenza-mossa', rendi: () => [mod], tempo: t => G.cursore($('c-mod'), t) });
+  const g1 = G.ritardato(() => { simula(); disegna1(); proietta(); l1.sporca(); l3.sporca(); }, 60), g4 = G.ritardato(() => { percuoti(); l4.sporca(); }, 50), g5 = G.ritardato(() => { modula(); l5.sporca(); }, 120);
+  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('R')) g1(); if (ha('ang')) { proietta(); l3.sporca(); } if (ha('Rp', 'p1', 'p2')) g4(); if (ha('fm', 'am', 'Rm')) g5(); }
+  const agg = G.lega(S, cambia), tutto = () => { disegna1(); disegnaFag(); proietta(); percuoti(); modula(); }; simula(); tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>

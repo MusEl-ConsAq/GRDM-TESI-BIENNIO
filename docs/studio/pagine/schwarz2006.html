@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schwarz 2006: la sintesi concatenativa</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+#c-cor, #c-sel { cursor: crosshair; touch-action: none; } #c-cor svg .ph, #c-sel svg .ph, #c-cao svg .ph { display: none; }
+svg .un { fill: var(--ref); opacity: .55; } svg .usa { fill: var(--series); stroke: var(--surface); stroke-width: 1; } svg .ber { fill: none; stroke: var(--series2); stroke-width: 2.5; stroke-linejoin: round; } svg .salto { fill: none; stroke: var(--series); stroke-width: 1; opacity: .45; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/schwarz2006.md</code></p>
+  <h1>Comporre scegliendo suoni da un dizionario</h1>
+  <p class="lede">La sintesi concatenativa taglia registrazioni in unità, le descrive con dei numeri e le rimette in fila scegliendo quelle più vicine a un bersaglio. Qui costruisci un piccolo sistema completo. Poi, al posto del bersaglio, ci metti una mappa caotica.</p>
+  <p class="fonte">Diemo Schwarz, «Concatenative Sound Synthesis: The Early Years», <i>Journal of New Music Research</i> 35(1), 2006, pp. 3-22.</p>
+</header>
+<main class="wrap">
+<section>
+  <h2>1. Il corpus: unità e descrittori</h2>
+  <p>Ogni punto è un pezzetto di suono. In orizzontale quanto è brillante (il centroide, cioè il baricentro dello spettro), in verticale quanto è forte. <strong>Clicca un punto per ascoltarlo</strong>: suoni vicini qui dovrebbero somigliarsi. Se non succede, mancano dei descrittori.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><button class="btn" type="button" id="finto" hidden>Torna al corpus di prova</button><div class="ctl"><label class="lab" for="uni">durata dell'unità</label><input type="range" id="uni" data-k="uni" data-log="50,500" data-u=" ms"><output></output></div></div>
+  <div class="card"><div class="chart" id="c-cor" tabindex="0"></div><dl class="read" id="read-k"></dl><div id="l-cor"></div><p class="sub" id="t-cor"></p></div>
+</section>
+<section>
+  <h2>2. Il bersaglio e la scelta</h2>
+  <p>Il bersaglio è una linea nello stesso piano, percorsa nel tempo: <strong>disegnala trascinando</strong>. A ogni passo il sistema cerca un'unità. Conta quanto è lontana dal bersaglio (equazione 1) e quanto è brusca la giunta con quella di prima (equazione 3).</p>
+  <p class="formula"><i>C</i><sup>t</sup>(<i>u</i>, <i>t</i>) = Σ<sub>k</sub> <i>w</i><sub>k</sub> <i>C</i><sub>k</sub>(<i>u</i>, <i>t</i>) &nbsp;&nbsp;&nbsp; <i>C</i><sup>c</sup>(<i>u</i><sub>i</sub>, <i>u</i><sub>j</sub>) = Σ<sub>k</sub> <i>w</i><sub>k</sub> <i>C</i><sub>k</sub>(<i>u</i><sub>i</sub>, <i>u</i><sub>j</sub>)</p>
+  <div class="controls">
+    <div class="ctl"><span class="lab">scelta</span><span class="seg" role="radiogroup" aria-label="Algoritmo"><input type="radio" name="alg" id="a1" data-k="alg" value="loc"><label for="a1">locale: la più vicina</label><input type="radio" name="alg" id="a2" data-k="alg" value="glo"><label for="a2">globale: il cammino migliore</label></span></div>
+    <div class="ctl"><label class="lab" for="wc">peso della brillantezza</label><input type="range" id="wc" data-k="wc" data-d="1" min="0" max="3" step="0.1"><output></output></div>
+    <div class="ctl"><label class="lab" for="wl">peso del livello</label><input type="range" id="wl" data-k="wl" data-d="1" min="0" max="3" step="0.1"><output></output></div>
+    <div class="ctl" id="box-wg"><label class="lab" for="wg">peso delle giunte</label><input type="range" id="wg" data-k="wg" data-d="1" min="0" max="10" step="0.1"><output></output></div>
+    <div class="ctl" id="box-div"><label class="lab" for="div">non ripetere le ultime</label><input type="range" id="div" data-k="div" min="0" max="20" step="1"><output></output></div>
+    <div class="ctl"><label class="lab" for="nt">passi del bersaglio</label><input type="range" id="nt" data-k="nt" min="10" max="150" step="1"><output></output></div>
+  </div>
+  <div class="card"><div class="key"><span><i class="k-ser2"></i>bersaglio</span><span><i class="k-dot"></i>unità scelte</span></div><div class="chart" id="c-sel"></div><div id="l-sel"></div>
+    <h3>Da che punto del corpus viene ogni unità</h3><p class="sub">Tratti che salgono dritti: unità che erano già consecutive, quindi giunte naturali.</p><div class="chart" id="c-lin" tabindex="0"></div><dl class="read" id="read-s"></dl></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con la scelta globale alza il peso delle giunte: compaiono tratti consecutivi sempre più lunghi, e il bersaglio viene seguito peggio. È il compromesso di ogni sistema.</li>
+    <li>Passa a locale senza divieto di ripetere: con un bersaglio quasi fermo la stessa unità torna di continuo.</li>
+    <li>Porta a zero il peso del livello: il sistema segue solo la brillantezza, e il volume va dove capita.</li></ol></div>
+</section>
+<section>
+  <h2>3. Al posto del bersaglio, una mappa caotica</h2>
+  <p>È l'idea di partenza della tesi, e non viene da Schwarz. Due modi. <strong>Indice</strong>: le unità sono in fila dalla più scura alla più brillante, e la mappa sceglie il numero d'ordine. <strong>Traiettoria</strong>: una mappa a due variabili si muove nel piano dei descrittori, e a ogni passo suona l'unità più vicina.</p>
+  <div class="controls">
+    <div class="ctl"><span class="lab">modo</span><span class="seg" role="radiogroup" aria-label="Modo"><input type="radio" name="modo" id="m1" data-k="modo" value="log"><label for="m1">indice: logistica</label><input type="radio" name="modo" id="m2" data-k="modo" value="hen"><label for="m2">traiettoria: Hénon</label><input type="radio" name="modo" id="m3" data-k="modo" value="sta"><label for="m3">traiettoria: mappa standard</label></span></div>
+    <div class="ctl" data-m="log"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="2.8" max="4" step="0.001"><output></output></div>
+    <div class="ctl" data-m="hen"><label class="lab" for="A">A</label><input type="range" id="A" data-k="A" data-d="3" min="0.2" max="1.4" step="0.001"><output></output></div>
+    <div class="ctl" data-m="sta"><label class="lab" for="K">K</label><input type="range" id="K" data-k="K" data-d="2" min="0" max="4" step="0.01"><output></output></div>
+    <div class="ctl"><span class="lab">ordine</span><span class="seg" role="radiogroup" aria-label="Ordine"><input type="radio" name="mis" id="o1" data-k="mis" value="mappa"><label for="o1">della mappa</label><input type="radio" name="mis" id="o2" data-k="mis" value="caso"><label for="o2">stesse unità rimescolate</label></span></div>
+  </div>
+  <div class="chips"><button class="chip" type="button" data-set='{"modo":"log","r":3.5}'>quattro unità</button><button class="chip" type="button" data-set='{"modo":"log","r":3.6}'>due zone</button><button class="chip" type="button" data-set='{"modo":"log","r":3.9}'>tutto il dizionario</button><button class="chip" type="button" data-set='{"modo":"hen","A":1.4}'>attrattore di Hénon</button><button class="chip" type="button" data-set='{"modo":"sta","K":1.1}'>zone che cambiano</button></div>
+  <div class="card"><div class="chart" id="c-cao"></div><div id="l-cao"></div><h3>L'ordine nel tempo</h3><p class="sub" id="s-tem"></p><div class="chart" id="c-tem" tabindex="0"></div><dl class="read" id="read-c"></dl></div>
+  <p class="note">«Stesse unità rimescolate» è il controllo: usa ogni unità lo stesso numero di volte, ma senza la mappa. Se all'ascolto le due versioni si equivalgono, conta solo quali suoni escono e non come si susseguono.</p>
+  <div class="card"><h3>Portarlo in PGE</h3><p class="sub">Il modo «indice» si può provare nel motore: salva il dizionario ordinato come un solo file audio e leggilo con questa mappa.</p><div class="controls"><button class="btn" type="button" id="salva">Salva il dizionario ordinato (WAV)</button></div><pre class="yaml" id="yaml"></pre></div>
+</section>
+<section>
+  <h2>4. Dove sta questo fra i metodi del 2006</h2>
+  <p>Schwarz mette i sistemi in un piano: in orizzontale quanto è strutturata l'analisi, in verticale quanto è automatica la scelta. In grassetto i due più vicini al lavoro della tesi.</p>
+  <div class="card"><div class="tablebox"><table><thead><tr><th>scelta</th><th>analisi a mano</th><th>somiglianza fra spettri</th><th>somiglianza fra segmenti</th><th>descrittori ad alto livello</th></tr></thead><tbody>
+    <tr><td>automatica</td><td></td><td></td><td></td><td class="testo">Caterpillar, Musical Mosaicing, Audio Analogies, Ringomatic</td></tr>
+    <tr><td>con bersaglio</td><td></td><td class="testo">Input Driven Resynthesis</td><td class="testo">MATConcat, Directed Soundtracks, Soundmosaicing</td><td class="testo">MPEG-7 Audio Mosaics, SoundSpotter</td></tr>
+    <tr><td>stocastica</td><td></td><td class="testo">La Légende des siècles, Sound Clustering</td><td class="testo">Granuloop, Soundscapes</td><td class="testo">NAG</td></tr>
+    <tr><td>fissa</td><td class="testo">Let them sing it for you, <strong>sintesi granulare</strong>, campionatori</td><td></td><td></td><td class="testo"><strong>CataRT</strong>, frelia, MoSievius, Musescape, Synful, VSL</td></tr>
+    <tr><td>a mano</td><td class="testo">phrase sampling, Plunderphonics, musique concrète</td><td></td><td></td><td></td></tr></tbody></table></div>
+    <p class="sub">La sintesi granulare sta in basso a sinistra: nessuna analisi, e la scelta è solo una posizione nel file. Una mappa caotica su un dizionario descritto starebbe, secondo me, nella riga «stocastica», con una differenza: è deterministica.</p></div>
+  <p class="foot">Le equazioni sono quelle dell'articolo con due soli descrittori, distanza normalizzata sulla deviazione standard e senza il contesto (equazione 2). La scelta globale usa l'algoritmo di Viterbi; sopra le 400 unità tiene solo le 100 candidate più vicine a ogni passo. Il corpus di prova è sintetico. I file che carichi restano sul tuo computer.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script><script src="../comune/corpus.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, C = Corpus, NC = 120, PI2 = 2 * Math.PI;
+  const S = { uni: 100, alg: 'glo', wc: 1, wl: 1, wg: 1, div: 0, nt: 80, modo: 'log', r: 3.9, A: 1.4, K: 1.1, mis: 'mappa' }, hz = c => 50 * Math.pow(2, c);
+  let src = C.finto().b, mio = false, K, ord, tr = null, sel = [], ber = [];
+  function analizza() { K = C.analizza(src, S.uni / 1000); ord = K.U.map(u => u.i).sort((a, b) => K.U[a].c - K.U[b].c); if (!tr) { const [c0, c1] = K.rc, [l0, l1] = K.rl; tr = tacche(0, 1, 60).map(t => [c0 + (c1 - c0) * (0.15 + 0.7 * t), l0 + (l1 - l0) * (0.55 + 0.35 * Math.sin(5 * t))]); } }
+  const assi = h => { const mc = (K.rc[1] - K.rc[0]) * 0.04 + 0.05, ml = (K.rl[1] - K.rl[0]) * 0.05 + 0.5, xd = [K.rc[0] - mc, K.rc[1] + mc], yd = [K.rl[0] - ml, K.rl[1] + ml]; return { h, xd, yd, xt: ($('c-cor').clientWidth < 520 ? [100, 1000, 10000] : [100, 200, 500, 1000, 2000, 5000, 10000]).map(f => Math.log2(f / 50)).filter(v => v > xd[0] && v < xd[1]), xf: v => Math.round(hz(v)) + ' Hz', yt: tacche(Math.ceil(yd[0] / 5) * 5, Math.floor(yd[1] / 5) * 5, 2), yf: v => Math.round(v) + '', xl: 'centroide', yl: 'livello, dB' }; };
+  const fondo = p => K.U.map(u => '<circle class="un" r="2.6" cx="' + q(p.X(u.c)) + '" cy="' + q(p.Y(u.l)) + '"/>').join('');
+  const punti = (p, f) => K.U.map(u => ({ x: q(p.X(u.c)), y: q(p.Y(u.l)), v: 'unità ' + (u.i + 1), s: Math.round(hz(u.c)) + ' Hz · ' + it(u.l, 0) + ' dB · a ' + it(u.d / SR, 1) + ' s', i: u.i }));
+  /* ---- 1 ---- */
+  let una = 0; function disegnaCor() { const o = assi(340), p = plot($('c-cor'), o); mount($('c-cor'), p, fondo(p) + '<circle class="dot2" r="6" cx="' + q(p.X(K.U[una].c)) + '" cy="' + q(p.Y(K.U[una].l)) + '"/>', punti(p), 'Le unità nel piano dei descrittori', 'xy'); fillRead('read-k', [['unità', String(K.U.length)], ['durata del corpus', it(src.length / SR, 1) + ' s'], ['centroide', Math.round(hz(K.rc[0])) + '–' + Math.round(hz(K.rc[1])) + ' Hz'], ['livello', it(K.rl[0], 0) + ' … ' + it(K.rl[1], 0) + ' dB']]); $('t-cor').textContent = mio ? 'Il tuo suono, tagliato in pezzi uguali.' : 'Il corpus di prova: 32 secondi di sinusoidi, suoni armonici, FM e rumori, in 40 frasi di otto unità da 100 ms.'; }
+  const l1 = Suono.lettore($('l-cor'), { nome: 'unita', rendi: () => Suono.rifinisci([C.concatena(src, K, [una], 0.005)]) });
+  $('c-cor').addEventListener('click', () => { const i = $('c-cor')._i; if (i < 0) return; una = i; disegnaCor(); l1.ferma(); l1.sporca(); l1.suona(0); });
+  /* ---- 2 ---- */
+  function bersaglio() { const L = [0]; for (let i = 1; i < tr.length; i++) L.push(L[i - 1] + Math.hypot((tr[i][0] - tr[i - 1][0]) / K.cs, (tr[i][1] - tr[i - 1][1]) / K.ls) + 1e-6); const T = L[L.length - 1]; ber = tacche(0, 1, S.nt - 1).map(u => { const s = u * T; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const f = (s - L[i - 1]) / (L[i] - L[i - 1]); return { c: tr[i - 1][0] + (tr[i][0] - tr[i - 1][0]) * f, l: tr[i - 1][1] + (tr[i][1] - tr[i - 1][1]) * f }; }); }
+  function scegli() { bersaglio(); sel = S.alg === 'loc' ? C.locale(K, ber, S.wc, S.wl, Math.min(S.div, K.U.length - 1)) : C.viterbi(K, ber, S.wc, S.wl, S.wg, K.U.length > 400 ? 100 : 0); }
+  const usate = (p, s) => [...new Set(s)].map(i => '<circle class="usa" r="4.5" cx="' + q(p.X(K.U[i].c)) + '" cy="' + q(p.Y(K.U[i].l)) + '"/>').join('');
+  function disegnaSel() {
+    $('box-wg').hidden = S.alg === 'loc'; $('box-div').hidden = S.alg !== 'loc'; const o = assi(360), p = plot($('c-sel'), o); mount($('c-sel'), p, fondo(p) + poly('salto', sel.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + poly('ber', tr.map(a => [p.X(a[0]), p.Y(a[1])])) + usate(p, sel), [], 'Bersaglio e unità scelte', 'xy'); linea('c-lin', sel, i => i, K.U.length, 'posizione nel corpus', i => 'unità ' + (i + 1));
+    const c = C.costo(K, ber, sel, S.wc, S.wl, 1); let cons = 0; sel.forEach((u, j) => { if (j && u === sel[j - 1] + 1) cons++; }); fillRead('read-s', [['distanza media dal bersaglio', it(c.bersaglio / sel.length, 2)], ['salto medio alle giunte', it(c.giunte / Math.max(1, sel.length - 1), 2)], ['giunte già naturali', cons + ' su ' + (sel.length - 1)], ['unità diverse', new Set(sel).size + ' in ' + sel.length + ' passi']]);
+  }
+  function linea(id, s, f, N, yl, eti) { const p = plot($(id), { h: 190, xd: [0, s.length], yd: [0, N], xt: tacche(0, s.length, 4), xf: v => Math.round(v), yt: [0, N / 2, N], yf: v => Math.round(v), xl: 'passo', yl }), w = (p.w - p.m.l - p.m.r) / s.length; mount($(id), p, s.map((u, j) => '<rect class="bar" x="' + q(p.X(j)) + '" y="' + q(p.Y(f(u) + 0.5) - 2) + '" width="' + q(Math.max(2, w - 0.5)) + '" height="4" rx="1.5"/>').join(''), s.map((u, j) => ({ x: q(p.X(j + 0.5)), y: q(p.Y(f(u) + 0.5)), v: eti(u), s: 'passo ' + (j + 1) + ' · ' + Math.round(hz(K.U[u].c)) + ' Hz · ' + it(K.U[u].l, 0) + ' dB' })), yl); }
+  const passo = (t, s) => t === null ? null : Math.min(s.length - 1, Math.floor(t / (K.U[0].n / SR)));
+  const l2 = Suono.lettore($('l-sel'), { nome: 'concatenativa', rendi: () => Suono.rifinisci([C.concatena(src, K, sel)]), tempo: t => { const j = passo(t, sel); G.cursore($('c-lin'), j === null ? null : j + 0.5); if (j === null) G.cursore($('c-sel'), null); else G.cursore($('c-sel'), K.U[sel[j]].c, K.U[sel[j]].l); } });
+  { const h = $('c-sel'); let d = null; const dove = e => { const r = h.getBoundingClientRect(), p = h._p; return [Math.min(p.w - p.m.r, Math.max(p.m.l, e.clientX - r.left)), Math.min(p.h - p.m.b, Math.max(p.m.t, e.clientY - r.top))]; };
+    h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); d = [dove(e)]; }); h.addEventListener('pointermove', e => { if (!d) return; const m = dove(e), u = d[d.length - 1]; if (Math.hypot(m[0] - u[0], m[1] - u[1]) > 3) { d.push(m); h.querySelector('.ber').setAttribute('points', d.map(a => a.join(',')).join(' ')); } });
+    h.addEventListener('pointerup', () => { const p = h._p; if (d && d.length > 2) { tr = d.map(a => [p.invX(a[0]), p.invY(a[1])]); scegli(); disegnaSel(); l2.sporca(); } d = null; }); h.addEventListener('pointercancel', () => { d = null; }); }
+  /* ---- 3 ---- */
+  let cao = [], via = null;
+  function caos() {
+    const N = K.U.length; via = null; if (S.modo === 'log') cao = M.orbita(M.logistica, 0.3, S.r, NC, 300).map(x => ord[Math.min(N - 1, Math.floor(N * x))]);
+    else { let s = S.modo === 'hen' ? [0.1, 0.1] : [0.3, 0.3]; if (S.modo === 'hen') for (let i = 0; i < 300; i++) s = M.henon(s, S.A, 0.3); via = []; for (let i = 0; i < NC; i++) { s = S.modo === 'hen' ? M.henon(s, S.A, 0.3) : M.standard(s, S.K); const u = S.modo === 'hen' ? [(s[0] + 1.3) / 2.6, (s[1] + 0.39) / 0.78] : [s[1] / PI2, s[0] / PI2]; via.push({ c: K.rc[0] + (K.rc[1] - K.rc[0]) * u[0], l: K.rl[0] + (K.rl[1] - K.rl[0]) * u[1] }); } cao = C.locale(K, via, 1, 1, 0); }
+    if (S.mis === 'caso') { const rn = Suono.caso(5); for (let i = cao.length - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [cao[i], cao[j]] = [cao[j], cao[i]]; } }
+  }
+  const posto = () => { const o = new Int32Array(ord.length); ord.forEach((u, k) => { o[u] = k; }); return o; };
+  function disegnaCao() {
+    document.querySelectorAll('[data-m]').forEach(e => { e.hidden = e.dataset.m !== S.modo; }); const p = plot($('c-cao'), assi(340)); mount($('c-cao'), p, fondo(p) + poly('salto', cao.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + (via && S.mis === 'mappa' ? via.map(v => '<circle r="2" cx="' + q(p.X(v.c)) + '" cy="' + q(p.Y(v.l)) + '" style="fill:var(--series2)"/>').join('') : '') + usate(p, cao), [], 'Unità scelte dalla mappa', 'xy');
+    const P = posto(); $('s-tem').textContent = 'In verticale il posto nel dizionario, dalla più scura (in basso) alla più brillante.' + (via ? ' I puntini arancio nel grafico sopra sono i valori della mappa.' : ''); linea('c-tem', cao, u => P[u], K.U.length, 'posto nel dizionario', u => 'posto ' + (P[u] + 1) + ' di ' + K.U.length);
+    let sa = 0; cao.forEach((u, j) => { if (j) sa += Math.abs(P[u] - P[cao[j - 1]]) / K.U.length; }); const nd = new Set(cao).size, cont = {}; cao.forEach(u => { cont[u] = (cont[u] || 0) + 1; });
+    fillRead('read-c', [['unità diverse', nd + ' in ' + NC + ' passi'], ['mai scelte', K.U.length - nd + ' su ' + K.U.length], ['la più usata', Math.max(...Object.values(cont)) + ' volte'], ['salto medio nel dizionario', it(sa / (NC - 1) * 100, 0) + '% della lunghezza']]);
+    $('yaml').textContent = S.modo !== 'log' ? '# Il modo «traiettoria» cerca l’unità più vicina in due dimensioni:\n# in PGE servirebbe una ricerca nei descrittori, che oggi non c’è.' : ['sample: dizionario-ordinato.wav', 'duration: ' + +(NC * K.U[0].n / SR).toFixed(3), 'maps:', '  m1: {type: logistic, r: ' + S.r + '}', 'grain:', '  duration: ' + +(K.U[0].n / SR).toFixed(4), '  iot: ' + +(K.U[0].n / SR).toFixed(4), 'pointer:', '  position: (floor(' + K.U.length + '*m1)/' + K.U.length + ')'].join('\n');
+  }
+  const l3 = Suono.lettore($('l-cao'), { nome: 'dizionario-caotico', rendi: () => Suono.rifinisci([C.concatena(src, K, cao)]), tempo: t => { const j = passo(t, cao); G.cursore($('c-tem'), j === null ? null : j + 0.5); if (j === null) G.cursore($('c-cao'), null); else G.cursore($('c-cao'), K.U[cao[j]].c, K.U[cao[j]].l); } });
+  $('salva').addEventListener('click', () => { const n = K.U[0].n, o = new Float32Array(ord.length * n), X = Math.min(110, n >> 3); ord.forEach((u, k) => { for (let i = 0; i < n; i++) o[k * n + i] = src[K.U[u].d + i] * Math.min(1, i / X, (n - 1 - i) / X); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Suono.wav([o])], { type: 'audio/wav' })); a.download = 'dizionario-ordinato.wav'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  /* ---- regia ---- */
+  function sorgente(b, m) { src = b; mio = m; una = 0; tr = null; $('finto').hidden = !m; tuttoNuovo(); }
+  function tuttoNuovo() { analizza(); una = Math.min(una, K.U.length - 1); scegli(); caos(); disegnaCor(); disegnaSel(); disegnaCao(); l1.sporca(); l2.sporca(); l3.sporca(); }
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); if (b.length < SR) { $('t-cor').textContent = 'Serve almeno un secondo di suono.'; return; } Suono.rifinisci([b]); S.uni = Math.min(S.uni, b.length / SR * 100); agg(); sorgente(b, true); } catch (x) { $('t-cor').textContent = 'Questo file non si riesce a leggere come audio.'; } });
+  $('finto').addEventListener('click', () => { $('file').value = ''; S.uni = 100; agg(); sorgente(C.finto().b, false); });
+  const rU = G.ritardato(tuttoNuovo, 150), rS = G.ritardato(() => { scegli(); disegnaSel(); l2.sporca(); }, 60);
+  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('uni')) { rU(); return; } if (ha('alg', 'wc', 'wl', 'wg', 'div', 'nt')) rS(); if (ha('modo', 'r', 'A', 'K', 'mis')) { caos(); disegnaCao(); l3.sporca(); } }
+  const agg = G.lega(S, cambia); analizza(); scegli(); caos(); const tutto = () => { disegnaCor(); disegnaSel(); disegnaCao(); }; tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>
