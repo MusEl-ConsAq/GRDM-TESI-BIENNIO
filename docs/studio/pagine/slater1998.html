@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slater 1998: due oscillatori che si modulano a vicenda</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>#c-map { cursor: crosshair; } #c-map svg .ph, #c-lis svg .ph, #c-poi svg .ph { display: none; } svg .qui { fill: none; stroke: var(--ink); stroke-width: 2.5; } .scala { width: 90px; height: 10px; border: 1px solid var(--border); background: linear-gradient(90deg, var(--surface), var(--series)); }</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/slater1998.md</code></p>
+  <h1>Due oscillatori che si modulano a vicenda</h1>
+  <p class="lede">Per avere il caos servono due cose: un anello che riporti l'uscita all'ingresso, e qualcosa di non lineare dentro l'anello. Slater mostra che in un sintetizzatore modulare bastano due cavi.</p>
+  <p class="fonte">Dan Slater, «Chaotic Sound Synthesis», <i>Computer Music Journal</i> 22(2), 1998, pp. 12-19.</p>
+</header>
+<main class="wrap">
+<section>
+  <h2>1. La FM caotica</h2>
+  <p class="formula"><i>L</i><sub>n+1</sub> = <i>L</i><sub>n</sub> e<sup>−i[<i>k</i>₁ Re(<i>R</i><sub>n</sub>) + 2π <i>f</i>₁/<i>s</i>]</sup> &nbsp;&nbsp; <i>R</i><sub>n+1</sub> = <i>R</i><sub>n</sub> e<sup>−i[<i>k</i>₂ Re(<i>L</i><sub>n</sub>) + 2π <i>f</i>₂/<i>s</i>]</sup></p>
+  <p>Il primo oscillatore (a sinistra) modula la frequenza del secondo (a destra), e il secondo quella del primo. Con un solo collegamento è la FM di sempre. Con due, alzando gli accoppiamenti, si va dalle sinusoidi al rumore. La mappa dice dove sei: <strong>cliccala</strong>.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="f1">f₁</label><input type="range" id="f1" data-k="f1" data-log="20,5000" data-u=" Hz"><output></output></div>
+    <div class="ctl"><label class="lab" for="f2">f₂</label><input type="range" id="f2" data-k="f2" data-log="20,5000" data-u=" Hz"><output></output></div>
+    <div class="ctl"><label class="lab" for="k1">k₁, il destro modula il sinistro</label><input type="range" id="k1" data-k="k1" data-u=" Hz" min="0" max="24000" step="10"><output></output></div>
+    <div class="ctl"><label class="lab" for="k2">k₂, il sinistro modula il destro</label><input type="range" id="k2" data-k="k2" data-u=" Hz" min="0" max="24000" step="10"><output></output></div>
+  </div>
+  <div class="chips">
+    <button class="chip" type="button" data-set='{"k1":0,"k2":0}'>due sinusoidi</button><button class="chip" type="button" data-set='{"k1":1200,"k2":0}'>FM semplice</button><button class="chip" type="button" data-set='{"k1":4500,"k2":4500}'>FM incrociata</button><button class="chip" type="button" data-set='{"k1":10800,"k2":11600}'>al confine</button><button class="chip" type="button" data-set='{"k1":14000,"k2":15000}'>rumore</button>
+  </div>
+  <div class="card"><div id="l-fm"></div>
+    <div class="duo"><div><h3>Ordine e caos</h3><p class="sub">Ogni punto è una coppia k₁, k₂ con le frequenze scelte. Più blu, più caos (esponente di Lyapunov positivo).</p><div class="chart" id="c-map"></div><div class="key"><span><i class="scala"></i>da ordine a caos</span></div></div>
+      <div><h3>Sinistra contro destra</h3><p class="sub">I due oscillatori uno contro l'altro, per 60 millisecondi.</p><div class="chart" id="c-lis"></div></div></div>
+    <h3>Lo spettro del canale sinistro</h3><div class="chart" id="c-spe" tabindex="0"></div><dl class="read" id="read-f"></dl></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Parti da «FM semplice» e alza solo <i>k</i>₂. Cerca il punto in cui le righe dello spettro si sciolgono.</li>
+    <li>Nella mappa clicca una macchia chiara circondata dal blu: è un'isola d'ordine dentro il caos.</li>
+    <li>Resta vicino a un confine e sposta <i>k</i>₁ di 10 Hz alla volta. Slater chiede una precisione dello 0,05% o meglio proprio per questo.</li></ol></div>
+</section>
+<section>
+  <h2>2. Una manopola sola per tutto</h2>
+  <p>Nell'articolo un numero, <i>T</i>, muove insieme le quattro grandezze: <i>f</i>₁ = −4050<i>T</i>, <i>f</i>₂ = 800<i>T</i> + 200, <i>k</i>₁ = 10 000<i>T</i>, <i>k</i>₂ = 20 000<i>T</i>. Facendolo scorrere nel tempo si sente una fila di zone diverse. La copertina della rivista era lo spettrogramma di una di queste corse.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="T0">T all'inizio</label><input type="range" id="T0" data-k="T0" data-d="3" min="0" max="1.6" step="0.001"><output></output></div>
+    <div class="ctl"><label class="lab" for="T1">T alla fine</label><input type="range" id="T1" data-k="T1" data-d="3" min="0" max="1.6" step="0.001"><output></output></div>
+  </div>
+  <div class="chips"><button class="chip" type="button" data-set='{"T0":0,"T1":1.4}'>tutta la corsa</button><button class="chip" type="button" data-set='{"T0":0.7,"T1":0.95}'>dove comincia il caos</button><button class="chip" type="button" data-set='{"T0":0.468,"T1":0.625}'>i valori della copertina</button></div>
+  <div class="card"><div class="chart" id="c-cor"></div><div id="l-cor"></div><h3>Caos lungo la corsa</h3><div class="chart" id="c-lya" tabindex="0"></div></div>
+  <p class="note">Con i valori della copertina qui non c'è rumore, mentre nell'articolo si alternano rumore e zone ordinate. Le formule stampate, prese alla lettera, danno invece rumore ovunque: gli accoppiamenti vi compaiono senza il fattore 2π/<i>s</i> che trasforma gli hertz in fase. Ho messo quel fattore, e il caos comincia attorno a <i>T</i> = 0,8. Con accoppiamenti doppi la mescolanza descritta cade proprio nell'intervallo della copertina, ma quale scala usasse il programma originale non si può ricavare dal testo.</p>
+</section>
+<section>
+  <h2>3. L'attrattore di Ueda come filtro</h2>
+  <p class="formula"><i>ẍ</i> + <i>k ẋ</i> + <i>x</i>³ = <i>B</i> cos(ω<i>t</i>)</p>
+  <p>È quasi un filtro a variabili di stato: due integratori in anello. Al posto della parte lineare c'è un cubo. Un filtro normale toglie o rinforza frequenze che ci sono già; questo ne crea di nuove, e reagisce a quanto è forte l'ingresso. Con esponente 1 torna un filtro vero.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="B">forza dell'ingresso B</label><input type="range" id="B" data-k="B" data-d="2" min="0.1" max="14" step="0.05"><output></output></div>
+    <div class="ctl"><label class="lab" for="ku">smorzamento k</label><input type="range" id="ku" data-k="ku" data-d="3" min="0.02" max="0.6" step="0.005"><output></output></div>
+    <div class="ctl"><label class="lab" for="ex">esponente</label><input type="range" id="ex" data-k="ex" data-d="1" min="1" max="4" step="0.1"><output></output></div>
+    <div class="ctl"><label class="lab" for="fu">sinusoide d'ingresso</label><input type="range" id="fu" data-k="fu" data-log="40,800" data-u=" Hz"><output></output></div>
+  </div>
+  <div class="chips"><button class="chip" type="button" data-set='{"B":0.5,"ku":0.1,"ex":3}'>obbedisce</button><button class="chip" type="button" data-set='{"B":5.5,"ku":0.2,"ex":3}'>un ciclo ogni due</button><button class="chip" type="button" data-set='{"B":7.5,"ku":0.05,"ex":3}'>caos di Ueda</button><button class="chip" type="button" data-set='{"B":7.5,"ku":0.05,"ex":1}'>esponente 1: filtro lineare</button></div>
+  <div class="card"><div id="l-ued"></div><div class="duo"><div><h3>Sezione di Poincaré</h3><p class="sub">Un punto a ogni periodo dell'ingresso: posizione e velocità. Un punto solo vuol dire che l'uscita segue l'ingresso.</p><div class="chart" id="c-poi"></div></div><div><h3>L'uscita</h3><div class="chart" id="c-uo"></div><dl class="read" id="read-u"></dl></div></div></div>
+</section>
+<section>
+  <h2>4. La logistica come oscillatore</h2>
+  <p class="formula"><i>x</i><sub>n+1</sub> = λ (<i>x</i><sub>n</sub> − <i>x</i><sub>n</sub>²)</p>
+  <p>Slater la costruisce su un Moog con tre amplificatori e un <i>sample and hold</i>. Finché il ciclo è di due valori, l'uscita è un'onda quadra a metà della frequenza di campionamento. Poi ogni raddoppio aggiunge una nota un'ottava sotto, fino al rumore.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="la">λ all'inizio</label><input type="range" id="la" data-k="la" data-d="3" min="2.9" max="4" step="0.001"><output></output></div>
+    <div class="ctl"><label class="lab" for="lb">λ alla fine</label><input type="range" id="lb" data-k="lb" data-d="3" min="2.9" max="4" step="0.001"><output></output></div>
+    <div class="ctl"><label class="lab" for="fs">passi al secondo</label><input type="range" id="fs" data-k="fs" data-log="50,12000"><output></output></div>
+  </div>
+  <div class="card"><div class="chart" id="c-log"></div><div id="l-log"></div></div>
+  <p class="foot">Suoni calcolati in questa pagina. Slater non dà valori per <i>k</i> e <i>B</i>: quelli del «caos di Ueda» sono i classici di questo sistema, scelti da me. Il collegamento fra la mappa logistica e un oscillatore è anche in <a href="truax1990.html">Truax 1990</a>.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, lg = Math.log10, KM = 24000;
+  const S = { f1: 440, f2: 300, k1: 4500, k2: 4500, T0: 0, T1: 1.4, B: 7.5, ku: 0.05, ex: 3, fu: 110, la: 3, lb: 4, fs: 2000 };
+  const spettro = (id, b, f1) => { const n = 16384, s = Suono.spettroMedio(b, n), hz = k => k * SR / n, p = plot($(id), { h: 170, xd: [lg(20), lg(f1)], yd: [-80, 0], xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lg), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], xl: 'Hz', yl: 'dB' }), m = new Map(); for (let k = 8; hz(k) < f1; k++) { const a = Math.round(p.X(lg(hz(k)))), v = Math.max(-80, 20 * lg(s[k] + 1e-9)); if (!m.has(a) || m.get(a)[0] < v) m.set(a, [v, hz(k)]); } const L = [...m].sort((a, b) => a[0] - b[0]); mount($(id), p, poly('ln" style="stroke-width:1.3', L.map(([a, v]) => [a, p.Y(v[0])])), L.map(([a, v]) => ({ x: a, y: q(p.Y(v[0])), v: Math.round(v[1]) + ' Hz', s: it(v[0], 0) + ' dB' })), 'Spettro'); };
+  const spg = (id, b, D, h) => G.tela($(id), { h: h || 220, xd: [0, D], yd: [0, 1], xt: tacche(0, D, 4), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(400, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, b, 40, 16000), '', [], 'Spettrogramma');
+  /* ---- 1 ---- */
+  let fm = null, mappa = null; const par = () => ({ f1: S.f1, f2: S.f2, k1: S.k1, k2: S.k2 });
+  function rendiFm() { fm = M.fmCaotica(par, 4 * SR); fm.r = fm.map(b => Suono.senzaContinua(Float32Array.from(b))); Suono.rifinisci(fm.r); }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function disegnaMappa() {
+    const host = $('c-map'), o = { h: Math.min(320, Math.max(230, host.clientWidth)), xd: [0, KM], yd: [0, KM], xt: [0, 12000, 24000], yt: [0, 12000, 24000], yf: v => v / 1000 + 'k', xf: v => v / 1000 + 'k', xl: 'k₁, Hz', yl: 'k₂, Hz' }, p = plot(host, o), key = [S.f1, S.f2, G.col('--surface')].join();
+    if (!mappa || mappa.key !== key) { const Z = 72, cv = document.createElement('canvas'); cv.width = cv.height = Z; const c = cv.getContext('2d'), im = c.createImageData(Z, Z), A = rgb(G.col('--surface')), B = rgb(G.col('--series')); for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) { const l = M.lyapunovFm({ f1: S.f1, f2: S.f2, k1: KM * (i + 0.5) / Z, k2: KM * (1 - (j + 0.5) / Z) }, 900), a = Math.min(1, Math.max(0, (l - 0.015) / 0.5)), k = 4 * (j * Z + i); for (let z = 0; z < 3; z++) im.data[k + z] = A[z] + (B[z] - A[z]) * a; im.data[k + 3] = 255; } c.putImageData(im, 0, 0); mappa = { key, cv }; }
+    G.tela(host, o, (c, pp) => { c.imageSmoothingEnabled = false; c.drawImage(mappa.cv, pp.m.l, pp.m.t, pp.w - pp.m.l - pp.m.r, pp.h - pp.m.t - pp.m.b); }, '<circle class="qui" r="6" cx="' + q(p.X(S.k1)) + '" cy="' + q(p.Y(S.k2)) + '"/>', [], 'Mappa di ordine e caos');
+  }
+  $('c-map').addEventListener('click', e => { const p = $('c-map')._p, r = $('c-map').getBoundingClientRect(), f = v => Math.round(Math.min(KM, Math.max(0, v)) / 10) * 10; S.k1 = f(p.invX(e.clientX - r.left)); S.k2 = f(p.invY(e.clientY - r.top)); agg(); cambia(['k1']); });
+  function disegnaFm() {
+    const [L, R] = fm; G.tela($('c-lis'), { h: Math.min(320, Math.max(230, $('c-lis').clientWidth)), xd: [-1.05, 1.05], yd: [-1.05, 1.05], xt: [-1, 0, 1], yt: [-1, 0, 1], xl: 'sinistra', yl: 'destra' }, (c, p) => { c.strokeStyle = G.col('--series'); c.globalAlpha = 0.4; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < 2646; i++) c[i ? 'lineTo' : 'moveTo'](p.X(L[SR + i]), p.Y(R[SR + i])); c.stroke(); }, '', [], 'Sinistra contro destra');
+    spettro('c-spe', fm.r[0], 20000); const l = M.lyapunovFm(par(), 12000), c = Suono.centroide(fm.r[0], SR, 8192); fillRead('read-f', [['esponente di Lyapunov', it(l, 3) + ' per campione'], ['vuol dire', l > 0.01 ? 'caos: due partenze vicine si separano' : 'ordine'], ['baricentro a sinistra', it(c, 0) + ' Hz'], ['collegamenti attivi', S.k1 && S.k2 ? 'due: anello chiuso' : S.k1 || S.k2 ? 'uno: FM semplice' : 'nessuno']]);
+  }
+  const l1 = Suono.lettore($('l-fm'), { nome: 'fm-caotica', rendi: () => fm.r });
+  /* ---- 2 ---- */
+  const DT = 8, pT = T => ({ f1: -4050 * T, f2: 800 * T + 200, k1: 10000 * T, k2: 20000 * T }); let cor = null;
+  function corsa() { cor = M.fmCaotica(u => pT(S.T0 + (S.T1 - S.T0) * u), DT * SR).map(b => Suono.senzaContinua(b)); Suono.rifinisci(cor); spg('c-cor', cor[0], DT, 260); const P = tacche(0, 1, 240).map(u => [u * DT, M.lyapunovFm(pT(S.T0 + (S.T1 - S.T0) * u), 2500)]), hi = Math.max(0.1, ...P.map(a => a[1])), lo = Math.min(-0.1, ...P.map(a => a[1])), p = plot($('c-lya'), { h: 140, xd: [0, DT], yd: [lo, hi], xt: tacche(0, DT, 4), xf: v => 'T = ' + it(S.T0 + (S.T1 - S.T0) * v / DT, 3), yt: [lo, 0, hi], yf: v => it(v, 1), yl: 'esponente di Lyapunov', m: { r: 40 } }); mount($('c-lya'), p, poly('ln" style="stroke-width:1.4', P.map(a => [p.X(a[0]), p.Y(a[1])])), P.map(a => ({ x: q(p.X(a[0])), y: q(p.Y(a[1])), v: it(a[1], 3), s: 'T = ' + it(S.T0 + (S.T1 - S.T0) * a[0] / DT, 3) + (a[1] > 0.01 ? ' · caos' : ' · ordine') })), 'Esponente di Lyapunov lungo la corsa'); }
+  const l2 = Suono.lettore($('l-cor'), { nome: 'fm-caotica-corsa', rendi: () => cor, tempo: t => { G.cursore($('c-cor'), t); G.cursore($('c-lya'), t); } });
+  /* ---- 3 ---- */
+  let ue = null; function uedaRendi() {
+    const n = 4 * SR, w = 2 * Math.PI * S.fu / SR, u = M.ueda(S.ku, S.B, S.ex, i => Math.cos(w * i), n, w), T = SR / S.fu, P = []; for (let k = Math.ceil(60); k * T < n - 1; k++) { const t = k * T, i = Math.floor(t), f = t - i; P.push([u.x[i] * (1 - f) + u.x[i + 1] * f, u.v[i] * (1 - f) + u.v[i + 1] * f]); } ue = { o: Suono.rifinisci([Suono.senzaContinua(Float32Array.from(u.x))])[0], x: u.x, P };
+    const est = k => { const a = Math.min(...P.map(z => z[k])), b = Math.max(...P.map(z => z[k])), m = Math.max(0.3, (b - a) * 0.08); return [a - m, b + m]; }, X = est(0), Y = est(1);
+    G.tela($('c-poi'), { h: 280, xd: X, yd: Y, xt: tacche(X[0], X[1], 2), yt: tacche(Y[0], Y[1], 2), xf: v => it(v, 1), yf: v => it(v, 1), xl: 'posizione x', yl: 'velocità' }, (c, p) => { c.fillStyle = G.col('--series'); for (const a of P) c.fillRect(p.X(a[0]) - 1.6, p.Y(a[1]) - 1.6, 3.2, 3.2); }, '', [], 'Sezione di Poincaré');
+    const m = Math.round(8 * T), i0 = 2 * SR; G.tela($('c-uo'), { h: 190, xd: [0, 8], yd: [Math.min(...u.x.subarray(i0, i0 + m)) - 0.2, Math.max(...u.x.subarray(i0, i0 + m)) + 0.2], xt: [0, 2, 4, 6, 8], yt: [0], yf: () => '0', xl: 'periodi dell’ingresso', m: { t: 8 } }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < m; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / T), p.Y(u.x[i0 + i])); c.stroke(); }, '', [], 'Uscita');
+    const g = []; for (const a of P.slice(-120)) if (!g.some(b => Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.03)) g.push(a); fillRead('read-u', [['punti diversi nella sezione', g.length > 40 ? 'più di 40' : String(g.length)], ['l’uscita', g.length === 1 ? 'segue l’ingresso' : g.length <= 12 ? 'si ripete ogni ' + g.length + ' periodi' : 'non si ripete'], ['baricentro dello spettro', it(Suono.centroide(ue.o, SR, 8192), 0) + ' Hz']]);
+  }
+  const l3 = Suono.lettore($('l-ued'), { nome: 'ueda', rendi: () => [ue.o] });
+  /* ---- 4 ---- */
+  let lo4 = null; function logistica() { const n = 6 * SR, o = new Float32Array(n), m = SR / S.fs; let x = 0.4, nx = 0; for (let i = 0; i < n; i++) { while (i >= nx) { x = M.logistica(x, S.la + (S.lb - S.la) * i / n); nx += m; } o[i] = x; } lo4 = Suono.rifinisci([Suono.senzaContinua(o)])[0]; spg('c-log', lo4, 6); }
+  const l4 = Suono.lettore($('l-log'), { nome: 'logistica-oscillatore', rendi: () => [lo4], tempo: t => G.cursore($('c-log'), t) });
+  const r1 = G.ritardato(() => { rendiFm(); disegnaFm(); disegnaMappa(); l1.sporca(); }, 60), r2 = G.ritardato(() => { corsa(); l2.sporca(); }, 120), r3 = G.ritardato(() => { uedaRendi(); l3.sporca(); }, 60), r4 = G.ritardato(() => { logistica(); l4.sporca(); }, 120);
+  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('f1', 'f2', 'k1', 'k2')) r1(); if (ha('T0', 'T1')) r2(); if (ha('B', 'ku', 'ex', 'fu')) r3(); if (ha('la', 'lb', 'fs')) r4(); }
+  const agg = G.lega(S, cambia), tutto = () => { disegnaFm(); disegnaMappa(); corsa(); uedaRendi(); logistica(); }; rendiFm(); tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>

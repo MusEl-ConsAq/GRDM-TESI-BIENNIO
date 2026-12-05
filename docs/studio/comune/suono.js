@@ -63,6 +63,19 @@ const Suono = (() => {
     return o;
   }
 
+  /* una scena finta di dieci secondi, a strati: ronzio, passi, uccello, campana, traffico */
+  function strati() {
+    const N = 10 * SR, v = () => new Float32Array(N), rn = caso(7), key = v(), pas = v(), ucc = v(), cam = v(), tra = v();
+    for (let i = 0; i < N; i++) { const t = i / SR; key[i] = 0.05 * Math.sin(2 * Math.PI * 100 * t) + 0.03 * Math.sin(2 * Math.PI * 150 * t + 1) + 0.015 * Math.sin(2 * Math.PI * 200 * t); }
+    for (let k = 0; k < 14; k++) { const t0 = 0.4 + k * 0.55 + 0.03 * rn(), n = Math.round(0.11 * SR), f = k % 2 ? 1500 : 1150; let a = 0, b = 0; for (let i = 0; i < n; i++) { const z = rn() * 2 - 1, w = 2 * Math.PI * f / SR; a += w * (z - a - 0.6 * b); b += w * a; const j = Math.round(t0 * SR) + i; if (j < N) pas[j] += 0.35 * Math.exp(-i / SR / 0.018) * a + 0.4 * Math.exp(-i / SR / 0.02) * Math.sin(2 * Math.PI * 90 * i / SR); } }
+    for (const [t0, g] of [[1.5, 1], [3.1, 0.8], [5.2, 1], [8.3, 0.9]]) for (let s = 0; s < 4; s++) { const n = Math.round(0.09 * SR), j0 = Math.round((t0 + s * 0.13) * SR); let ph = 0; for (let i = 0; i < n; i++) { const u = i / n; ph += 2 * Math.PI * (3000 + 1400 * Math.sin(Math.PI * u) + 200 * s) / SR; if (j0 + i < N) ucc[j0 + i] += 0.16 * g * Math.sin(Math.PI * u) * Math.sin(ph); } }
+    for (const t0 of [2.4, 6.6]) [[0.5, 1, 3], [1, 0.9, 2.2], [1.2, 0.6, 1.8], [1.5, 0.5, 1.3], [2, 0.5, 1], [2.74, 0.35, 0.7], [3.76, 0.25, 0.5], [5.4, 0.15, 0.3]].forEach(([k, a, d]) => { for (let i = 0, j = Math.round(t0 * SR); j < N; i++, j++) cam[j] += 0.16 * a * Math.min(1, i / 60) * Math.exp(-i / SR / d) * Math.sin(2 * Math.PI * 440 * k * i / SR); });
+    let a = 0, b = 0; for (let i = 0; i < N; i++) { const z = rn() * 2 - 1; a += 0.05 * (z - a); b += 0.25 * (z - b); const t = i / SR; tra[i] = (a * 1.6 + b * 0.35) * (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.11 * t)); }
+    return { key, pas, ucc, cam, tra };
+  }
+  /* la stessa scena mescolata, senza traffico */
+  function scena() { const s = strati(), o = new Float32Array(10 * SR); for (const k of ['key', 'pas', 'ucc', 'cam']) for (let i = 0; i < o.length; i++) o[i] += s[k][i]; return rifinisci([o])[0]; }
+
   /* FFT sul posto, lunghezza potenza di 2 */
   function fft(re, im) {
     const n = re.length;
@@ -145,6 +158,6 @@ const Suono = (() => {
     for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) o[i] += d[i] / b.numberOfChannels; }
     return o;
   }
-  return { SR, caso, gauss, picco, rifinisci, senzaContinua, filtro, note, grani, sinusoidi, fft, spettro, spettroMedio, centroide, spettrogramma, wav, lettore, apri };
+  return { SR, strati, scena, caso, gauss, picco, rifinisci, senzaContinua, filtro, note, grani, sinusoidi, fft, spettro, spettroMedio, centroide, spettrogramma, wav, lettore, apri };
 })();
 if (typeof module !== 'undefined') module.exports = Suono;
