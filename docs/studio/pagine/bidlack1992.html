@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bidlack 1992: quattro sistemi caotici in note</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+#c-fase { cursor: crosshair; } #c-fase svg .ph { display: none; } #c-bloc { cursor: pointer; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/bidlack1992.md</code></p>
+  <h1>Quattro sistemi caotici in note</h1>
+  <p class="lede">Bidlack usa il caos per scegliere note: altezza, intensità, ritmo. Mette a confronto sistemi che perdono energia, e finiscono su un attrattore, con sistemi che la conservano, e vagano. Qui li metti a confronto con gli occhi e con le orecchie.</p>
+  <p class="fonte">Rick Bidlack, «Chaotic Systems as Simple (but Complex) Compositional Algorithms», <i>Computer Music Journal</i> 16(3), 1992, pp. 33-47.</p>
+</header>
+
+<div class="rbar"><div class="wrap rbar-in tabs">
+  <span class="seg" role="radiogroup" aria-label="Sistema">
+    <input type="radio" name="sys" id="s1" data-k="sys" value="henon"><label for="s1">Hénon</label>
+    <input type="radio" name="sys" id="s2" data-k="sys" value="standard"><label for="s2">mappa standard</label>
+    <input type="radio" name="sys" id="s3" data-k="sys" value="lorenz"><label for="s3">Lorenz</label>
+    <input type="radio" name="sys" id="s4" data-k="sys" value="hh"><label for="s4">Hénon-Heiles</label>
+  </span>
+  <span class="now" id="tipo"></span>
+</div></div>
+
+<main class="wrap">
+<section>
+  <h2>Lo spazio delle fasi</h2>
+  <p class="formula" id="formula"></p>
+  <p id="testo"></p>
+  <div class="controls">
+    <div class="ctl" data-s="henon"><label class="lab" for="A">A</label><input type="range" id="A" data-k="A" data-d="3" min="0.1" max="1.45" step="0.001"><output></output></div>
+    <div class="ctl" data-s="henon"><label class="lab" for="B">B</label><input type="range" id="B" data-k="B" data-d="2" min="0" max="0.3" step="0.01"><output></output></div>
+    <div class="ctl" data-s="standard"><label class="lab" for="K">K</label><input type="range" id="K" data-k="K" data-d="2" min="0" max="4" step="0.01"><output></output></div>
+    <div class="ctl" data-s="lorenz"><label class="lab" for="R">R</label><input type="range" id="R" data-k="R" data-d="1" min="0.5" max="160" step="0.1"><output></output></div>
+    <div class="ctl" data-s="hh"><label class="lab" for="E">energia E</label><input type="range" id="E" data-k="E" data-d="4" min="0.02" max="0.1666" step="0.0001"><output></output></div>
+    <div class="ctl"><label class="lab" for="np">punti</label><input type="range" id="np" data-k="np" data-log="100,20000"><output></output></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="card">
+    <div class="chart" id="c-fase"></div>
+    <div class="controls"><label class="chk" id="box-tieni"><input type="checkbox" data-k="tieni"> tieni le orbite precedenti, in grigio</label><button class="btn" type="button" id="via">Cancella</button></div>
+    <dl class="read" id="read-f"></dl>
+  </div>
+  <p class="note" id="nota-f"></p>
+</section>
+
+<section>
+  <h2>Dalla mappa alle note</h2>
+  <p>Ogni variabile guida un parametro. Come in Bidlack, l'altezza copre quattro ottave centrate sul do centrale. Nel disegno più scuro vuol dire più forte. La corrispondenza è volutamente neutra: quello che senti viene dal sistema.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="alt">altezza</label><select id="alt"></select></div>
+    <div class="ctl"><label class="lab" for="int">intensità</label><select id="int"></select></div>
+    <div class="ctl"><label class="lab" for="dur">durata</label><select id="dur"></select></div>
+    <div class="ctl"><label class="lab" for="vel">note al secondo</label><input type="range" id="vel" data-k="vel" min="2" max="16" step="1"><output></output></div>
+    <div class="ctl" data-s="lorenz"><label class="lab" for="ogni">una nota ogni</label><input type="range" id="ogni" data-k="ogni" data-u=" passi" min="1" max="40" step="1"><output></output></div>
+    <label class="chk"><input type="checkbox" data-k="temp"> semitoni temperati</label>
+  </div>
+  <div class="card"><div class="chart" id="c-note" tabindex="0"></div><div id="l-note"></div></div>
+  <div class="prova"><strong>Prova così</strong><ol id="prova"></ol></div>
+</section>
+
+<section>
+  <h2>Un estratto somiglia agli altri?</h2>
+  <p>È la conclusione di Bidlack. In un sistema dissipativo un estratto qualsiasi somiglia agli altri; in uno conservativo gli estratti hanno solo un'aria di famiglia. Qui la successione è divisa in 40 blocchi di 64 note: ogni barra va dalla nota più bassa alla più alta del blocco, il trattino è la media. <strong>Clicca un blocco per ascoltarlo.</strong></p>
+  <div class="card"><div class="chart" id="c-bloc" tabindex="0"></div><dl class="read" id="read-b"></dl></div>
+</section>
+
+<section>
+  <h2>Chi usa queste formule stia attento</h2>
+  <p><i>Aliquis utens hoc caveat</i>, scrive Bidlack: gli arrotondamenti sono piccole perturbazioni, e nel caos crescono. <span id="t-prec"></span> A sinistra il calcolo normale, a destra la variante.</p>
+  <div class="card">
+    <div class="key"><span><i class="k-ser"></i>doppia precisione (sinistra)</span><span><i class="k-ser2"></i><span id="k-var"></span> (destra)</span></div>
+    <div class="chart" id="c-prec" tabindex="0"></div><div id="l-prec"></div><dl class="read" id="read-p"></dl></div>
+  <p class="foot">Le equazioni sono quelle corrette: nell'articolo stampato il codice di Lorenz e le formule di Hénon-Heiles contengono errori, elencati nel riassunto. Il timbro delle note è mio.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, M = Mappe, PI2 = 2 * Math.PI, BL = 64, NB = 40, fr = Math.fround;
+  const SYS = {
+    henon: { tipo: 'dissipativo · a passi · 2 variabili', var: ['x', 'y'], lim: [[-1.35, 1.35], [-0.42, 0.42]], asse: [0, 1], par: ['A', 'B'], parte: [0, 0],
+      f: '<i>x</i> ← <i>y</i> + 1 − <i>A x</i>² &nbsp;&nbsp; <i>y</i> ← <i>B x</i>', chips: [['periodo 8', { A: 1.046, B: 0.3 }], ['quattro bande', { A: 1.076, B: 0.3 }], ['periodo 7', { A: 1.302, B: 0.3 }], ['caos', { A: 1.4, B: 0.3 }]],
+      t: 'Da qualunque punto si parta (se non si scappa all’infinito) si arriva sullo stesso attrattore. Clicca nel piano per scegliere la partenza e vedi i primi punti viaggiare verso la figura.',
+      n: 'La y è la x del passo prima, moltiplicata per B: le due variabili non sono indipendenti.', pr: ['«Periodo 8»: un disegno che si ripete, come un basso albertino.', '«Quattro bande»: sembra regolare, ma dentro ogni zona le note cambiano sempre.', '«Caos»: Bidlack dice che sta per formare un disegno senza mai farlo. Prova ad anticipare la nota seguente.'] },
+    standard: { tipo: 'conservativo · a passi · 2 variabili', var: ['I', 'Θ'], lim: [[0, PI2], [0, PI2]], asse: [1, 0], par: ['K'], parte: [0.3, 0.3],
+      f: '<i>I</i> ← <i>I</i> + <i>K</i> sin Θ &nbsp;&nbsp; Θ ← Θ + <i>I</i> (con la nuova <i>I</i>), tutto modulo 2π', chips: [['K = 0,6', { K: 0.6 }], ['0,97 · sotto la soglia', { K: 0.97 }], ['1,1 · sopra', { K: 1.1 }], ['2,2 · caos', { K: 2.2 }]],
+      t: 'Qui non c’è un attrattore: ogni partenza ha la sua orbita. Clicca in punti diversi tenendo le orbite precedenti: alcune restano per sempre su una curva, altre riempiono una regione.',
+      n: 'Il piano è in realtà un toro: chi esce a destra rientra a sinistra, e chi esce in alto rientra in basso. L’altezza delle note non è circolare, quindi quel passaggio diventa un salto.', pr: ['A K = 0,97 l’orbita resta in una fascia. Scambia le variabili di altezza e intensità: la stessa orbita cambia del tutto.', 'A 1,1 guarda i blocchi più sotto: lunghe permanenze in una zona, poi un cambio.', 'A 2,2 clicca dentro una delle isole vuote e poi fuori: due musiche diverse con lo stesso K.'] },
+    lorenz: { tipo: 'dissipativo · continuo · 3 variabili', var: ['x', 'y', 'z'], lim: null, asse: [0, 2], par: ['R'], parte: [0.1, 0.1, 0.1],
+      f: '<i>ẋ</i> = 10 (<i>y</i> − <i>x</i>) &nbsp;&nbsp; <i>ẏ</i> = <i>R x</i> − <i>y</i> − <i>x z</i> &nbsp;&nbsp; <i>ż</i> = <i>x y</i> − (8/3) <i>z</i>', chips: [['14 · si ferma', { R: 14 }], ['28 · farfalla', { R: 28 }], ['60', { R: 60 }], ['150 · finestra periodica', { R: 150 }]],
+      t: 'Il tempo è continuo: le formule danno la velocità, e il calcolo procede a passi di 0,01 con un metodo più preciso di quello dell’articolo: con il suo, a R = 150, l’orbita esplode. L’orbita gira attorno a un’ala, si allarga e salta all’altra.',
+      n: 'Una curva continua dà una linea melodica ondulata. «Una nota ogni» decide quanto fitta la leggi: più alta, più salti.', pr: ['Con R = 28 ascolta i cambi di registro: sono i passaggi da un’ala all’altra.', 'Metti l’altezza su z e l’intensità su x: il cambio d’ala diventa un cambio d’intensità.', 'Scendi a R = 14: una spirale che si spegne su una nota sola.'] },
+    hh: { tipo: 'conservativo · continuo · 4 variabili', var: ['y', 'ẏ', 'ẋ'], lim: [[-0.55, 1], [-0.6, 0.6], [0, 0.6]], asse: [0, 1], par: ['E'], parte: [0.1, 0.1],
+      f: '<i>ẍ</i> = −<i>x</i> − 2<i>x y</i> &nbsp;&nbsp; <i>ÿ</i> = −<i>y</i> − <i>x</i>² + <i>y</i>²', chips: [['1/12 · regolare', { E: 0.0833 }], ['1/8 · misto', { E: 0.125 }], ['quasi 1/6 · caos', { E: 0.1666 }]],
+      t: 'Una stella nel campo di una galassia. Non si disegna l’orbita intera ma la sezione di Poincaré: un punto ogni volta che x passa per zero crescendo. Così un moto continuo diventa una successione di note. Clicca per scegliere la partenza (y, ẏ).',
+      n: 'Le curve chiuse sono orbite cicliche, le nuvole di punti sono orbite caotiche. Con la stessa energia ci sono le une e le altre.', pr: ['A E = 1/8 clicca in punti diversi tenendo le orbite: cerca le isole e il mare caotico.', 'Ascolta un’orbita su un’isola (poche note, quasi un giro) e una nel mare.', 'Assegna la durata a ẋ: la terza variabile dà il ritmo.'] }
+  };
+  const S = { sys: 'henon', A: 1.4, B: 0.3, K: 1.1, R: 28, E: 0.125, np: 4000, tieni: false, vel: 8, ogni: 10, temp: true, blocco: 0 };
+  const V = {}, P = {}; for (const k in SYS) { V[k] = { alt: 0, int: 1, dur: -1 }; P[k] = { parte: SYS[k].parte.slice(), vecchie: [] }; } V.lorenz.dur = -1; V.lorenz.int = 2;
+  const Y = () => SYS[S.sys]; let ev = [], evB = [], lim = null, fuga = 0;
+  /* n eventi del sistema scelto; variante = calcolo con un'altra precisione */
+  function eventi(n, variante, parte, continuo) {
+    const p = parte || P[S.sys].parte, o = []; fuga = 0;
+    if (S.sys === 'hh') return M.hhSezione(S.E, p[0], p[1], n, variante ? 0.01 : 0.02) || [];
+    const A = S.A, B = S.B, K = S.K, R = S.R, ogni = S.sys === 'lorenz' && !continuo ? S.ogni : 1; let s = p.slice(); o.push(s);
+    while (o.length < n) { for (let j = 0; j < ogni; j++) { s = S.sys === 'henon' ? M.henon(s, A, B) : S.sys === 'standard' ? M.standard(s, K) : M.lorenz(s, R, 0.01); if (variante) s = s.map(fr); } if (!s.every(v => Math.abs(v) < 1e4)) { fuga = o.length; break; } o.push(s); }
+    return o;
+  }
+  function limiti() { if (Y().lim) return Y().lim; const o = eventi(6000, false, null, true), L = []; for (let i = 0; i < 3; i++) { let a = Infinity, b = -Infinity; for (const v of o) { if (v[i] < a) a = v[i]; if (v[i] > b) b = v[i]; } const m = Math.max(0.5, (b - a) * 0.04); L.push([a - m, b + m]); } return L; }
+  const u = (v, i) => Math.min(1, Math.max(0, (v[i] - lim[i][0]) / (lim[i][1] - lim[i][0])));
+  function nota(v) { const W = V[S.sys]; let m = 36 + 48 * u(v, W.alt); if (S.temp) m = Math.round(m); return { m, hz: 440 * Math.pow(2, (m - 69) / 12), amp: 0.12 + 0.88 * u(v, W.int), d: W.dur < 0 ? 1 : Math.pow(4, u(v, W.dur) - 0.5) }; }
+  /* note in fila: la durata, se guidata, sposta anche gli attacchi */
+  function fila(E) { let t = 0; return E.map(v => { const n = nota(v); n.t = t; n.dur = n.d / S.vel; t += n.dur; n.dur *= 0.9; n.v = v; return n; }); }
+  const NOMI = ['do', 'do♯', 're', 'mi♭', 'mi', 'fa', 'fa♯', 'sol', 'la♭', 'la', 'si♭', 'si'], nomeNota = m => NOMI[((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 1);
+
+  function disegnaFase() {
+    const [ax, ay] = Y().asse, W = P[S.sys], n = Math.round(S.np / (S.sys === 'hh' ? 4 : 1)), punti = eventi(n, false, null, true), f0 = fuga, L = lim;
+    const trac = (c, p, o, col, al) => { c.fillStyle = c.strokeStyle = G.col(col); c.globalAlpha = al; if (S.sys === 'lorenz') { c.lineWidth = 0.8; c.beginPath(); o.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](p.X(v[ax]), p.Y(v[ay]))); c.stroke(); } else { const g = o.length < 600 ? 2.4 : 1.4; for (const v of o) c.fillRect(p.X(v[ax]) - g / 2, p.Y(v[ay]) - g / 2, g, g); } };
+    const h = $('c-fase').clientWidth < 500 ? 320 : 460, n2 = v => it(v, Math.abs(L[0][1]) > 10 ? 0 : 2);
+    const bordo = S.sys !== 'hh' ? '' : (() => { let s = ''; for (const g of [1, -1]) { const l = []; for (let i = 0; i <= 300; i++) { const y = L[0][0] + (L[0][1] - L[0][0]) * i / 300, r = 2 * S.E - y * y + 2 / 3 * y * y * y; if (r >= 0 && Math.abs(y) < 1) l.push([G.q(yy.X(y)), yy.Y(g * Math.sqrt(r))]); } s += poly('guide', l); } return s; });
+    let yy = plot($('c-fase'), { h, xd: L[ax], yd: L[ay], xt: [], yt: [] });
+    G.tela($('c-fase'), { h, xd: L[ax], yd: L[ay], xt: tacche(L[ax][0], L[ax][1], 4), yt: tacche(L[ay][0], L[ay][1], 4), xf: n2, yf: n2, xl: Y().var[ax], yl: Y().var[ay], m: { l: 50 } }, (c, p) => { for (const o of W.vecchie) trac(c, p, o, '--ref', 0.8); trac(c, p, punti, '--series', S.sys === 'lorenz' ? 0.75 : 0.9); }, typeof bordo === 'function' ? bordo() : bordo, [], 'Orbita nello spazio delle fasi');
+    W.punti = punti;
+    const pa = S.sys === 'hh' && !punti.length ? 'impossibile: velocità troppo alta per questa energia' : W.parte.map(v => it(v, 2)).join('; ');
+    fillRead('read-f', [['partenza', pa], ['punti disegnati', String(punti.length)], ['esito', S.sys === 'hh' && !punti.length ? 'nessuna orbita' : f0 ? 'scappa dopo ' + f0 + ' passi' : 'resta limitata']]);
+    $('nota-f').textContent = Y().n;
+  }
+  $('c-fase').addEventListener('pointermove', e => { const p = $('c-fase')._p, r = $('c-fase').getBoundingClientRect(), [ax, ay] = Y().asse; G.etichetta(Y().var[ax] + ' ' + it(p.invX(e.clientX - r.left), 2) + ' · ' + Y().var[ay] + ' ' + it(p.invY(e.clientY - r.top), 2), 'clic: parti da qui', e.clientX, e.clientY); });
+  $('c-fase').addEventListener('click', e => {
+    const p = $('c-fase')._p, r = $('c-fase').getBoundingClientRect(), [ax, ay] = Y().asse, W = P[S.sys], a = p.invX(e.clientX - r.left), b = p.invY(e.clientY - r.top), s = W.parte.slice();
+    if (S.sys === 'hh' && !M.hhParte(S.E, a, b)) { G.etichetta('fuori dalla curva grigia', 'con questa energia l’orbita non può esistere', e.clientX, e.clientY); return; }
+    if (S.tieni && W.punti.length) { W.vecchie.push(W.punti); if (W.vecchie.length > 14) W.vecchie.shift(); } else W.vecchie = [];
+    s[ax] = a; s[ay] = b; W.parte = s; S.blocco = 0; cambia(['parte']);
+  });
+  $('via').addEventListener('click', () => { P[S.sys] = { parte: Y().parte.slice(), vecchie: [] }; S.blocco = 0; cambia(['parte']); });
+
+  let righe = [], estr = [];
+  function disegnaNote() {
+    estr = fila(ev.slice(S.blocco * BL, (S.blocco + 1) * BL)); const T = estr.length ? estr[estr.length - 1].t + estr[estr.length - 1].dur : 1;
+    const p = plot($('c-note'), { h: 240, xd: [0, T], yd: [35, 85], xt: tacche(0, T, 4), xf: v => it(v, 1), yt: [36, 48, 60, 72, 84], yf: nomeNota, xl: 'secondi', yl: 'altezza · note da ' + (S.blocco * BL + 1) + ' a ' + (S.blocco * BL + estr.length) });
+    let b = ''; const pts = [];
+    for (const n of estr) { const x = q(p.X(n.t)), y = q(p.Y(n.m)), w = q(Math.max(2, p.X(n.t + n.dur) - p.X(n.t))); b += '<rect x="' + x + '" y="' + q(y - 2.5) + '" width="' + w + '" height="5" rx="2" style="fill:var(--ink)" opacity="' + it(0.15 + 0.85 * n.amp, 2).replace(',', '.') + '"/>'; pts.push({ x, y, v: nomeNota(n.m) + ' · ' + Math.round(n.hz) + ' Hz', s: Y().var.map((k, i) => k + ' ' + it(n.v[i], 2)).join(' · ') }); }
+    mount($('c-note'), p, b, pts, 'Note ricavate dal sistema');
+  }
+  function disegnaBlocchi() {
+    const p = plot($('c-bloc'), { h: 190, xd: [0, NB], yd: [35, 85], xt: [0, 10, 20, 30, 40], yt: [36, 60, 84], yf: nomeNota, xl: 'blocco', yl: 'altezza' }), w = (p.w - p.m.l - p.m.r) / NB; let b = ''; const pts = [], amp = [], med = [];
+    for (let k = 0; k < NB; k++) { const m = ev.slice(k * BL, (k + 1) * BL).map(v => nota(v).m); if (!m.length) break; const lo = Math.min(...m), hi = Math.max(...m), me = m.reduce((a, v) => a + v, 0) / m.length; amp.push(hi - lo); med.push(me); const x = p.m.l + w * k, y1 = p.Y(hi), y2 = p.Y(lo);
+      b += '<rect class="bar' + (k === S.blocco ? '' : ' ref') + '" x="' + q(x + 1.5) + '" y="' + q(y1 - 1) + '" width="' + q(w - 3) + '" height="' + q(Math.max(2, y2 - y1 + 2)) + '" rx="2"/><line class="mean" x1="' + q(x + 1) + '" x2="' + q(x + w - 1) + '" y1="' + q(p.Y(me)) + '" y2="' + q(p.Y(me)) + '"/>'; pts.push({ x: q(x + w / 2), y: q(p.Y(me)), v: 'blocco ' + (k + 1), s: 'da ' + nomeNota(lo) + ' a ' + nomeNota(hi) + ', media ' + nomeNota(me) }); }
+    mount($('c-bloc'), p, b, pts, 'Estensione delle altezze in ogni blocco'); const sd = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length); };
+    fillRead('read-b', med.length ? [['blocco scelto', String(S.blocco + 1)], ['la media si sposta di', it(sd(med), 1) + ' semitoni da un blocco all’altro'], ['l’estensione varia di', it(sd(amp), 1) + ' semitoni']] : []);
+  }
+  $('c-bloc').addEventListener('click', () => { const i = $('c-bloc')._i; if (i < 0) return; S.blocco = i; disegnaNote(); disegnaBlocchi(); lN.ferma(); lN.sporca(); lN.suona(0); });
+
+  let pa = null; const NP = 120;
+  function disegnaPrec() {
+    const A = ev.slice(0, NP), B = evB.slice(0, NP), i = V[S.sys].alt, n = Math.min(A.length, B.length); pa = { A: fila(A), B: fila(B) };
+    $('k-var').textContent = S.sys === 'hh' ? 'passo di calcolo dimezzato' : 'precisione singola'; $('t-prec').textContent = S.sys === 'hh' ? 'Qui la variante è un passo di integrazione dimezzato (0,01 invece di 0,02).' : 'Qui la variante arrotonda ogni passo a 32 bit invece che a 64.';
+    const p = plot($('c-prec'), { h: 190, xd: [0, NP], yd: lim[i], xt: tacche(0, NP, 4), yt: tacche(lim[i][0], lim[i][1], 2), yf: v => it(v, 1), xl: 'nota', yl: Y().var[i] });
+    mount($('c-prec'), p, poly('ln2', B.map((v, k) => [p.X(k), p.Y(v[i])])) + poly('ln" style="stroke-width:1.4', A.map((v, k) => [p.X(k), p.Y(v[i])])), A.slice(0, n).map((v, k) => ({ x: q(p.X(k)), y: q(p.Y(v[i])), v: it(v[i], 4) + ' e ' + it(B[k][i], 4), s: 'nota ' + (k + 1) })), 'Lo stesso calcolo con due precisioni');
+    let k = 0; const T = ev.length < evB.length ? ev.length : evB.length; while (k < T && Math.abs(ev[k][i] - evB[k][i]) < 0.1 * (lim[i][1] - lim[i][0])) k++;
+    fillRead('read-p', [['differenza oltre un decimo dell’intervallo', k >= T ? 'mai, in ' + T + ' note' : 'dalla nota ' + (k + 1)]]);
+  }
+  const suonoDi = f => Suono.note(f, (f.length ? f[f.length - 1].t + f[f.length - 1].dur : 0) + 0.6), quale = (f, t) => { let i = 0; while (i + 1 < f.length && f[i + 1].t <= t) i++; return i; };
+  const lN = Suono.lettore($('l-note'), { nome: 'bidlack', ciclo: false, rendi: () => Suono.rifinisci([suonoDi(estr)]), tempo: t => { const [ax, ay] = Y().asse; if (t === null || !estr.length) { G.cursore($('c-note'), null); G.cursore($('c-fase'), null); return; } const n = estr[quale(estr, t)]; G.cursore($('c-note'), n.t, n.m); G.cursore($('c-fase'), n.v[ax], n.v[ay]); } });
+  const lP = Suono.lettore($('l-prec'), { nome: 'bidlack-precisione', rendi: () => { const a = suonoDi(pa.A), b = suonoDi(pa.B), n = Math.max(a.length, b.length); return Suono.rifinisci([a, b].map(v => { const o = new Float32Array(n); o.set(v); return o; })); }, tempo: t => G.cursore($('c-prec'), t === null ? null : quale(pa.A, t)) });
+
+  function sistema() {
+    const Z = Y(); $('tipo').textContent = Z.tipo; $('formula').innerHTML = Z.f; $('testo').textContent = Z.t; document.querySelectorAll('[data-s]').forEach(e => { e.hidden = e.dataset.s !== S.sys; });
+    $('box-tieni').hidden = S.sys === 'lorenz'; const c = $('chips'); c.textContent = ''; $('prova').innerHTML = Z.pr.map(x => '<li>' + x + '</li>').join('');
+    for (const [t, s] of Z.chips) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b._s = s; b.addEventListener('click', () => { Object.assign(S, s); P[S.sys] = { parte: Z.parte.slice(), vecchie: [] }; S.blocco = 0; agg(); cambia([]); }); c.appendChild(b); }
+    for (const k of ['alt', 'int', 'dur']) { const s = $(k); s.textContent = ''; const o = Z.var.map((v, i) => [i, v]); if (k === 'dur') o.unshift([-1, 'fissa']); for (const [v, t] of o) { const e = document.createElement('option'); e.value = v; e.textContent = t; s.appendChild(e); } s.value = V[S.sys][k]; }
+  }
+  for (const k of ['alt', 'int', 'dur']) $(k).addEventListener('change', e => { V[S.sys][k] = +e.target.value; cambia(['vel']); });
+  function cambia(k) {
+    if (k.includes('sys')) { lN.ferma(); lP.ferma(); S.blocco = 0; sistema(); }
+    document.querySelectorAll('#chips .chip').forEach(b => b.setAttribute('aria-pressed', String(Object.keys(b._s).every(x => Math.abs(b._s[x] - S[x]) < 1e-6))));
+    if (Y().par.some(x => k.includes(x))) P[S.sys].vecchie = [];
+    const soloNote = k.length && k.every(x => x === 'vel' || x === 'temp');
+    if (!soloNote) { lim = limiti(); if (k.join() !== 'ogni') disegnaFase(); if (k.join() === 'np' || k.join() === 'tieni') return; ev = eventi(BL * NB); evB = eventi(600, true); if (S.blocco * BL >= ev.length) S.blocco = 0; }
+    disegnaNote(); disegnaBlocchi(); disegnaPrec(); lN.sporca(); lP.sporca();
+  }
+  const agg = G.lega(S, cambia); sistema(); cambia([]); G.osserva(() => cambia([]));
+})();
+</script>
+</body>
+</html>

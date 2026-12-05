@@ -124,6 +124,8 @@ Valori del suo esempio: $\sigma = 10$, $R = 28$, $B = 8/3$, $\Delta t = 0{,}01$,
 | sopra il valore critico | i due punti respingono: spirali che si allargano attorno a uno, poi saltano all'altro |
 | 150 | esempio di finestra periodica |
 
+> **Passaggio: attenzione al passo di calcolo.** Con il metodo di Eulero e $\Delta t = 0{,}01$, a $R = 150$ nel mio calcolo l'orbita esplode. Con un metodo più preciso (Runge-Kutta) la finestra periodica si vede.
+
 I punti stazionari sono
 
 $$\left(\pm\sqrt{B(R-1)},\ \pm\sqrt{B(R-1)},\ R-1\right)$$

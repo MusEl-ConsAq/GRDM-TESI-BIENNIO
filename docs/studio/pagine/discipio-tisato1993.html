@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di Scipio e Tisato 1993: il puntatore caotico</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+table.par td { padding: 3px 14px 3px 0; } table.par td:first-child { white-space: normal; min-width: 16ch; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/discipio-tisato1993.md</code></p>
+  <h1>Il puntatore caotico</h1>
+  <p class="lede">Un grano è un frammento letto da un file. Nel sistema ICMS di Padova poteva essere un'equazione caotica a decidere da dove leggerlo. Qui ricostruisci il menu dell'articolo, ci metti anche un tuo suono, e granuli di nuovo il risultato.</p>
+  <p class="fonte">Agostino Di Scipio e Graziano Tisato, «Granular Synthesis with Interactive Computer Music System», <i>Atti del X CIM</i>, 1993, pp. 159-165.</p>
+</header>
+
+<div class="rbar"><div class="wrap rbar-in"><div id="lett" style="flex:1 1 100%"></div></div></div>
+
+<main class="wrap">
+<section>
+  <h2>1. Il file da cui si legge</h2>
+  <p>Con una sinusoide che sale, scegliere il punto vuol dire scegliere l'altezza: è <strong>sintesi</strong> granulare. Con un suono registrato è <strong>elaborazione</strong> granulare. Il programma è lo stesso.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="sorg">sorgente</label><select id="sorg"><option value="esp">glissando esponenziale, 50-5000 Hz</option><option value="lin">glissando lineare, 50-5000 Hz</option><option value="otto">le otto sinusoidi di zeitwerk</option><option value="mio" hidden>il tuo file</option><option value="gen" hidden>il risultato di prima</option></select></div>
+    <div class="ctl"><label class="lab" for="file">oppure un tuo suono</label><input type="file" id="file" accept="audio/*"></div>
+  </div>
+  <div class="card"><div class="chart" id="c-src"></div><p class="sub" id="t-src"></p></div>
+  <p class="sub">Il file resta sul tuo computer: la pagina non invia niente. Si usano i primi 60 secondi.</p>
+</section>
+
+<section>
+  <h2>2. Chi muove il puntatore</h2>
+  <div class="controls"><div class="ctl"><label class="lab" for="op">opzione</label><select id="op" data-k="op">
+    <option value="1">1) passo costante o variabile</option><option value="2">2) moto browniano</option><option value="3">3) distribuzione gaussiana</option><option value="4">4) equazione DISCUBIC</option><option value="5">5) equazione LOGISTIC</option><option value="6">6) equazione VERHLUST</option><option value="7">7) equazione MAY</option></select></div></div>
+  <p class="formula" id="formula"></p>
+  <div class="chips">
+    <button class="chip" type="button" data-set='{"op":"5","a0":3.747,"a1":3.789,"x0":0.1}'>figura 2 dell'articolo</button>
+    <button class="chip" type="button" data-set='{"op":"5","a0":2.8,"a1":2.8,"x0":0.1}'>punto stabile</button>
+    <button class="chip" type="button" data-set='{"op":"5","a0":3.5,"a1":3.5,"x0":0.1}'>ciclo di quattro</button>
+    <button class="chip" type="button" data-set='{"op":"5","a0":2.9,"a1":4,"x0":0.1}'>dall'ordine al caos</button>
+    <button class="chip" type="button" data-set='{"op":"1"}'>dilatare il tempo</button>
+  </div>
+  <div class="card" id="box-bif"><h3>Il tratto attraversato</h3><p class="sub">I valori visitati per ogni coefficiente. La fascia va dal valore iniziale a quello finale: mentre il suono scorre, il puntatore la percorre.</p><div class="chart" id="c-bif"></div></div>
+</section>
+
+<section>
+  <h2>3. I parametri della figura 2</h2>
+  <p>Due numeri sulla stessa riga sono l'inizio e la fine: l'intervallo si muove nel tempo, e dentro si sorteggia con una distribuzione gaussiana. È una <i>tendency mask</i>.</p>
+  <div class="card"><div class="tablebox"><table class="par"><thead><tr><th>parametro</th><th>inizio</th><th>fine</th></tr></thead><tbody>
+    <tr><td>limite inferiore nel file (s)</td><td><input type="number" data-k="inf0" min="0" step="0.1" aria-label="limite inferiore, inizio"></td><td><input type="number" data-k="inf1" min="0" step="0.1" aria-label="limite inferiore, fine"></td></tr>
+    <tr><td>limite superiore nel file (s)</td><td><input type="number" data-k="sup0" min="0.01" step="0.1" aria-label="limite superiore, inizio"></td><td><input type="number" data-k="sup1" min="0.01" step="0.1" aria-label="limite superiore, fine"></td></tr>
+    <tr id="riga-a"><td>coefficiente dell'equazione</td><td><input type="number" data-k="a0" min="0" max="4" step="0.001" aria-label="coefficiente, inizio"></td><td><input type="number" data-k="a1" min="0" max="4" step="0.001" aria-label="coefficiente, fine"></td></tr>
+    <tr id="riga-x"><td>valore iniziale x₀</td><td><input type="number" data-k="x0" min="0.00001" max="0.99999" step="0.01" aria-label="x zero"></td><td></td></tr>
+    <tr id="riga-p"><td>avanzamento a ogni grano (ms)</td><td><input type="number" data-k="pa0" min="-500" max="500" step="1" aria-label="avanzamento, inizio"></td><td><input type="number" data-k="pa1" min="-500" max="500" step="1" aria-label="avanzamento, fine"></td></tr>
+    <tr><td>durata minima del grano (ms)</td><td><input type="number" data-k="dm0" min="1" max="2000" step="1" aria-label="durata minima, inizio"></td><td><input type="number" data-k="dm1" min="1" max="2000" step="1" aria-label="durata minima, fine"></td></tr>
+    <tr><td>durata massima del grano (ms)</td><td><input type="number" data-k="dM0" min="1" max="2000" step="1" aria-label="durata massima, inizio"></td><td><input type="number" data-k="dM1" min="1" max="2000" step="1" aria-label="durata massima, fine"></td></tr>
+    <tr><td>ritardo minimo fra i grani (ms)</td><td><input type="number" data-k="rm0" min="0" max="2000" step="1" aria-label="ritardo minimo, inizio"></td><td><input type="number" data-k="rm1" min="0" max="2000" step="1" aria-label="ritardo minimo, fine"></td></tr>
+    <tr><td>ritardo massimo fra i grani (ms)</td><td><input type="number" data-k="rM0" min="0" max="2000" step="1" aria-label="ritardo massimo, inizio"></td><td><input type="number" data-k="rM1" min="0" max="2000" step="1" aria-label="ritardo massimo, fine"></td></tr>
+    <tr><td>ampiezza minima</td><td><input type="number" data-k="am0" min="0" max="4" step="0.1" aria-label="ampiezza minima, inizio"></td><td><input type="number" data-k="am1" min="0" max="4" step="0.1" aria-label="ampiezza minima, fine"></td></tr>
+    <tr><td>ampiezza massima</td><td><input type="number" data-k="aM0" min="0" max="4" step="0.1" aria-label="ampiezza massima, inizio"></td><td><input type="number" data-k="aM1" min="0" max="4" step="0.1" aria-label="ampiezza massima, fine"></td></tr>
+    <tr><td>numero di iterazioni (grani)</td><td><input type="number" data-k="N" min="1" max="10000" step="1" aria-label="numero di grani"></td><td></td></tr>
+    <tr><td>ripetizioni del grano</td><td><input type="number" data-k="rip" min="1" max="12" step="1" aria-label="ripetizioni"></td><td></td></tr>
+    <tr><td>esponente della funzione cosinusoidale, p</td><td><input type="number" data-k="p" min="0.5" max="64" step="0.5" aria-label="esponente"></td><td></td></tr>
+  </tbody></table></div>
+  <div class="checks"><label><input type="checkbox" data-k="inv"> retrogradazione</label><label><input type="checkbox" data-k="fase"> inversione di fase</label><label id="box-agg"><input type="checkbox" data-k="agg"> aggancia all'inizio dell'unità</label></div>
+  <div class="controls"><div class="ctl"><span class="lab">il ritardo si conta</span><span class="seg" role="radiogroup" aria-label="Riferimento del ritardo"><input type="radio" name="rif" id="rf1" data-k="rif" value="inizio"><label for="rf1">da un inizio al seguente</label><input type="radio" name="rif" id="rf2" data-k="rif" value="fine"><label for="rf2">dalla fine del grano</label></span></div></div>
+  <p class="sub">Retrogradazione, fase e ripetizioni agiscono su circa metà dei grani, come nell'articolo. Da dove si conti il ritardo l'articolo non lo precisa: provali tutti e due. «Aggancia» vale per le otto sinusoidi: il grano parte sempre dall'inizio di un'unità, come in un dizionario.</p></div>
+  <div class="card"><h3>L'inviluppo del grano</h3><p class="formula">s(t) = 1 − |cos ω<i>t</i>|<sup><i>p</i></sup></p><div class="chart" id="c-inv" tabindex="0"></div></div>
+</section>
+
+<section>
+  <h2>4. I grani</h2>
+  <p>Tempo in orizzontale, punto del file in verticale. Ogni trattino è un grano lungo quanto la sua durata, più scuro se più forte. Le righe orizzontali sono punti in cui il puntatore torna spesso.</p>
+  <div class="card"><div class="chart" id="c-part" tabindex="0"></div><dl class="read" id="read-g"></dl></div>
+  <div class="card"><h3>Il suono che ne esce</h3><p class="sub">Frequenza in verticale, da 40 a 12 000 Hz, in scala logaritmica.</p><div class="chart" id="c-spe"></div></div>
+</section>
+
+<section>
+  <h2>5. Granulare di nuovo</h2>
+  <p>È il processo ricorsivo dell'articolo: il suono appena ottenuto diventa il file sorgente. In <i>zeitwerk</i> (1992) Di Scipio ha costruito così i gesti, partendo da otto sinusoidi e senza disegnare inviluppi d'ampiezza.</p>
+  <div class="controls"><button class="btn" type="button" id="ancora">Usa il risultato come sorgente</button><button class="btn" type="button" id="torna">Torna alla sorgente iniziale</button><span class="now" id="gen"></span></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con il glissando premi «ciclo di quattro»: quattro altezze fisse. Poi «dall'ordine al caos»: il diagramma di biforcazione diventa una partitura che si legge da sinistra a destra.</li>
+    <li>Scegli le otto sinusoidi e aggancia all'inizio dell'unità. Con «ciclo di quattro», dopo i primi grani, suonano solo tre frequenze su otto. Con «figura 2» tornano, ma non tutte con la stessa frequenza d'uso.</li>
+    <li>Premi «punto stabile», poi «Usa il risultato come sorgente», alza la durata massima a 200 ms e ripeti. Ogni generazione è più densa della precedente.</li>
+    <li>Carica un tuo suono e confronta l'opzione 5 con la 3: stesso materiale, una successione con memoria e una senza.</li></ol></div>
+  <p class="foot">Ricostruzione mia del menu di ICMS: le parti che l'articolo non precisa (larghezza della gaussiana, passo del moto browniano, riferimento del ritardo) sono scelte mie. L'uscita si ferma a 40 secondi. In PGE la stessa idea è <code>pointer.position</code>: vedi la sezione 8 del riassunto.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, TMAX = 40;
+  const EQ = {
+    4: { f: Mappe.discubic, lim: [-1, 1], a: [1.5, 4], d: [3.6, 3.9], t: '<i>x</i><sub>n</sub> = (1 − <i>a</i>) <i>x</i><sub>n−1</sub> + <i>a x</i>³<sub>n−1</sub>' },
+    5: { f: Mappe.logistica, lim: [0, 1], a: [2.5, 4], d: [3.747, 3.789], t: '<i>x</i><sub>n</sub> = <i>a x</i><sub>n−1</sub> (1 − <i>x</i><sub>n−1</sub>)' },
+    6: { f: Mappe.verhulst, lim: [0, 4 / 3], a: [1.5, 3], d: [2.747, 2.789], t: '<i>x</i><sub>n</sub> = (1 + <i>a</i>) <i>x</i><sub>n−1</sub> − <i>a x</i>²<sub>n−1</sub>' },
+    7: { f: Mappe.may, lim: [-1, 1], a: [0.5, 2], d: [1.637, 1.695], t: '<i>x</i><sub>n</sub> = 1 − <i>a x</i>²<sub>n−1</sub>' } };
+  const TESTO = { 1: 'Il puntatore avanza di un passo fisso a ogni grano. Se avanza meno del ritardo fra i grani, il suono si dilata; se avanza di più, si contrae.', 2: 'Ogni punto è vicino al precedente, a una distanza sorteggiata: una passeggiata.', 3: 'Ogni punto è sorteggiato attorno al centro, senza memoria del precedente.' };
+  const OTTO = [48, 105, 232, 511, 1124, 2473, 5442, 11972];
+  const S = { op: '5', inf0: 0, inf1: 0, sup0: 5, sup1: 15, a0: 3.747, a1: 3.789, x0: 0.1, pa0: 5, pa1: 5, dm0: 10, dm1: 10, dM0: 40, dM1: 70, rm0: 0, rm1: 5, rM0: 10, rM1: 30, am0: 0.1, am1: 0.5, aM0: 1, aM1: 1.7, N: 1000, rip: 1, p: 4, inv: true, fase: true, agg: false, rif: 'inizio' };
+  const gliss = k => { const L = 15, o = new Float32Array(L * SR); let ph = 0; for (let i = 0; i < o.length; i++) { const u = i / o.length; ph += 2 * Math.PI * (k === 'esp' ? 50 * Math.pow(100, u) : 50 + 4950 * u) / SR; o[i] = Math.sin(ph); } return o; };
+  const otto = () => { const L = Math.round(0.5 * SR), o = new Float32Array(8 * L); OTTO.forEach((f, k) => { for (let i = 0; i < L; i++) o[k * L + i] = Math.sin(2 * Math.PI * f * i / SR); }); return o; };
+  let sorg = 'esp', src = gliss('esp'), iniziale = ['esp', src], gen = 0, gr = [], dur = 1, uscita = null;
+  const u = () => src.length / SR, mix = (k, t) => S[k + 0] + (S[k + 1] - S[k + 0]) * t;
+
+  function genera() {
+    const rn = Suono.caso(1993), g = []; let t = 0, x = S.x0, w = 0.5, pos = 0; const E = EQ[S.op], L = u();
+    const maschera = (a, b, z) => { const lo = mix(a, z), hi = Math.max(lo, mix(b, z)), v = (lo + hi) / 2 + Suono.gauss(rn) * (hi - lo) / 6; return Math.min(hi, Math.max(lo, v)); };
+    for (let k = 0; k < S.N && t < TMAX; k++) {
+      const z = S.N > 1 ? k / (S.N - 1) : 0, lo = Math.min(L, mix('inf', z)), hi = Math.min(L, Math.max(lo + 0.001, mix('sup', z))); let v;
+      if (E) { v = (x - E.lim[0]) / (E.lim[1] - E.lim[0]); x = E.f(x, mix('a', z)); if (!(Math.abs(x) < 10)) x = S.x0; }
+      else if (S.op === '1') { v = Mappe.mod(pos, hi - lo) / (hi - lo); pos += mix('pa', z) / 1000; }
+      else if (S.op === '2') { w += Suono.gauss(rn) * 0.03; w = Math.abs(w); if (w > 1) w = 2 - w; w = Math.min(1, Math.max(0, w)); v = w; }
+      else v = 0.5 + Suono.gauss(rn) / 6;
+      v = Math.min(1, Math.max(0, v)); let p = lo + (hi - lo) * v; if (S.agg && sorg === 'otto') p = Math.min(7, Math.floor(p / 0.5 + 1e-9)) * 0.5;
+      const d = maschera('dm', 'dM', z) / 1000, a = maschera('am', 'aM', z), inv = S.inv && rn() > 0.5, f = S.fase && rn() > 0.5 ? -1 : 1, n = S.rip > 1 && rn() > 0.5 ? S.rip : 1;
+      for (let j = 0; j < n && t < TMAX; j++) { g.push({ t, pos: p, dur: d, amp: a, inv, fase: f }); t += Math.max(0.0005, maschera('rm', 'rM', z) / 1000) + (S.rif === 'fine' ? d : 0); }
+    }
+    gr = g; dur = g.reduce((m, a) => Math.max(m, a.t + a.dur), 0) + 0.05; uscita = null;
+  }
+  const rendi = () => uscita || (uscita = Suono.rifinisci([Suono.grani(src, gr, dur, S.p)])[0]);
+
+  function disegnaSrc() {
+    G.tela($('c-src'), { h: 150, xd: [0, u()], yd: [0, 1], xt: tacche(0, u(), 5), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi nel file', yl: 'Hz', m: { l: 50 } }, (c, p) => Suono.spettrogramma(c, p, src, 40, 12000), '', [], 'Spettrogramma del file sorgente');
+    $('t-src').textContent = { esp: 'Quindici secondi: il punto scelto è l’altezza, e distanze uguali sono intervalli uguali.', lin: 'Quindici secondi: il punto scelto è l’altezza, ma le ottave gravi occupano poco spazio.', otto: 'Mezzo secondo per ognuna: 48, 105, 232, 511, 1124, 2473, 5442 e 11972 Hz.', mio: 'Il tuo suono, ' + it(u(), 1) + ' secondi.', gen: 'Il suono ottenuto prima, ' + it(u(), 1) + ' secondi.' }[sorg];
+    $('gen').textContent = gen ? 'generazione ' + (gen + 1) : 'prima generazione'; $('box-agg').hidden = sorg !== 'otto';
+  }
+  function disegnaBif() {
+    const E = EQ[S.op]; $('box-bif').hidden = !E; $('riga-a').hidden = $('riga-x').hidden = !E; $('riga-p').hidden = S.op !== '1'; $('formula').innerHTML = E ? E.t : TESTO[S.op]; if (!E) return;
+    const [A, B] = E.a, p0 = plot($('c-bif'), { h: 220, xd: E.a, yd: E.lim, xt: [], yt: [] }), x0 = Math.max(A, Math.min(B, Math.min(S.a0, S.a1))), x1 = Math.max(A, Math.min(B, Math.max(S.a0, S.a1)));
+    G.tela($('c-bif'), { h: 220, xd: E.a, yd: E.lim, xt: tacche(A, B, 5), xf: v => it(v, 2), yt: tacche(E.lim[0], E.lim[1], 2), yf: v => it(v, 2), xl: 'coefficiente a', yl: 'x' }, (c, p) => { c.fillStyle = G.col('--ink'); c.globalAlpha = 0.28; const W = p.w - p.m.l - p.m.r; for (let i = 0; i < W; i += p.px) { const a = A + (B - A) * i / W; let x = Mappe.itera(E.f, 0.1, a, 500); for (let k = 0; k < 160; k++) { x = E.f(x, a); c.fillRect(p.m.l + i, p.Y(x), p.px, p.px); } } },
+      '<rect class="band" x="' + q(p0.X(x0)) + '" y="' + p0.m.t + '" width="' + q(Math.max(2, p0.X(x1) - p0.X(x0))) + '" height="' + (p0.h - p0.m.t - p0.m.b) + '"/>', [], 'Diagramma di biforcazione con il tratto attraversato');
+  }
+  function disegnaInv() { const p = plot($('c-inv'), { h: 130, xd: [0, 1], yd: [0, 1], xt: [0, 0.5, 1], xf: v => v === 0 ? 'inizio' : v === 1 ? 'fine' : 'metà', yt: [0, 0.5, 1], yf: v => it(v, 1), yl: 'ampiezza' }), P = tacche(0, 1, 200).map(t => [t, 1 - Math.pow(Math.abs(Math.cos(Math.PI * t)), S.p)]); mount($('c-inv'), p, poly('ln', P.map(a => [p.X(a[0]), p.Y(a[1])])), P.filter((_, i) => i % 10 === 0).map(a => ({ x: q(p.X(a[0])), y: q(p.Y(a[1])), v: it(a[1], 2), s: 'al ' + Math.round(a[0] * 100) + '% del grano' })), 'Inviluppo del grano'); }
+  function disegnaGrani() {
+    const L = u(), aM = Math.max(...gr.map(g => g.amp)) || 1, o = { h: 320, xd: [0, dur], yd: [0, L], xt: tacche(0, dur, 5), xf: v => it(v, 1), yt: sorg === 'otto' ? tacche(0, 4, 8) : tacche(0, L, 4), yf: sorg === 'otto' ? v => OTTO[Math.round(v / 0.5)] ? OTTO[Math.round(v / 0.5)] + ' Hz' : '' : v => it(v, 1), xl: 'secondi', yl: sorg === 'otto' ? 'unità del file' : 'secondi nel file', m: { l: sorg === 'otto' ? 66 : 44 } }, p0 = plot($('c-part'), o);
+    G.tela($('c-part'), o, (c, p) => { c.fillStyle = G.col('--series'); for (const g of gr) { c.globalAlpha = 0.25 + 0.7 * g.amp / aM; c.fillRect(p.X(g.t), p.Y(g.pos) - 1.2, Math.max(1.5, p.X(g.t + g.dur) - p.X(g.t)), 2.4); } }, '', gr.slice(0, 4000).map(g => ({ x: q(p0.X(g.t)), y: q(p0.Y(g.pos)), v: 'legge da ' + it(g.pos, 2) + ' s', s: 'onset ' + it(g.t, 2) + ' s · ' + Math.round(g.dur * 1000) + ' ms' + (g.inv ? ' · al contrario' : '') })), 'Grani nel piano tempo e posizione nel file', 'xy');
+    const sd = gr.reduce((a, g) => a + g.dur, 0), r = [['grani', String(gr.length) + (dur >= TMAX ? ' (fermato a 40 s)' : '')], ['durata', it(dur, 1) + ' s'], ['densità media', it(gr.length / dur, 0) + ' grani/s'], ['sovrapposizione media', it(sd / dur, 1) + ' grani insieme']];
+    if (sorg === 'otto') { const us = new Set(gr.map(g => Math.min(7, Math.floor(g.pos / 0.5 + 1e-9)))), no = OTTO.filter((_, i) => !us.has(i)); r.push(['frequenze mai lette', no.length ? no.join(', ') + ' Hz' : 'nessuna']); }
+    fillRead('read-g', r);
+  }
+  const disegnaSpe = () => G.tela($('c-spe'), { h: 200, xd: [0, dur], yd: [0, 1], xt: tacche(0, dur, 5), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi', yl: 'Hz', m: { l: 50 } }, (c, p) => Suono.spettrogramma(c, p, rendi(), 40, 12000), '', [], 'Spettrogramma del risultato');
+  const spe = G.ritardato(disegnaSpe, 180);
+  const lett = Suono.lettore($('lett'), { nome: 'puntatore-caotico', rendi: () => [rendi()], tempo: t => { G.cursore($('c-part'), t); G.cursore($('c-spe'), t); } });
+  function cambia(k) {
+    if (k.length === 1 && k[0] === 'op' && EQ[S.op]) { [S.a0, S.a1] = EQ[S.op].d; agg(); }
+    if (k.some(x => ['op', 'a0', 'a1'].includes(x))) disegnaBif(); if (k.includes('p')) disegnaInv();
+    genera(); disegnaGrani(); lett.sporca(); spe();
+  }
+  function sorgente(nome, b, g) {
+    sorg = nome; src = b; gen = g; const L = u(), r = v => Math.round(v * 100) / 100;
+    S.inf0 = S.inf1 = 0; S.sup0 = r(nome === 'esp' || nome === 'lin' ? L / 3 : L); S.sup1 = r(L); $('sorg').value = nome; agg(); disegnaSrc(); cambia([]);
+  }
+  $('sorg').addEventListener('change', e => { const v = e.target.value; if (v === 'mio' || v === 'gen') return; const b = v === 'otto' ? otto() : gliss(v); iniziale = [v, b]; sorgente(v, b, 0); });
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); Suono.rifinisci([b], 1); $('sorg').querySelector('[value=mio]').hidden = false; iniziale = ['mio', b]; sorgente('mio', b, 0); } catch (x) { $('t-src').textContent = 'Questo file non si riesce a leggere come audio.'; } });
+  $('ancora').addEventListener('click', () => { const b = rendi().slice(); $('sorg').querySelector('[value=gen]').hidden = false; lett.ferma(); sorgente('gen', b, gen + 1); });
+  $('torna').addEventListener('click', () => { lett.ferma(); sorgente(iniziale[0], iniziale[1], 0); });
+  const agg = G.lega(S, cambia); const tutto = () => { disegnaSrc(); disegnaBif(); disegnaInv(); genera(); disegnaGrani(); disegnaSpe(); }; tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>

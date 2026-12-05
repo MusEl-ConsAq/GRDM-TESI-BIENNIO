@@ -27,24 +27,28 @@ const Mappe = (() => {
   const gingerbread = ([x, y], r) => [1 - y + (r === undefined ? 1 : r) * abs(x), x];
 
   /* flussi continui */
-  const lorenz = ([x, y, z], R, dt) => { const s = 10, B = 8 / 3; return [x + s * (y - x) * dt, y + (R * x - y - x * z) * dt, z + (x * y - B * z) * dt]; };
+  const lorenzEulero = ([x, y, z], R, dt) => [x + 10 * (y - x) * dt, y + (R * x - y - x * z) * dt, z + (x * y - 8 / 3 * z) * dt];   /* come Bidlack */
+  function lorenz(s, R, dt) {                                         /* due passi di Runge-Kutta: regge anche R = 150, dove Eulero con 0,01 esplode */
+    const h = dt / 2, F = ([x, y, z]) => [10 * (y - x), R * x - y - x * z, x * y - 8 / 3 * z], g = (k, c) => [s[0] + c * k[0], s[1] + c * k[1], s[2] + c * k[2]];
+    for (let j = 0; j < 2; j++) { const a = F(s), b = F(g(a, h / 2)), c = F(g(b, h / 2)), d = F(g(c, h)); s = s.map((v, i) => v + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i])); }
+    return s;
+  }
   const hhE = ([x, y, u, v]) => 0.5 * (x * x + y * y + 2 * x * x * y - 2 / 3 * y * y * y) + 0.5 * (u * u + v * v);
-  const hhF = ([x, y, u, v]) => [u, v, -x - 2 * x * y, -y - x * x + y * y];
-  function hhPasso(s, dt) {                                           /* Runge-Kutta 4 */
-    const ag = (k, c) => s.map((v, i) => v + c * k[i]), a = hhF(s), b = hhF(ag(a, dt / 2)), c = hhF(ag(b, dt / 2)), d = hhF(ag(c, dt));
-    return s.map((v, i) => v + dt / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i]));
+  function hhPasso([x, y, u, v], dt) {                                /* passo «leapfrog»: l'energia oscilla ma non deriva */
+    u += dt / 2 * (-x - 2 * x * y); v += dt / 2 * (-y - x * x + y * y); x += dt * u; y += dt * v;
+    return [x, y, u + dt / 2 * (-x - 2 * x * y), v + dt / 2 * (-y - x * x + y * y)];
   }
   /* partenza con x = 0: la velocità di x si ricava dall'energia; null se l'orbita non può esistere */
   function hhParte(E, y, v) { const u2 = 2 * E - y * y + 2 / 3 * y * y * y - v * v; return u2 < 0 ? null : [0, y, sqrt(u2), v]; }
   /* sezione di Poincaré: n attraversamenti di x = 0 con x crescente, come [y, vy, vx] */
   function hhSezione(E, y, v, n, dt) {
-    dt = dt || 0.05; let s = hhParte(E, y, v); if (!s) return null; const o = [];
-    for (let i = 0; i < n * 400 && o.length < n; i++) {
+    dt = dt || 0.02; let s = hhParte(E, y, v); if (!s) return null; const o = [];
+    for (let i = 0; i < n * 20 / dt && o.length < n; i++) {
       const p = s; s = hhPasso(s, dt); if (!(abs(s[0]) < 50)) break;
       if (p[0] < 0 && s[0] >= 0) { const f = -p[0] / (s[0] - p[0]); o.push([p[1] + f * (s[1] - p[1]), p[3] + f * (s[3] - p[3]), p[2] + f * (s[2] - p[2])]); }
     }
     return o;
   }
-  return { logistica, esponenziale, tenda, mezzaRetta, seno, discubic, verhulst, may, itera, orbita, periodo, henon, standard, gingerbread, lorenz, hhE, hhPasso, hhParte, hhSezione, mod };
+  return { logistica, esponenziale, tenda, mezzaRetta, seno, discubic, verhulst, may, itera, orbita, periodo, henon, standard, gingerbread, lorenz, lorenzEulero, hhE, hhPasso, hhParte, hhSezione, mod };
 })();
 if (typeof module !== 'undefined') module.exports = Mappe;

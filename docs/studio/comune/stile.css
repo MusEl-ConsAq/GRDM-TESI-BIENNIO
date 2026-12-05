@@ -75,7 +75,8 @@ section { display: flex; flex-direction: column; gap: 14px; }
 .ctl > span.grp { font-weight: 600; min-width: 4.2ch; }
 .ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; min-width: 6ch; }
 .ctl input[type=range] { width: 140px; max-width: 38vw; }
-select, input[type=number], input[type=text], textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 3px 6px; }
+select, input[type=number], input[type=text], textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 3px 6px; max-width: 100%; min-width: 0; }
+input[type=file] { max-width: 100%; min-width: 0; font: inherit; font-size: 13px; }
 input[type=number] { width: 84px; font-family: var(--mono); font-size: 13px; }
 input[type=range], input[type=checkbox] { accent-color: var(--series); }
 input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
