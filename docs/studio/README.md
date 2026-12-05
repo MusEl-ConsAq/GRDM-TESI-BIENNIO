@@ -1,0 +1,38 @@
+# Studio: mappe caotiche e suono
+
+Materiale di studio per la tesi. Non entra nel PDF: la build legge solo `docs/sezioni/` e i file `.bib`.
+
+**Per cominciare** apri `docs/studio/index.html` con un doppio clic. Le pagine funzionano senza rete, senza server e senza installare niente.
+
+| Cartella | Che cosa contiene |
+|---|---|
+| `riassunti/` | un riassunto Markdown per articolo, con le equazioni e gli appunti per la tesi; le figure sono in `riassunti/figure/` |
+| `pagine/` | una pagina interattiva per articolo, con grafici e suono |
+| `banchi/` | i banchi di prova delle mappe di PGE, con lo YAML da copiare |
+| `comune/` | quello che le pagine condividono: stile, grafici, equazioni, suono, caratteri |
+| `verifica.js` | controlla equazioni e suono: `node docs/studio/verifica.js` |
+
+| Articolo | Riassunto | Pagina |
+|---|---|---|
+| May 1976 | [may1976](riassunti/may1976.md) | `pagine/may1976.html` |
+| Truax 1990 | [truax1990](riassunti/truax1990.md) | `pagine/truax1990.html` |
+| Bidlack 1992 | [bidlack1992](riassunti/bidlack1992.md) | `pagine/bidlack1992.html` |
+| Di Scipio e Tisato 1993 | [discipio-tisato1993](riassunti/discipio-tisato1993.md) | `pagine/discipio-tisato1993.html` |
+| Di Scipio 1999 | [discipio1999](riassunti/discipio1999.md) | `pagine/discipio1999.html` |
+| Di Scipio 2001 | [discipio2001](riassunti/discipio2001.md) | `pagine/discipio2001.html` |
+| Truax 2008 | [truax2008](riassunti/truax2008.md) | `pagine/truax2008.html` |
+
+## Aggiungere un articolo
+
+1. Il riassunto va in `riassunti/<autore><anno>.md`, le figure in `riassunti/figure/<autore><anno>/`.
+2. La pagina va in `pagine/` con lo stesso nome. Conviene copiarne una: i comandi si collegano con `data-k`, i grafici si fanno con `G` (`comune/grafici.js`), le equazioni stanno in `Mappe` (`comune/mappe.js`), il suono in `Suono` (`comune/suono.js`).
+3. Le equazioni nuove si aggiungono a `verifica.js` con un numero preso dall'articolo.
+4. Si aggiunge una voce in `index.html` e una riga qui.
+
+Gli script sono classici, senza moduli: i moduli non si caricano aprendo un file con un doppio clic.
+
+## Da dove vengono i banchi
+
+I quattro banchi sono nati come artifact e sono conservati, nella versione di progetto, in `docs/plans/mappe-caotiche-pagine/` di PythonGranularEngine. Questa copia usa le parti comuni, e lo YAML che mostra è quello del motore (`main`, commit `ace4ce8`). In 23 configurazioni ho confrontato i grani della pagina con quelli di PGE: coincidono in 21. Le altre due usano il seno e la tenda nel caos, dove dopo un centinaio di passi gli arrotondamenti separano i due calcoli.
+
+I caratteri IBM Plex sono distribuiti con licenza SIL OFL (`comune/font/LICENSE.txt`), js-yaml con licenza MIT.

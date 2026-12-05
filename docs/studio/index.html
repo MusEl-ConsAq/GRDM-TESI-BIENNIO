@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagine di studio: mappe caotiche e suono</title>
+<link rel="stylesheet" href="comune/stile.css">
+<style>
+ol.perc, ul.perc { list-style: none; margin: 0; padding: 0; } .perc li { padding: 14px 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 4.5ch minmax(0, 1fr); gap: 4px 14px; }
+.perc .n { font-family: var(--mono); color: var(--muted); } .perc a { font-weight: 600; font-size: 17px; } .perc p { color: var(--ink-2); } .perc .sub { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1>Mappe caotiche e suono</h1>
+  <p class="lede">Pagine per capire muovendo le cose: ogni grafico risponde ai comandi e quasi ogni pagina suona. Si aprono senza rete e senza installare niente.</p>
+</header>
+<main class="wrap">
+<section>
+  <h2>Gli articoli, in ordine di studio</h2>
+  <ol class="perc">
+    <li><span class="n">1976</span><div><a href="pagine/may1976.html">Dalla parabola al caos</a><p>May. Come una regola di una riga passa dall'ordine al disordine: punto fisso, raddoppi, finestre, previsione impossibile. Si comincia da qui.</p></div></li>
+    <li><span class="n">1990</span><div><a href="pagine/truax1990.html">Il caos dentro il suono</a><p>Truax. La mappa guida un oscillatore, poi la frequenza dei grani. C'è una prova cieca: distingui una mappa dagli stessi valori rimescolati?</p></div></li>
+    <li><span class="n">1992</span><div><a href="pagine/bidlack1992.html">Quattro sistemi caotici in note</a><p>Bidlack. Hénon, mappa standard, Lorenz, Hénon-Heiles: che cosa cambia se il sistema perde energia o la conserva.</p></div></li>
+    <li><span class="n">1993</span><div><a href="pagine/discipio-tisato1993.html">Il puntatore caotico</a><p>Di Scipio e Tisato. Un'equazione decide da che punto di un file leggere ogni grano. È il precedente più diretto per la tesi, e accetta i tuoi suoni.</p></div></li>
+    <li><span class="n">1999</span><div><a href="pagine/discipio1999.html">Camminare su un terreno caotico</a><p>Di Scipio. La funzione iterata calcola direttamente i campioni: si disegna un percorso e si ascolta il profilo.</p></div></li>
+    <li><span class="n">2001</span><div><a href="pagine/discipio2001.html">Dal caos alle isole d'ordine</a><p>Di Scipio. Il <i>waveshaping</i> ripetuto, la stessa regola per suono e partitura, la macchina che ascolta la stanza.</p></div></li>
+    <li><span class="n">2008</span><div><a href="pagine/truax2008.html">Riconoscere un luogo</a><p>Truax. Niente caos: quanto si può trasformare una registrazione, e che cosa si perde quando la si riordina per somiglianza. Accetta i tuoi suoni.</p></div></li>
+  </ol>
+</section>
+<section>
+  <h2>I banchi di prova per PGE</h2>
+  <p>Dalla mappa ai grani, con lo YAML pronto da copiare in uno stream. Vengono dal progetto delle mappe di PythonGranularEngine.</p>
+  <ul class="perc">
+    <li><span class="n">1</span><div><a href="banchi/mappa-logistica.html">Mappa logistica e grani</a><p>I tre modi di far avanzare una mappa, e dove cadono i valori fra un minimo e un massimo.</p></div></li>
+    <li><span class="n">2</span><div><a href="banchi/onset-dalla-mappa.html">Onset dalla mappa</a><p>La mappa decide l'attesa fra un grano e l'altro; la densità non si scrive, si legge.</p></div></li>
+    <li><span class="n">3</span><div><a href="banchi/clock-e-r-nel-tempo.html">Clock e r nel tempo</a><p>Velocità della mappa e parametro che si muovono, con un click a ogni grano.</p></div></li>
+    <li><span class="n">4</span><div><a href="banchi/banco-del-chirp.html">Banco del chirp</a><p>Un piccolo granulatore: equazioni, espressioni e YAML che si aggiornano a vicenda.</p></div></li>
+  </ul>
+</section>
+<section>
+  <h2>I riassunti scritti</h2>
+  <p>Ogni articolo ha anche un riassunto con tutte le equazioni, i passaggi, le domande di ripasso e gli appunti per la tesi. Sono file Markdown nella cartella <code>docs/studio/riassunti/</code>: si leggono bene nell'editor o su GitHub.</p>
+  <p class="foot">Tutto è calcolato nel browser. I volumi partono a metà: alza con calma, alcuni suoni sono acuti e densi.</p>
+</section>
+</main>
+</body>
+</html>

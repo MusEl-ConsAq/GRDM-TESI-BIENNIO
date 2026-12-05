@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truax 2008: riconoscere un luogo</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>#c-map { cursor: pointer; } #c-gon svg .ph { display: none; } .coperto { color: var(--bad); } svg .fasc { fill: var(--wash); }</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/truax2008.md</code></p>
+  <h1>Riconoscere un luogo</h1>
+  <p class="lede">Quanto puoi trasformare una registrazione prima che il luogo scompaia? È la prima condizione che Truax pone a una <i>soundscape composition</i>: chi ascolta deve riconoscere il materiale di partenza. Qui la metti alla prova con una scena finta, o con una tua registrazione.</p>
+  <p class="fonte">Barry Truax, «Soundscape Composition as Global Music», <i>Organised Sound</i> 13(2), 2008, pp. 103-109.</p>
+</header>
+<main class="wrap">
+<section>
+  <h2>1. Dal paesaggio trovato a quello astratto</h2>
+  <p>Truax dispone le pratiche su un continuo: a un capo la registrazione quasi intatta, all'altro un paesaggio astratto ma ancora identificabile. Qui hai due modi di allontanarti: <strong>dilatare</strong> il tempo con i grani, e <strong>cambiare l'ordine</strong> dei frammenti.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><button class="btn" type="button" id="finta" hidden>Torna alla scena finta</button>
+  </div>
+  <div class="card"><h3 id="t-src">La scena finta</h3><div class="chart" id="c-src"></div><div id="l-src"></div></div>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="dil">dilatazione</label><input type="range" id="dil" data-k="dil" data-log="1,60" data-d="1" data-u=" volte"><output></output></div>
+    <div class="ctl"><label class="lab" for="gd">durata del grano</label><input type="range" id="gd" data-k="gd" data-log="10,400" data-u=" ms"><output></output></div>
+    <div class="ctl"><span class="lab">ordine dei frammenti</span><span class="seg" role="radiogroup" aria-label="Ordine"><input type="radio" name="ord" id="o1" data-k="ord" value="tempo"><label for="o1">come nella scena</label><input type="radio" name="ord" id="o2" data-k="ord" value="cen"><label for="o2">dal più scuro al più brillante</label><input type="radio" name="ord" id="o3" data-k="ord" value="caso"><label for="o3">a caso</label></span></div>
+    <div class="ctl" id="box-uni"><label class="lab" for="uni">durata del frammento</label><input type="range" id="uni" data-k="uni" data-log="30,2000" data-u=" ms"><output></output></div>
+  </div>
+  <div class="card"><h3>Che cosa si legge, e quando</h3><p class="sub">In orizzontale il suono nuovo, in verticale il punto della registrazione. Una diagonale è il tempo della scena. Clicca per partire da un altro punto.</p><div class="chart" id="c-map" tabindex="0"></div><div id="l-map"></div><dl class="read" id="read-m"></dl></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Scena nell'ordine giusto: alza piano la dilatazione. A che punto i passi smettono di essere passi? Segna il numero.</li>
+    <li>Dilatazione a 1 e frammenti a caso: accorciali da 2000 a 30 ms. Chiediti due cose diverse: riconosci ancora i singoli suoni? Riconosci ancora la scena? Le due soglie possono non coincidere.</li>
+    <li>Passa a «dal più scuro al più brillante»: è l'ordine di un dizionario costruito sul centroide spettrale. Suoni vicini si somigliano, ma il luogo e la storia non ci sono più.</li>
+    <li>Rifai tutto con un tuo campione, per esempio uno di <i>mare-nostrum</i>: la domanda è la stessa.</li></ol></div>
+</section>
+<section>
+  <h2>2. Paesaggi hi-fi e lo-fi</h2>
+  <p>In un paesaggio <i>hi-fi</i> i suoni singoli si sentono bene; in uno <i>lo-fi</i> un rumore potente li copre, e si smette di ascoltare. Truax riprende da Schafer tre ruoli: il <i>keynote</i> è lo sfondo, il <i>signal</i> porta un'informazione, il <i>soundmark</i> appartiene a quel luogo.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="tra">traffico</label><input type="range" id="tra" data-k="tra" data-u=" dB" min="-60" max="0" step="1"><output></output></div>
+    <div class="checks"><label><input type="checkbox" data-k="key"> ronzio (keynote)</label><label><input type="checkbox" data-k="pas"> passi (signal)</label><label><input type="checkbox" data-k="ucc"> uccello (signal)</label><label><input type="checkbox" data-k="cam"> campana (soundmark)</label></div>
+  </div>
+  <div class="card"><div id="l-hif"></div><div class="chart" id="c-hif"></div>
+    <div class="tablebox"><table><thead><tr><th>suono</th><th>dove è più forte</th><th>sopra il traffico di</th><th></th></tr></thead><tbody id="tab-hif"></tbody></table></div>
+    <p class="sub">Il confronto è grossolano: per ogni suono si prende la banda d'ottava in cui spicca di più e la si confronta con il traffico in quella banda. L'orecchio è più complicato di così.</p></div>
+</section>
+<section>
+  <h2>3. Canali uguali e canali indipendenti</h2>
+  <p>Se lo stesso suono esce da due altoparlanti, l'orecchio costruisce un'immagine fantasma a metà strada, e basta spostarsi perché si muova. Se i due canali sono <strong>decorrelati</strong>, cioè simili ma indipendenti, il suono si allarga. Per questo alla Simon Fraser si usavano otto canali discreti. Qui ne hai due: lo stesso flusso di grani, con una parte in comune che scegli tu.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="com">grani in comune</label><input type="range" id="com" data-k="com" data-u="%" min="0" max="100" step="1"><output></output></div></div>
+  <div class="chips"><button class="chip" type="button" data-set='{"com":100}'>canali uguali</button><button class="chip" type="button" data-set='{"com":50}'>metà e metà</button><button class="chip" type="button" data-set='{"com":0}'>indipendenti</button></div>
+  <div class="card"><div id="l-gon"></div><div class="duo"><div class="chart" id="c-gon"></div><div><dl class="read" id="read-g"></dl><p class="note">Sinistra in orizzontale, destra in verticale. Canali uguali: una linea diagonale. Canali indipendenti: una nuvola rotonda.</p></div></div></div>
+  <p class="foot">La scena è sintetica: serve a capire i comandi, non a imitare un posto vero. I file che carichi restano sul tuo computer. Il dizionario, la tabella e i grani decorrelati sono traduzioni mie dei concetti dell'articolo.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, fillRead, tacche } = G, SR = Suono.SR, DS = 10, DO = 20;
+  const S = { dil: 1, gd: 80, ord: 'tempo', uni: 400, da: 0, tra: -45, key: true, pas: true, ucc: true, cam: true, com: 0 };
+  /* ---- la scena finta, a strati ---- */
+  const strati = (() => {
+    const N = DS * SR, v = () => new Float32Array(N), rn = Suono.caso(7), key = v(), pas = v(), ucc = v(), cam = v(), tra = v();
+    for (let i = 0; i < N; i++) { const t = i / SR; key[i] = 0.05 * Math.sin(2 * Math.PI * 100 * t) + 0.03 * Math.sin(2 * Math.PI * 150 * t + 1) + 0.015 * Math.sin(2 * Math.PI * 200 * t); }
+    for (let k = 0; k < 14; k++) { const t0 = 0.4 + k * 0.55 + 0.03 * rn(), n = Math.round(0.11 * SR), f = k % 2 ? 1500 : 1150; let a = 0, b = 0; for (let i = 0; i < n; i++) { const z = rn() * 2 - 1, w = 2 * Math.PI * f / SR; a += w * (z - a - 0.6 * b); b += w * a; const j = Math.round(t0 * SR) + i; if (j < N) pas[j] += 0.35 * Math.exp(-i / SR / 0.018) * a + 0.4 * Math.exp(-i / SR / 0.02) * Math.sin(2 * Math.PI * 90 * i / SR); } }
+    for (const [t0, g] of [[1.5, 1], [3.1, 0.8], [5.2, 1], [8.3, 0.9]]) for (let s = 0; s < 4; s++) { const n = Math.round(0.09 * SR), j0 = Math.round((t0 + s * 0.13) * SR); let ph = 0; for (let i = 0; i < n; i++) { const u = i / n; ph += 2 * Math.PI * (3000 + 1400 * Math.sin(Math.PI * u) + 200 * s) / SR; if (j0 + i < N) ucc[j0 + i] += 0.16 * g * Math.sin(Math.PI * u) * Math.sin(ph); } }
+    for (const t0 of [2.4, 6.6]) [[0.5, 1, 3], [1, 0.9, 2.2], [1.2, 0.6, 1.8], [1.5, 0.5, 1.3], [2, 0.5, 1], [2.74, 0.35, 0.7], [3.76, 0.25, 0.5], [5.4, 0.15, 0.3]].forEach(([k, a, d]) => { for (let i = 0, j = Math.round(t0 * SR); j < N; i++, j++) cam[j] += 0.16 * a * Math.min(1, i / 60) * Math.exp(-i / SR / d) * Math.sin(2 * Math.PI * 440 * k * i / SR); });
+    let a = 0, b = 0; for (let i = 0; i < N; i++) { const z = rn() * 2 - 1; a += 0.05 * (z - a); b += 0.25 * (z - b); const t = i / SR; tra[i] = (a * 1.6 + b * 0.35) * (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.11 * t)); }
+    return { key, pas, ucc, cam, tra };
+  })();
+  const somma = (L, gt) => { const o = new Float32Array(DS * SR); for (const k of L) { const g = k === 'tra' ? gt : 1, v = strati[k]; for (let i = 0; i < o.length; i++) o[i] += g * v[i]; } return o; };
+  const scena = somma(['key', 'pas', 'ucc', 'cam'], 0); Suono.rifinisci([scena]);
+  let src = scena, mio = false; const L = () => src.length / SR;
+  /* ---- 1 ---- */
+  let unita = null, gr = [], durO = DO;
+  function frammenti() {
+    const n = Math.max(1, Math.floor(L() / (S.uni / 1000))), U = Array.from({ length: n }, (_, i) => ({ p: i * S.uni / 1000 }));
+    if (S.ord === 'cen') { const e = Math.round(S.uni / 1000 * SR); for (const u of U) u.c = Suono.centroide(src, Math.round(u.p * SR), e); U.sort((a, b) => a.c - b.c); } else if (S.ord === 'caso') { const rn = Suono.caso(42); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [U[i], U[j]] = [U[j], U[i]]; } }
+    unita = U;
+  }
+  function genera() {
+    frammenti(); const d = S.gd / 1000, passo = d / 4, rn = Suono.caso(5), tot = S.ord === 'tempo' ? L() : unita.length * S.uni / 1000, resta = (1 - S.da) * tot * S.dil; durO = Math.max(0.5, Math.min(DO, resta)); gr = [];
+    for (let t = 0; t < durO - d / 2; t += passo) { const p = S.da * tot + t / S.dil; let pos; if (S.ord === 'tempo') pos = p; else { const k = Math.min(unita.length - 1, Math.floor(p / (S.uni / 1000))); pos = unita[k].p + (p - k * S.uni / 1000); } gr.push({ t, pos: Math.max(0, Math.min(L() - 0.001, pos + (S.dil > 1.05 ? (rn() - 0.5) * d * 0.3 : 0))), dur: d }); }
+  }
+  const spettro = (id, b, D) => G.tela($(id), { h: 190, xd: [0, D], yd: [0, 1], xt: tacche(0, D, 5), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi', yl: 'Hz', m: { l: 50 } }, (c, p) => Suono.spettrogramma(c, p, b, 40, 12000), '', [], 'Spettrogramma');
+  function disegnaMap() {
+    $('box-uni').hidden = S.ord === 'tempo'; const o = { h: 260, xd: [0, durO], yd: [0, L()], xt: tacche(0, durO, 5), xf: v => it(v, 1), yt: tacche(0, L(), 5), yf: v => it(v, 1), xl: 'secondi nel suono nuovo', yl: 'secondi nella registrazione' }, p0 = plot($('c-map'), o);
+    G.tela($('c-map'), o, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.75; for (const g of gr) c.fillRect(p.X(g.t), p.Y(g.pos) - 1.2, Math.max(1.5, p.X(g.t + g.dur) - p.X(g.t)), 2.4); }, '', gr.filter((_, i) => i % Math.ceil(gr.length / 2500) === 0).map(g => ({ x: q(p0.X(g.t)), y: q(p0.Y(g.pos)), v: 'legge da ' + it(g.pos, 2) + ' s', s: 'a ' + it(g.t, 2) + ' s' })), 'Punto di lettura nel tempo');
+    fillRead('read-m', [['grani', String(gr.length)], ['durata del suono nuovo', it(durO, 1) + ' s'], ['registrazione attraversata', it(Math.min(L(), durO / S.dil), 1) + ' s su ' + it(L(), 1)], ['frammenti', S.ord === 'tempo' ? 'nessun taglio' : String(unita.length)]]);
+  }
+  $('c-map').addEventListener('click', e => { const p = $('c-map')._p, y = p.invY(e.clientY - $('c-map').getBoundingClientRect().top); let k = Math.max(0, Math.min(0.95, y / L())); if (S.ord !== 'tempo') { const i = unita.findIndex(u => y >= u.p && y < u.p + S.uni / 1000); k = Math.min(0.95, Math.max(0, i) / unita.length); } S.da = k; cambia(['da']); });
+  const l1 = Suono.lettore($('l-src'), { nome: 'scena', rendi: () => [src], tempo: t => G.cursore($('c-src'), t) }), l2 = Suono.lettore($('l-map'), { nome: 'paesaggio-granulato', rendi: () => Suono.rifinisci([Suono.grani(src, gr, durO, 2)]), tempo: t => G.cursore($('c-map'), t) });
+  function nuovaSorgente(b, m) { src = b; mio = m; S.da = 0; $('finta').hidden = !m; $('t-src').textContent = m ? 'La tua registrazione' : 'La scena finta'; l1.ferma(); l1.sporca(); l2.ferma(); spettro('c-src', src, L()); cambia(['da']); cambia(['com']); }
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); Suono.rifinisci([b]); nuovaSorgente(b, true); } catch (x) { $('t-src').textContent = 'Questo file non si riesce a leggere come audio.'; } });
+  $('finta').addEventListener('click', () => { $('file').value = ''; nuovaSorgente(scena, false); });
+  /* ---- 2 ---- */
+  const NOMI = { key: 'ronzio', pas: 'passi', ucc: 'uccello', cam: 'campana' }, BANDE = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
+  /* energia per banda d'ottava nel momento in cui lo strato è più forte */
+  function bande(b) { const n = 8192; let m = -1, k0 = 0; for (let i = 0; i + n < b.length; i += n / 2) { let e = 0; for (let j = 0; j < n; j += 4) e += b[i + j] * b[i + j]; if (e > m) { m = e; k0 = i; } } const s = Suono.spettro(b, k0, n); return BANDE.map(f => { let e = 0; for (let k = Math.ceil(f / Math.SQRT2 * n / SR); k < f * Math.SQRT2 * n / SR; k++) e += s[k] * s[k]; return e; }); }
+  const EB = {}; for (const k in strati) EB[k] = bande(strati[k]);
+  const gT = () => S.tra <= -60 ? 0 : Math.pow(10, S.tra / 20) * 3; let hif = null;
+  function disegnaHif() {
+    hif = Suono.rifinisci([somma(['key', 'pas', 'ucc', 'cam'].filter(k => S[k]).concat('tra'), gT())]); spettro('c-hif', hif[0], DS); const tb = $('tab-hif'); tb.textContent = ''; const g2 = gT() * gT();
+    for (const k of ['key', 'pas', 'ucc', 'cam']) { if (!S[k]) continue; let best = -999, bi = 0; EB[k].forEach((e, i) => { const tot = Math.max(...EB[k]); if (e < tot / 1000) return; const d = 10 * Math.log10(e / (EB.tra[i] * g2 + 1e-12)); if (d > best) { best = d; bi = i; } }); const tr = document.createElement('tr'); for (const [t, c] of [[NOMI[k], ''], ['attorno a ' + BANDE[bi] + ' Hz', ''], [g2 ? it(best, 0) + ' dB' : 'non c’è traffico', 'num'], [g2 && best < 0 ? 'coperto' : g2 && best < 6 ? 'al limite' : 'si distingue', g2 && best < 0 ? 'coperto' : '']]) { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); } tb.appendChild(tr); }
+  }
+  const l3 = Suono.lettore($('l-hif'), { nome: 'hi-fi-lo-fi', ciclo: true, rendi: () => hif, tempo: t => G.cursore($('c-hif'), t) });
+  /* ---- 3 ---- */
+  let gon = null;
+  function canali() {
+    const D = 8, rn = Suono.caso(88), A = [], B = [], d = 0.12, p0 = mio ? L() * 0.3 : 2.45, W = Math.min(1.2, L() * 0.5); for (let t = 0; t < D - d; t += d / 12) { const g = () => ({ t: t + rn() * 0.01, pos: p0 + W * rn(), dur: d }), a = g(), b = g(), c = rn() * 100 < S.com; A.push(a); B.push(c ? a : b); }
+    gon = Suono.rifinisci([Suono.grani(src, A, D, 2), Suono.grani(src, B, D, 2)]);
+  }
+  function disegnaGon() {
+    const [a, b] = gon, n = a.length; let ab = 0, aa = 0, bb = 0, m = 0.05; for (let i = 0; i < n; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; } m = 0.8;
+    G.tela($('c-gon'), { h: Math.min(320, Math.max(220, $('c-gon').clientWidth)), xd: [-m, m], yd: [-m, m], xt: [0], yt: [0], xf: () => '0', yf: () => '0', xl: 'sinistra', yl: 'destra', m: { l: 20 } }, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.5; for (let i = SR; i < SR * 5; i += 23) c.fillRect(p.X(a[i]) - 0.8, p.Y(b[i]) - 0.8, 1.6, 1.6); }, '', [], 'Canale sinistro contro canale destro');
+    const r = ab / Math.sqrt(aa * bb || 1); fillRead('read-g', [['correlazione misurata', it(r, 2)], ['vuol dire', r > 0.9 ? 'quasi lo stesso segnale' : r > 0.3 ? 'in parte in comune' : 'segnali indipendenti']]);
+  }
+  const l4 = Suono.lettore($('l-gon'), { nome: 'canali', ciclo: true, rendi: () => gon });
+  const rifai = G.ritardato(() => { genera(); disegnaMap(); l2.sporca(); }, 90), rifai3 = G.ritardato(() => { canali(); disegnaGon(); l4.sporca(); }, 90);
+  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('ord', 'uni')) S.da = 0; if (ha('dil', 'gd', 'ord', 'uni', 'da')) rifai(); if (ha('tra', 'key', 'pas', 'ucc', 'cam')) { disegnaHif(); l3.sporca(); } if (ha('com')) rifai3(); }
+  G.lega(S, cambia); genera(); canali(); const tutto = () => { spettro('c-src', src, L()); disegnaMap(); disegnaHif(); disegnaGon(); }; tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>
