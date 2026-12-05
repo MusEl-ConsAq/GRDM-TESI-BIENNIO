@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di Scipio 2001: dal caos alle isole d'ordine</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>svg .vecchio { fill: var(--ref); opacity: .45; } svg .ev { fill: var(--series); }</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/discipio2001.md</code> · prima: <a href="discipio1999.html">Camminare su un terreno caotico</a></p>
+  <h1>Dal caos alle isole d'ordine</h1>
+  <p class="lede">Lo stesso metodo del 1999, visto da chi compone. Iterare una funzione è un <i>waveshaping</i> ripetuto; la stessa regola può generare il suono e la partitura; e il sistema può ascoltare la stanza in cui suona.</p>
+  <p class="fonte">Agostino Di Scipio, «Iterated Nonlinear Functions as a Sound-Generating Engine», <i>Leonardo</i> 34(3), 2001, pp. 249-254.</p>
+</header>
+<main class="wrap">
+<section>
+  <h2>1. Waveshaping, e poi ancora</h2>
+  <p>Nel <i>waveshaping</i> un suono passa per una curva che lo deforma. Se l'uscita rientra e si ripete <i>n</i> volte, tenendo solo l'ultimo risultato, è la sintesi per iterazione funzionale. Qui l'ingresso è una sinusoide e la curva è sin(<i>r x</i>).</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="n">iterazioni n</label><input type="range" id="n" data-k="n" min="1" max="12" step="1"><output></output></div>
+    <div class="ctl"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="2" min="0.5" max="4" step="0.01"><output></output></div>
+    <div class="ctl"><label class="lab" for="g">ampiezza d'ingresso</label><input type="range" id="g" data-k="g" data-d="2" min="0.02" max="1.57" step="0.01"><output></output></div>
+    <div class="ctl"><label class="lab" for="f">velocità orbitale</label><input type="range" id="f" data-k="f" data-log="0.2,1000" data-d="1" data-u=" giri/s"><output></output></div>
+  </div>
+  <div class="chips">
+    <button class="chip" type="button" data-set='{"n":1,"r":1.5,"g":1.2,"f":110}'>waveshaping classico: n = 1</button>
+    <button class="chip" type="button" data-set='{"n":9,"r":2.1,"g":1.2,"f":110}'>isola d'ordine</button>
+    <button class="chip" type="button" data-set='{"n":5,"r":3,"g":1.2,"f":110}'>in mezzo</button>
+    <button class="chip" type="button" data-set='{"n":9,"r":3.8,"g":1.2,"f":110}'>turbolenza, ma periodica</button>
+    <button class="chip" type="button" data-set='{"n":9,"r":3.8,"g":1.2,"f":0.5}'>la stessa, lentissima</button>
+  </div>
+  <div class="card">
+    <div id="l-ws"></div>
+    <div class="duo">
+      <div><h3>La curva</h3><p class="sub">Ogni valore d'ingresso e il suo risultato dopo n passaggi. La fascia è il tratto percorso.</p><div class="chart" id="c-cur" tabindex="0"></div></div>
+      <div><h3>Un giro</h3><div class="key"><span><i class="k-line"></i>ingresso</span><span><i class="k-ser"></i>uscita</span></div><div class="chart" id="c-giro" tabindex="0"></div></div>
+    </div>
+    <h3>Lo spettro dell'uscita</h3><div class="chart" id="c-spe" tabindex="0"></div><dl class="read" id="read-w"></dl>
+  </div>
+  <p class="note">Di Scipio descrive due direzioni di lavoro. Il <i>waveshaping</i> parte da un suono periodico e aggiunge complessità; la FIS parte dalla turbolenza e cerca isole d'ordine. In concerto il cursore del tempo di ciclo di <i>x</i><sub>0</sub> andava da alcuni secondi a millesimi di secondo: nella zona audio diventa quasi un controllo d'altezza.</p>
+</section>
+
+<section>
+  <h2>2. La stessa regola scrive la partitura</h2>
+  <p>In <i>Sound &amp; Fury</i> ci sono due livelli. In basso la mappa del seno calcola il suono. In alto un'altra funzione iterata decide quando parte un evento, quanto dura, in che regione si muove. E la partitura ascolta: più forte è il suono, più lenti arrivano gli eventi seguenti.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="rm">r del livello alto</label><input type="range" id="rm" data-k="rm" data-d="2" min="2" max="4" step="0.01"><output></output></div>
+    <div class="ctl"><label class="lab" for="rit">attesa di base</label><input type="range" id="rit" data-k="rit" data-d="1" data-u=" s" min="0.2" max="3" step="0.1"><output></output></div>
+    <div class="ctl"><label class="lab" for="asc">quanto ascolta</label><input type="range" id="asc" data-k="asc" data-d="1" min="0" max="3" step="0.1"><output></output></div>
+    <button class="btn" type="button" id="nuova">Nuova esecuzione</button>
+  </div>
+  <div class="card"><div class="key"><span><i class="k-ser"></i>questa esecuzione</span><span><i class="k-line"></i>quella di prima</span></div><div class="chart" id="c-par" tabindex="0"></div><div id="l-par"></div><dl class="read" id="read-p"></dl></div>
+  <p class="note">«Nuova esecuzione» cambia solo il valore da cui parte il livello alto, come il reset all'inizio di ogni concerto: stesse regole, brano diverso. Con <i>r</i> sotto 2,26 il livello alto si ferma su un valore e gli eventi diventano tutti uguali.</p>
+</section>
+
+<section>
+  <h2>3. La macchina ascolta la stanza</h2>
+  <p>Nelle installazioni i microfoni riportano al computer il suono diffuso. Il computer calcola la <strong>differenza</strong> fra ciò che ha sintetizzato e ciò che sente: dentro ci sono la stanza e le persone. Quella differenza muove i parametri della sintesi, che cambia il suono, che torna nella stanza.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="riv">riverbero della stanza</label><input type="range" id="riv" data-k="riv" data-d="1" data-u=" s" min="0.2" max="5" step="0.1"><output></output></div>
+    <div class="ctl"><label class="lab" for="per">rumore delle persone</label><input type="range" id="per" data-k="per" data-d="2" min="0" max="1" step="0.01"><output></output></div>
+    <div class="ctl"><label class="lab" for="sen">sensibilità</label><input type="range" id="sen" data-k="sen" data-d="1" min="0" max="4" step="0.1"><output></output></div>
+  </div>
+  <div class="card">
+    <div class="key"><span><i class="k-band"></i>persone nella stanza</span><span><i class="k-ser"></i>anello chiuso</span><span><i class="k-line"></i>anello aperto: la macchina non ascolta</span></div>
+    <h3>La differenza fra microfono e sintesi</h3><div class="chart" id="c-dif" tabindex="0"></div>
+    <h3>La velocità orbitale che ne risulta</h3><div class="chart" id="c-vel" tabindex="0"></div>
+    <h3>Anello chiuso</h3><div id="l-chi"></div><h3>Anello aperto</h3><div id="l-ape"></div><dl class="read" id="read-e"></dl>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Porta il rumore delle persone a zero: resta solo la stanza, e il sistema si assesta su un suo comportamento.</li>
+    <li>Rimettilo e allunga il riverbero: il sistema si assesta su un'altra velocità, con le persone e senza. La stessa macchina in un'altra stanza suona in un altro modo.</li>
+    <li>Con la sensibilità a zero l'anello è aperto di fatto, e le due linee coincidono.</li></ol></div>
+  <p class="foot">Le sezioni 2 e 3 sono modelli miei, molto semplificati, per far vedere le relazioni descritte nell'articolo: non ricostruiscono <i>Sound &amp; Fury</i> né le installazioni. La stanza è un riverbero elementare e le persone sono rumore filtrato.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, DW = 4, DP = 20, DE = 24, lg = Math.log10;
+  const S = { n: 5, r: 3, g: 1.2, f: 110, rm: 3.8, rit: 1, asc: 1, x0: 0.1, riv: 1.5, per: 0.5, sen: 2 };
+  const iter = (x, r, n) => { for (let k = 0; k < n; k++) x = Math.sin(r * x); return x; };
+  /* ---- 1 ---- */
+  let ws = null;
+  const rendiWs = () => { if (ws) return ws; const o = new Float32Array(DW * SR); for (let i = 0; i < o.length; i++) o[i] = iter(S.g * Math.sin(2 * Math.PI * S.f * i / SR), S.r, S.n); return ws = Suono.rifinisci([Suono.senzaContinua(o)])[0]; };
+  function disegnaWs() {
+    const X = Math.PI / 2, p = plot($('c-cur'), { h: 240, xd: [-X, X], yd: [-1, 1], xt: [-1.5, 0, 1.5], xf: v => it(v, 1), yt: [-1, 0, 1], xl: 'ingresso', yl: 'uscita' }), C = tacche(-X, X, 900);
+    mount($('c-cur'), p, '<rect class="band" x="' + q(p.X(-S.g)) + '" y="' + p.m.t + '" width="' + q(p.X(S.g) - p.X(-S.g)) + '" height="' + (p.h - p.m.t - p.m.b) + '"/>' + poly('ln" style="stroke-width:1.5', C.map(x => [p.X(x), p.Y(iter(x, S.r, S.n))])), C.filter((_, i) => i % 15 === 0).map(x => ({ x: q(p.X(x)), y: q(p.Y(iter(x, S.r, S.n))), v: it(iter(x, S.r, S.n), 3), s: 'da ' + it(x, 2) })), 'Curva di trasferimento iterata');
+    const p2 = plot($('c-giro'), { h: 220, xd: [0, 1], yd: [-1.6, 1.6], xt: [0, 0.5, 1], xf: v => v === 0 ? '0' : v === 1 ? 'un giro' : 'mezzo', yt: [-1, 0, 1], m: { r: 26 } }), T = tacche(0, 1, 900), en = t => S.g * Math.sin(2 * Math.PI * t);
+    mount($('c-giro'), p2, poly('guide', T.map(t => [p2.X(t), p2.Y(en(t))])) + poly('ln" style="stroke-width:1.5', T.map(t => [p2.X(t), p2.Y(iter(en(t), S.r, S.n))])), T.filter((_, i) => i % 15 === 0).map(t => ({ x: q(p2.X(t)), y: q(p2.Y(iter(en(t), S.r, S.n))), v: it(iter(en(t), S.r, S.n), 3), s: 'ingresso ' + it(en(t), 2) })), 'Ingresso e uscita in un giro');
+    const N = 16384, s = Suono.spettroMedio(rendiWs(), N), hz = k => k * SR / N, p3 = plot($('c-spe'), { h: 170, xd: [lg(20), lg(18000)], yd: [-80, 0], xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lg), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], xl: 'Hz', yl: 'dB' }), m = new Map();
+    for (let k = 8; hz(k) < 18000; k++) { const x = Math.round(p3.X(lg(hz(k)))), v = Math.max(-80, 20 * lg(s[k] + 1e-9)); if (!m.has(x) || m.get(x)[0] < v) m.set(x, [v, hz(k)]); } const L = [...m].sort((a, b) => a[0] - b[0]);
+    mount($('c-spe'), p3, poly('ln" style="stroke-width:1.3', L.map(([x, v]) => [x, p3.Y(v[0])])), L.map(([x, v]) => ({ x, y: q(p3.Y(v[0])), v: Math.round(v[1]) + ' Hz', s: it(v[0], 0) + ' dB' })), 'Spettro');
+    let z = 0, t = 0; s.forEach((v, i) => { z += v * v * i; t += v * v; }); fillRead('read-w', [['un giro dura', S.f < 1 ? it(1 / S.f, 1) + ' s' : it(1000 / S.f, S.f > 100 ? 1 : 0) + ' ms'], ['si sente come', S.f < 16 ? 'ritmo o gesto' : 'altezza, ' + Math.round(S.f) + ' Hz'], ['baricentro dello spettro', t > 0 ? it(z / t * SR / N, 0) + ' Hz' : '']]);
+  }
+  const lW = Suono.lettore($('l-ws'), { nome: 'waveshaping-iterato', rendi: () => [rendiWs()] });
+
+  /* ---- 2. livello alto e livello basso ---- */
+  let par = null, prima = null;
+  function partitura() {
+    const o = new Float32Array((DP + 0.1) * SR), ev = []; let x = S.x0, t = 0, liv = 0; const u = () => { x = Math.sin(S.rm * x); return (x + 1) / 2; };
+    for (let k = 0; k < 20; k++) u();
+    while (t < DP - 0.3 && ev.length < 70) {
+      const a = u(), b = u(), c = u(), d = u(), e = u(), dur = Math.min(DP - t, 0.25 + 2 * a), giri = 0.4 * Math.pow(1500, b), rc = 2.7 + 1.2 * c, n = 4 + Math.round(5 * d), amp = 0.35 + 0.65 * e, N = Math.round(dur * SR), z = new Float32Array(N), i0 = Math.round(t * SR);
+      for (let i = 0; i < N; i++) { const f = (i / SR * giri) % 1, y = 0.1 + 0.8 * (f < 0.5 ? 2 * f : 2 - 2 * f); z[i] = iter(y, rc + 0.1 * Math.sin(Math.PI * i / N), n); }
+      Suono.senzaContinua(z); let e2 = 0; for (let i = 0; i < N; i++) { const w = Math.pow(Math.sin(Math.PI * i / N), 0.7) * amp; z[i] *= w; e2 += z[i] * z[i]; if (i0 + i < o.length) o[i0 + i] += z[i]; }
+      liv = Math.sqrt(e2 / N); const att = S.rit * (0.4 + 1.2 * u()) * (1 + S.asc * 3 * liv); ev.push({ t, dur, giri, n, liv, att }); t += Math.max(0.05, att);
+    }
+    par = { o: Suono.rifinisci([o])[0], ev };
+  }
+  function disegnaPar() {
+    const p = plot($('c-par'), { h: 230, xd: [0, DP], yd: [lg(0.35), lg(700)], xt: tacche(0, DP, 5), yt: [1, 10, 100].map(lg), yf: v => String(Math.round(Math.pow(10, v))), xl: 'secondi', yl: 'velocità orbitale, giri al secondo' }); let b = ''; const pts = [], R = (e, c, o) => '<rect class="' + c + '" x="' + q(p.X(e.t)) + '" y="' + q(p.Y(lg(e.giri)) - 2 - e.n * 0.6) + '" width="' + q(Math.max(2, p.X(e.t + e.dur) - p.X(e.t))) + '" height="' + q(4 + e.n * 1.2) + '" rx="3"' + (o ? ' opacity="' + o.toFixed(2) + '"' : '') + '/>';
+    if (prima) for (const e of prima) b += R(e, 'vecchio'); for (const e of par.ev) { b += R(e, 'ev', Math.min(0.95, 0.3 + 1.3 * e.liv)); pts.push({ x: q(p.X(e.t)), y: q(p.Y(lg(e.giri))), v: it(e.giri, 1) + ' giri/s · n = ' + e.n, s: 'a ' + it(e.t, 1) + ' s, dura ' + it(e.dur, 1) + ' s · poi attesa di ' + it(e.att, 1) + ' s' }); }
+    mount($('c-par'), p, b, pts, 'Eventi generati dal livello alto', 'xy'); const A = par.ev.map(e => e.att), m = A.reduce((a, v) => a + v, 0) / A.length;
+    fillRead('read-p', [['valore di partenza', it(S.x0, 4)], ['eventi in 20 secondi', String(par.ev.length)], ['attesa media', it(m, 1) + ' s'], ['attese diverse', String(new Set(A.map(v => v.toFixed(2))).size)]]);
+  }
+  const lP = Suono.lettore($('l-par'), { nome: 'due-livelli', rendi: () => [par.o], tempo: t => G.cursore($('c-par'), t) });
+  $('nuova').addEventListener('click', () => { prima = par.ev; S.x0 = 0.05 + 1.4 * Math.random(); partitura(); disegnaPar(); lP.sporca(); });
+
+  /* ---- 3. ecosistema: a blocchi di 20 ms ---- */
+  const GENTE = [[6, 11], [16, 19]], B = Math.round(0.02 * SR);
+  function ecosistema(chiuso) {
+    const N = DE * SR, o = new Float32Array(N), rn = Suono.caso(2001), R = [1557, 1617, 1491, 1422, 1277, 1356].map(d => ({ d, b: new Float32Array(d), i: 0, g: Math.pow(10, -3 * d / SR / S.riv), lp: 0 })), dif = [], vel = [];
+    let fase = 0, V = 6, r = 3.4, e = 0, n1 = 0, n2 = 0, amb = 0, dcx = 0, dcy = 0;
+    for (let k = 0; k * B < N; k++) {
+      const t = k * B / SR, qui = GENTE.some(([a, b]) => t >= a && t < b) ? 1 : 0; let s2 = 0;
+      for (let j = 0; j < B && k * B + j < N; j++) {
+        fase += V / SR; const f = fase % 1, y = iter(0.1 + 0.8 * (f < 0.5 ? 2 * f : 2 - 2 * f), r, 7); dcy = y - dcx + 0.9993 * dcy; dcx = y; const sint = 0.3 * dcy;
+        amb += (qui - amb) * 0.0003; const z = rn() * 2 - 1; n1 += 0.12 * (z - n1); n2 += 0.02 * (n1 - n2); const pers = S.per * amb * 4 * (n1 - n2) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 3.1 * t) * Math.sin(2 * Math.PI * 0.7 * t));
+        let w = 0; for (const c of R) { const v = c.b[c.i]; c.lp = 0.7 * v + 0.3 * c.lp; c.b[c.i] = sint + pers + c.g * c.lp; if (++c.i >= c.d) c.i = 0; w += v; }
+        const mic = 0.7 * sint + 0.12 * w + pers, d = mic - sint; s2 += d * d; o[k * B + j] = mic;
+      }
+      e += 0.12 * (Math.sqrt(s2 / B) - e); dif.push(e); vel.push(V);
+      if (chiuso) { V += 0.1 * (6 * Math.pow(2, S.sen * (e * 12 - 1.2)) - V); V = Math.min(400, Math.max(0.3, V)); r = 3.4 + 0.5 * Math.tanh(S.sen * (e * 6 - 0.4)); }
+    }
+    return { o: Suono.rifinisci([o])[0], dif, vel };
+  }
+  let eco = null;
+  function disegnaEco() {
+    const C = eco.c, A = eco.a, tt = k => k * B / SR, M = Math.max(0.02, ...C.dif, ...A.dif), band = p => GENTE.map(([a, b]) => '<rect class="band" x="' + q(p.X(a)) + '" y="' + p.m.t + '" width="' + q(p.X(b) - p.X(a)) + '" height="' + (p.h - p.m.t - p.m.b) + '"/>').join(''), p = plot($('c-dif'), { h: 150, xd: [0, DE], yd: [0, M], xt: tacche(0, DE, 6), yt: [0, M], yf: v => it(v, 2), xl: 'secondi', yl: 'differenza' });
+    const pts = (P, f, t) => C.dif.map((_, k) => k).filter(k => k % 12 === 0).map(k => ({ x: q(P.X(tt(k))), y: q(P.Y(f(k))), v: t(C, k), s: 'anello aperto: ' + t(A, k) + ' · ' + it(tt(k), 1) + ' s' }));
+    mount($('c-dif'), p, band(p) + poly('guide', A.dif.map((v, k) => [p.X(tt(k)), p.Y(v)])) + poly('ln', C.dif.map((v, k) => [p.X(tt(k)), p.Y(v)])), pts(p, k => C.dif[k], (E, k) => it(E.dif[k], 3)), 'Differenza fra microfono e sintesi');
+    const p2 = plot($('c-vel'), { h: 170, xd: [0, DE], yd: [lg(0.3), lg(400)], xt: tacche(0, DE, 6), yt: [1, 10, 100].map(lg), yf: v => String(Math.round(Math.pow(10, v))), xl: 'secondi', yl: 'giri al secondo' });
+    mount($('c-vel'), p2, band(p2) + poly('guide', A.vel.map((v, k) => [p2.X(tt(k)), p2.Y(lg(v))])) + poly('ln', C.vel.map((v, k) => [p2.X(tt(k)), p2.Y(lg(v))])), pts(p2, k => lg(C.vel[k]), (E, k) => it(E.vel[k], 1) + ' giri/s'), 'Velocità orbitale');
+    const med = (a, b) => { const v = C.vel.filter((_, k) => tt(k) >= a && tt(k) < b); return it(v.reduce((x, y) => x + y, 0) / v.length, 1) + ' giri/s'; }; fillRead('read-e', [['velocità prima delle persone', med(3, 6)], ['con le persone', med(7, 11)], ['dopo', med(13, 16)]]);
+  }
+  const lC = Suono.lettore($('l-chi'), { nome: 'anello-chiuso', rendi: () => [eco.c.o], tempo: t => { G.cursore($('c-dif'), t); G.cursore($('c-vel'), t); } }), lA = Suono.lettore($('l-ape'), { nome: 'anello-aperto', rendi: () => [eco.a.o], tempo: t => { G.cursore($('c-dif'), t); G.cursore($('c-vel'), t); } });
+  const rifaiP = G.ritardato(() => { partitura(); disegnaPar(); lP.sporca(); }, 120), rifaiE = G.ritardato(() => { eco = { c: ecosistema(true), a: ecosistema(false) }; disegnaEco(); lC.sporca(); lA.sporca(); }, 160);
+  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('n', 'r', 'g', 'f')) { ws = null; disegnaWs(); lW.sporca(); } if (ha('rm', 'rit', 'asc')) rifaiP(); if (ha('riv', 'per', 'sen')) rifaiE(); }
+  G.lega(S, cambia); partitura(); eco = { c: ecosistema(true), a: ecosistema(false) }; const tutto = () => { disegnaWs(); disegnaPar(); disegnaEco(); }; tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>

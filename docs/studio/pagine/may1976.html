@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May 1976: dalla parabola al caos</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+#c-bif { cursor: crosshair; touch-action: none; }
+#c-bif svg .sel { fill: var(--wash); stroke: var(--series); stroke-width: 1; }
+svg .diag { stroke: var(--axis); stroke-width: 1.5; }
+svg .inst { fill: var(--surface); stroke: var(--series2); stroke-width: 2; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/may1976.md</code></p>
+  <h1>Dalla parabola al caos</h1>
+  <p class="lede">Si prende un numero, gli si applica una regola, si riapplica la regola al risultato. Con una sola manopola la successione si ferma, poi oscilla, poi sembra casuale. Qui la disegni, la ascolti e la ingrandisci.</p>
+  <p class="fonte">Robert M. May, «Simple mathematical models with very complicated dynamics», <i>Nature</i> 261, 1976, pp. 459-467.</p>
+</header>
+
+<div class="rbar"><div class="wrap rbar-in">
+  <div class="rmain"><label for="a" id="nome-a">a</label><input type="range" id="a" data-k="a" data-d="3" step="0.001"><output for="a"></output></div>
+  <div class="chips" id="chips" aria-label="Valori tipici"></div>
+</div></div>
+
+<main class="wrap">
+<section>
+  <h2>La regola, disegnata</h2>
+  <div class="controls"><div class="ctl"><label class="lab" for="fn">funzione</label>
+    <select id="fn" data-k="fn"><option value="logistica">logistica, equazione (3)</option><option value="esponenziale">esponenziale, equazione (4)</option><option value="tenda">tenda, equazione (14)</option><option value="mezzaRetta">mezza retta e mezza parabola, equazione (16)</option></select></div></div>
+  <p class="formula" id="formula"></p>
+  <p>La curva dice dove va ogni valore. La retta grigia a 45° serve a riportare l'uscita all'ingresso: su e giù fino alla curva, di lato fino alla retta, e si ricomincia. Dove la curva taglia la retta il valore non cambia: è un <strong>punto fisso</strong>.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="x0">partenza X₀</label><input type="range" id="x0" data-k="x0" data-d="2" min="0.01" max="0.99" step="0.01"><output></output></div>
+    <div class="ctl"><label class="lab" for="passi">passi</label><input type="range" id="passi" data-k="passi" min="0" max="120" step="1"><output></output></div>
+    <button class="btn" type="button" id="uno">Un passo</button>
+    <div class="ctl"><span class="lab">si guarda ogni</span><span class="seg" role="radiogroup" aria-label="Iterata">
+      <input type="radio" name="n" id="n1" value="1"><label for="n1">passo</label><input type="radio" name="n" id="n2" value="2"><label for="n2">2 passi</label><input type="radio" name="n" id="n3" value="3"><label for="n3">3 passi</label><input type="radio" name="n" id="n4" value="4"><label for="n4">4 passi</label></span></div>
+  </div>
+  <div class="card">
+    <div class="duo">
+      <div class="chart" id="c-tela" tabindex="0"></div>
+      <div>
+        <div class="key"><span><i class="k-ser"></i><span id="k-curva">F(X)</span></span><span><i class="k-ser2"></i>il percorso da X₀</span></div>
+        <div class="key"><span><i class="k-dot" style="background:var(--series2)"></i>incrocio stabile: attira</span><span><i class="k-dot" style="background:var(--surface);border:2px solid var(--series2)"></i>instabile: respinge</span></div>
+        <dl class="read" id="read-1"></dl>
+        <p class="note" id="nota-1"></p>
+      </div>
+    </div>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con la logistica a <i>a</i> = 2,8 premi «Un passo» più volte: il percorso si chiude a spirale sull'incrocio. A 3,2 la spirale si allarga e diventa un quadrato: il ciclo di 2.</li>
+    <li>Resta a 3,2 e scegli «ogni 2 passi». La curva si è piegata e taglia la retta in due punti nuovi, stabili: sono i due valori del ciclo. Scendi sotto 3 e spariscono.</li>
+    <li>Scegli «ogni 3 passi» e passa lentamente da 3,82 a 3,84: le gobbe toccano la retta a 3,8284 e nascono sei incroci insieme, tre stabili e tre no. È l'altro modo in cui nascono i cicli.</li>
+  </ol></div>
+</section>
+
+<section>
+  <h2>La successione, e come suona</h2>
+  <p>Ogni valore è una nota: basso in fondo all'intervallo, tre ottave più su in cima. Il transitorio iniziale si sente: le prime note sono l'arrivo, poi c'è il regime.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="vel">note al secondo</label><input type="range" id="vel" data-k="vel" min="2" max="16" step="1"><output></output></div></div>
+  <div class="card"><div class="chart" id="c-serie" tabindex="0"></div><div id="l-serie"></div><p class="seq" id="seq"></p></div>
+</section>
+
+<section>
+  <h2>Tutti i valori del parametro insieme</h2>
+  <p>Ogni colonna è un valore del parametro, e i punti sono i valori che restano dopo 1000 passi o più. <strong>Trascina un riquadro</strong> per ingrandirlo; con un clic scegli il parametro.</p>
+  <div class="controls"><button class="btn" type="button" id="z-tutto">Tutto</button><div class="chips" id="z-chips"></div><span class="now" id="z-dove"></span></div>
+  <div class="card"><div class="chart" id="c-bif"></div></div>
+  <p class="note">Nella logistica ogni ramo si divide in due, e i due in quattro, sempre più in fretta. Dentro le finestre chiare del caos c'è una copia piccola di tutto il disegno, con i suoi raddoppi e il suo caos.</p>
+  <div class="card" id="box-soglie"><h3>La cascata dei raddoppi nella logistica</h3><div class="tablebox"><table><thead><tr><th>nasce il ciclo di</th><th>a vale</th><th>distanza dalla soglia prima</th><th>rapporto con la distanza seguente</th></tr></thead><tbody>
+    <tr><td>2</td><td class="num">3,0000</td><td></td><td></td></tr><tr><td>4</td><td class="num">3,4495</td><td class="num">0,4495</td><td class="num">4,75</td></tr><tr><td>8</td><td class="num">3,5441</td><td class="num">0,0946</td><td class="num">4,66</td></tr><tr><td>16</td><td class="num">3,5644</td><td class="num">0,0203</td><td class="num">4,67</td></tr><tr><td>32</td><td class="num">3,5688</td><td class="num">0,0044</td><td></td></tr><tr><td>infinito</td><td class="num">3,5699</td><td></td><td></td></tr></tbody></table></div>
+    <p class="sub">Il rapporto tende a 4,669: è la costante di Feigenbaum, pubblicata dopo questo articolo (1978). May scrive il punto di accumulazione come 3,5700.</p></div>
+</section>
+
+<section>
+  <h2>Due partenze quasi uguali</h2>
+  <p>La regola è esatta, eppure nel caos la previsione dura poco. Una seconda successione parte da X₀ più uno scarto minuscolo. Con le cuffie la prima è a sinistra e la seconda a destra: finché coincidono senti un suono solo al centro, poi si separa in due.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="eps">scarto: 10 alla</label><input type="range" id="eps" data-k="eps" min="-14" max="-2" step="1"><output></output></div></div>
+  <div class="card">
+    <div class="key"><span><i class="k-ser"></i>da X₀ (sinistra)</span><span><i class="k-ser2"></i>da X₀ + scarto (destra)</span></div>
+    <div class="chart" id="c-due" tabindex="0"></div>
+    <h3>Quanto distano</h3><p class="sub">In scala logaritmica: una salita dritta vuol dire che lo scarto si moltiplica per un fattore quasi costante a ogni passo.</p>
+    <div class="chart" id="c-diff" tabindex="0"></div>
+    <div id="l-due"></div><dl class="read" id="read-2"></dl></div>
+  <div class="prova"><strong>Prova così</strong><ol><li>Con <i>a</i> = 4 passa da uno scarto di 10<sup>−4</sup> a 10<sup>−8</sup>: diecimila volte più preciso, ma guadagni solo una dozzina di passi.</li><li>Con <i>a</i> = 3,5 lo scarto si annulla: nel regime periodico le due successioni finiscono sugli stessi valori.</li></ol></div>
+</section>
+
+<section>
+  <h2>Quanto spesso esce ogni valore</h2>
+  <p>È la «descrizione statistica» che May chiede per il caos: si rinuncia a prevedere il prossimo valore e si guarda dove la successione passa il tempo.</p>
+  <div class="card"><div class="chart" id="c-isto" tabindex="0"></div><dl class="read" id="read-3"></dl></div>
+  <p class="note">Nei cicli restano poche colonne isolate. Con la logistica ad <i>a</i> = 4 compare la curva grigia, proporzionale a [X(1 − X)]<sup>−1/2</sup>: gli estremi sono i valori più frequenti. Se la mappa sceglie unità da un dizionario, le prime e le ultime si sentono di più.</p>
+  <p class="foot">Grafici e suoni sono calcolati in questa pagina. La traduzione in note non è di May. Il passo successivo, con i grani: <a href="../banchi/mappa-logistica.html">Mappa logistica e grani</a>.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, { itera, orbita } = Mappe;
+  const FUN = {
+    logistica: { p: 'a', lo: 1, hi: 4, xm: 1, b0: 2.5, formula: '<i>X</i><sub>t+1</sub> = <i>a X</i><sub>t</sub> (1 − <i>X</i><sub>t</sub>)', chips: [[2.8, 'fermo'], [3.2, 'due'], [3.5, 'quattro'], [3.7, 'caos'], [3.83, 'tre'], [4, 'caos pieno']] },
+    esponenziale: { p: 'r', lo: 0.5, hi: 4, xm: 5.1, b0: 1.5, formula: '<i>X</i><sub>t+1</sub> = <i>X</i><sub>t</sub> exp[<i>r</i> (1 − <i>X</i><sub>t</sub>)]', chips: [[1.8, 'fermo'], [2.3, 'due'], [2.6, 'quattro'], [2.8, 'caos'], [3.12, 'tre'], [3.9, 'esplosioni']] },
+    tenda: { p: 'a', lo: 0.5, hi: 1.999, xm: 1, b0: 0.9, formula: '<i>X</i><sub>t+1</sub> = <i>a X</i><sub>t</sub> se <i>X</i><sub>t</sub> &lt; ½, altrimenti <i>a</i> (1 − <i>X</i><sub>t</sub>)', chips: [[0.9, 'si spegne'], [1.2, 'caos stretto'], [1.5, 'caos'], [1.95, 'caos largo']] },
+    mezzaRetta: { p: 'a', lo: 1, hi: 4, xm: 1, b0: 2.5, formula: '<i>X</i><sub>t+1</sub> = (<i>a</i>/2) <i>X</i><sub>t</sub> se <i>X</i><sub>t</sub> &lt; ½, altrimenti <i>a X</i><sub>t</sub> (1 − <i>X</i><sub>t</sub>)', chips: [[2.8, 'fermo'], [3.15, 'due'], [3.4, 'caos'], [3.68, 'tre'], [3.95, 'caos']] }
+  };
+  const S = { fn: 'logistica', a: 3.2, x0: 0.1, passi: 20, n: 1, vel: 6, eps: -6 };
+  const F = () => FUN[S.fn], f = (x, a) => Mappe[S.fn](x, a), X0 = () => S.x0 * (S.fn === 'esponenziale' ? 2 : 1);
+  const NS = 48, ND = 100;
+  let zoom = null, serie = [], due = null;
+  const ymax = () => S.fn === 'esponenziale' ? Math.max(1.6, 1.12 * Math.exp(S.a - 1) / S.a) : 1;
+  const hz = x => 110 * Math.pow(2, 3 * Math.min(1, x / ymax()));
+  /* pendenza di F iterata n volte: prodotto delle pendenze lungo il percorso */
+  function pendenza(x, n) { let p = 1; const h = 1e-6; for (let i = 0; i < n; i++) { p *= (f(x + h, S.a) - f(x - h, S.a)) / (2 * h); x = f(x, S.a); } return p; }
+  function incroci(n) {
+    const g = x => itera(f, x, S.a, n) - x, top = ymax(), N = 6000, o = []; let a = top * 1e-4, ga = g(a);
+    for (let i = 1; i <= N; i++) { const b = top * (1e-4 + (1 - 1e-4) * i / N), gb = g(b); if (ga === 0 || ga * gb < 0) { let l = a, h = b, gl = ga; for (let k = 0; k < 50; k++) { const m = (l + h) / 2, gm = g(m); if (gl * gm <= 0) h = m; else { l = m; gl = gm; } } o.push((l + h) / 2); } a = b; ga = gb; }
+    return o.map(x => ({ x, p: pendenza(x, n) }));
+  }
+  function disegnaTela() {
+    const host = $('c-tela'), top = ymax(), T = top <= 1 ? [0, 0.25, 0.5, 0.75, 1] : tacche(0, Math.ceil(top), Math.ceil(top)), lim = top <= 1 ? 1 : Math.ceil(top), h = Math.min(430, Math.max(260, host.clientWidth));
+    const ap = S.n === 1 ? '<tspan> dopo 1 passo</tspan>' : '<tspan> dopo ' + S.n + ' passi</tspan>';
+    const p = plot(host, { h, xd: [0, lim], yd: [0, lim], xt: T, yt: T, xf: v => it(v, lim > 1 ? 0 : 2), yf: v => it(v, lim > 1 ? 0 : 2), xl: 'X', yl: 'X' + ap });
+    const curva = []; for (let i = 0; i <= 700; i++) { const x = lim * i / 700; curva.push([p.X(x), p.Y(Math.min(lim, itera(f, x, S.a, S.n)))]); }
+    const via = []; let x = X0(); via.push([p.X(x), p.Y(0)]);
+    for (let k = 0; k < S.passi; k++) { const y = itera(f, x, S.a, S.n); via.push([p.X(x), p.Y(y)], [p.X(y), p.Y(y)]); x = y; }
+    let b = '<line class="diag" x1="' + p.X(0) + '" y1="' + p.Y(0) + '" x2="' + p.X(lim) + '" y2="' + p.Y(lim) + '"/>' + poly('ln', curva) + poly('ln2" style="stroke-width:1.3', via);
+    const I = incroci(S.n), pts = [];
+    for (const c of I) { const st = Math.abs(c.p) < 1, cx = q(p.X(c.x)), cy = q(p.Y(c.x)); b += '<circle class="' + (st ? 'dot2' : 'inst') + '" r="5" cx="' + cx + '" cy="' + cy + '"/>'; pts.push({ x: cx, y: cy, v: 'X = ' + it(c.x, 4), s: 'pendenza ' + it(c.p, 3) + ': ' + (st ? 'stabile' : 'instabile') }); }
+    mount(host, p, b, pts, 'La funzione, la retta a 45 gradi e il percorso delle iterazioni', 'xy');
+    $('k-curva').textContent = S.n === 1 ? 'F(X)' : 'F applicata ' + S.n + ' volte';
+    const s1 = incroci(1)[0], per = Mappe.periodo(f, S.a, X0(), 64);
+    fillRead('read-1', [['punto fisso X*', s1 ? it(s1.x, 4) : 'solo 0'], ['pendenza in X*', s1 ? it(s1.p, 3) : it(S.a, 3) + ' in 0'], ['incroci nella curva scelta', I.length + ' (' + I.filter(c => Math.abs(c.p) < 1).length + ' stabili)'], ['a regime', per === 0 ? 'nessun ciclo fino a 64' : per === 1 ? 'un valore' : 'ciclo di ' + per]]);
+    const l = s1 ? s1.p : 0;
+    $('nota-1').textContent = !s1 ? 'La curva sta tutta sotto la retta: la successione si spegne a zero.' : Math.abs(l) < 1 ? (l > 0 ? 'Pendenza fra 0 e 1: lo scarto da X* si riduce restando dallo stesso lato.' : 'Pendenza fra −1 e 0: lo scarto si riduce, ma salta da un lato all’altro.') : 'La pendenza in X* è più ripida di −1: ogni scarto cresce e la successione scappa da X*. Deve finire altrove.';
+  }
+  function disegnaSerie() {
+    const host = $('c-serie'), top = ymax(); serie = orbita(f, X0(), S.a, NS - 1); serie.unshift(X0());
+    const p = plot(host, { h: 220, xd: [-1, NS], yd: [0, top], xt: [0, 10, 20, 30, 40], yt: tacche(0, top, 4), yf: v => it(v, 2), xl: 'passo t', yl: 'X' });
+    const xy = serie.map((v, i) => [p.X(i), p.Y(v)]);
+    mount(host, p, poly('ln soft', xy) + xy.map(c => '<circle class="dot" r="4" cx="' + q(c[0]) + '" cy="' + q(c[1]) + '"/>').join(''), serie.map((v, i) => ({ x: q(xy[i][0]), y: q(xy[i][1]), v: it(v, 4), s: 'passo ' + i + ' · ' + Math.round(hz(v)) + ' Hz' })), 'I primi valori della successione');
+    $('seq').textContent = 'Ultimi otto: ' + serie.slice(-8).map(v => it(v, 3)).join('  ');
+  }
+  /* ---- biforcazione con ingrandimento ---- */
+  const intero = () => ({ a0: F().b0, a1: F().hi, x0: 0, x1: F().xm });
+  function disegnaBif() {
+    const z = zoom || (zoom = intero()), da = z.a1 - z.a0, dx = z.x1 - z.x0, dec = v => Math.max(2, Math.ceil(-Math.log10(v)) + 1);
+    const fitto = Math.min(2500, Math.round(260 * Math.max(1, F().xm / dx))), scarta = da < 0.2 ? 3000 : 1000;
+    G.tela($('c-bif'), { h: 400, xd: [z.a0, z.a1], yd: [z.x0, z.x1], xt: tacche(z.a0, z.a1, S.fn === 'logistica' && da === 1.5 ? 3 : 4), yt: tacche(z.x0, z.x1, 4), xf: v => it(v, dec(da)), yf: v => it(v, dec(dx)), xl: F().p, yl: 'valori visitati', m: { l: 58 } }, (c, p) => {
+      c.fillStyle = G.col('--ink'); c.globalAlpha = 0.28; const W = p.w - p.m.l - p.m.r;
+      for (let i = 0; i < W; i += p.px) { const a = z.a0 + da * i / W; let x = itera(f, F().xm * 0.31, a, scarta); for (let k = 0; k < fitto; k++) { x = f(x, a); if (x >= z.x0 && x <= z.x1) c.fillRect(p.m.l + i, p.Y(x), p.px, p.px); } }
+    }, '<line class="mark" id="bif-a" x1="-9" x2="-9"/><rect class="sel" id="bif-s" width="0" height="0"/>', [], 'Diagramma di biforcazione');
+    $('z-dove').textContent = F().p + ' da ' + it(z.a0, dec(da)) + ' a ' + it(z.a1, dec(da)); segna();
+  }
+  function segna() { const p = $('c-bif')._p, l = $('bif-a'), dentro = S.a >= zoom.a0 && S.a <= zoom.a1, x = dentro ? p.X(S.a) : -9; l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', p.m.t); l.setAttribute('y2', p.h - p.m.b); }
+  { const host = $('c-bif'); let d = null; const dove = e => { const r = host.getBoundingClientRect(), p = host._p; return [Math.max(p.m.l, Math.min(p.w - p.m.r, e.clientX - r.left)), Math.max(p.m.t, Math.min(p.h - p.m.b, e.clientY - r.top))]; };
+    host.addEventListener('pointerdown', e => { host.setPointerCapture(e.pointerId); d = dove(e); });
+    host.addEventListener('pointermove', e => { const m = dove(e), p = host._p; if (!d) { G.etichetta(F().p + ' = ' + it(p.invX(m[0]), 4), 'clic per sceglierlo, trascina per ingrandire', e.clientX, e.clientY); return; } const s = $('bif-s'); s.setAttribute('x', Math.min(d[0], m[0])); s.setAttribute('y', Math.min(d[1], m[1])); s.setAttribute('width', Math.abs(m[0] - d[0])); s.setAttribute('height', Math.abs(m[1] - d[1])); });
+    host.addEventListener('pointerup', e => { if (!d) return; const m = dove(e), p = host._p, a = d; d = null; if (Math.abs(m[0] - a[0]) < 8 || Math.abs(m[1] - a[1]) < 8) { S.a = Math.min(F().hi, Math.max(F().lo, p.invX(m[0]))); $('bif-s').setAttribute('width', 0); agg(); cambia(['a']); return; }
+      const z = { a0: p.invX(Math.min(a[0], m[0])), a1: p.invX(Math.max(a[0], m[0])), x0: p.invY(Math.max(a[1], m[1])), x1: p.invY(Math.min(a[1], m[1])) }; if (z.a1 - z.a0 > 1e-9 && z.x1 - z.x0 > 1e-9) zoom = z; disegnaBif(); });
+    host.addEventListener('pointercancel', () => { d = null; }); host.addEventListener('pointerleave', G.nascondi); }
+  $('z-tutto').addEventListener('click', () => { zoom = null; disegnaBif(); });
+  for (const [t, z] of [['i raddoppi', { a0: 3.4, a1: 3.6, x0: 0.78, x1: 0.92 }], ['la finestra del 3', { a0: 3.82, a1: 3.86, x0: 0, x1: 1 }], ['dentro la finestra', { a0: 3.8415, a1: 3.8575, x0: 0.43, x1: 0.57 }]]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.addEventListener('click', () => { zoom = z; disegnaBif(); }); $('z-chips').appendChild(b); }
+  /* ---- due partenze ---- */
+  function disegnaDue() {
+    const top = ymax(), e = Math.pow(10, S.eps), A = [X0(), ...orbita(f, X0(), S.a, ND)], B = [X0() + e, ...orbita(f, X0() + e, S.a, ND)]; due = { A, B };
+    const p = plot($('c-due'), { h: 200, xd: [0, ND], yd: [0, top], xt: tacche(0, ND, 5), yt: tacche(0, top, 2), yf: v => it(v, 2), xl: 'passo t', yl: 'X' });
+    mount($('c-due'), p, poly('ln2', B.map((v, i) => [p.X(i), p.Y(v)])) + poly('ln" style="stroke-width:1.4', A.map((v, i) => [p.X(i), p.Y(v)])), A.map((v, i) => ({ x: q(p.X(i)), y: q(p.Y(v)), v: it(v, 4) + ' e ' + it(B[i], 4), s: 'passo ' + i })), 'Le due successioni');
+    const D = A.map((v, i) => Math.max(1e-17, Math.abs(v - B[i]))), p2 = plot($('c-diff'), { h: 150, xd: [0, ND], yd: [-17, 1], xt: tacche(0, ND, 5), yt: [-16, -12, -8, -4, 0], yf: v => '10^' + v, xl: 'passo t', yl: 'distanza', m: { l: 50 } });
+    mount($('c-diff'), p2, poly('ln', D.map((v, i) => [p2.X(i), p2.Y(Math.log10(v))])), D.map((v, i) => ({ x: q(p2.X(i)), y: q(p2.Y(Math.log10(v))), v: v <= 1e-17 ? 'uguali' : v.toExponential(1).replace('.', ','), s: 'passo ' + i })), 'Distanza fra le due successioni');
+    const k = D.findIndex(v => v > 0.1 * top); fillRead('read-2', [['scarto iniziale', '10^' + S.eps], ['distanza oltre un decimo', k < 0 ? 'mai, in ' + ND + ' passi' : 'dal passo ' + k], ['alla fine', D[ND] <= 1e-12 ? 'uguali' : 'diverse']]);
+  }
+  function disegnaIsto() {
+    const top = ymax(), B = 100, N = 100000, c = new Array(B).fill(0); let x = itera(f, X0(), S.a, 5000); for (let i = 0; i < N; i++) { x = f(x, S.a); c[Math.min(B - 1, Math.floor(x / top * B))]++; }
+    const pc = c.map(v => v / N * 100), M = Math.max(...pc), ym = [5, 10, 20, 50, 100].find(v => v >= M);
+    const p = plot($('c-isto'), { h: 200, xd: [0, top], yd: [0, ym], xt: tacche(0, top, 4), xf: v => it(v, 2), yt: [0, ym / 2, ym], yf: v => it(v, ym < 10 ? 1 : 0) + '%', xl: 'X', yl: 'quota dei passi' }), w = (p.w - p.m.l - p.m.r) / B; let b = ''; const pts = [];
+    pc.forEach((v, i) => { if (!v) return; const x = p.m.l + w * i, y = p.Y(v); b += '<rect class="bar" x="' + q(x + 0.5) + '" y="' + q(y) + '" width="' + q(Math.max(1.5, w - 1)) + '" height="' + q(Math.max(1, p.h - p.m.b - y)) + '"/>'; pts.push({ x: q(x + w / 2), y: q(y), v: it(v, 1) + '% dei passi', s: 'X fra ' + it(top * i / B, 2) + ' e ' + it(top * (i + 1) / B, 2) }); });
+    if (S.fn === 'logistica' && S.a === 4) b += poly('guide', tacche(0.004, 0.996, 200).map(x => [p.X(x), Math.max(p.m.t, p.Y(1 / (Math.PI * Math.sqrt(x * (1 - x)))))]));
+    mount($('c-isto'), p, b, pts, 'Istogramma dei valori visitati'); const est = pc.slice(0, 10).concat(pc.slice(90)).reduce((a, v) => a + v, 0);
+    fillRead('read-3', [['passi contati', '100 000'], ['colonne occupate', pc.filter(v => v).length + ' su 100'], ['tempo nel 20% esterno', it(est, 0) + '%']]);
+  }
+  const noteDi = v => v.map((x, i) => ({ t: i / S.vel, hz: hz(x), dur: 0.8 / S.vel, amp: 0.5 }));
+  const l1 = Suono.lettore($('l-serie'), { nome: 'may-successione', rendi: () => Suono.rifinisci([Suono.note(noteDi(serie), NS / S.vel + 0.5)]), tempo: t => { const i = t === null ? null : Math.min(NS - 1, Math.floor(t * S.vel)); G.cursore($('c-serie'), i, i === null ? undefined : serie[i]); } });
+  const l2 = Suono.lettore($('l-due'), { nome: 'may-due-partenze', rendi: () => Suono.rifinisci([due.A, due.B].map(v => Suono.note(noteDi(v), (ND + 1) / S.vel + 0.5))), tempo: t => { const i = t === null ? null : Math.min(ND, Math.floor(t * S.vel)); G.cursore($('c-due'), i); G.cursore($('c-diff'), i); } });
+  function tutto() {
+    const F0 = F(); $('formula').innerHTML = F0.formula; $('nome-a').textContent = F0.p; document.querySelectorAll('input[name=n]').forEach(i => { i.checked = +i.value === S.n; });
+    document.querySelectorAll('#chips .chip').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.v - S.a) < 5e-4)));
+    disegnaTela(); disegnaSerie(); disegnaDue(); disegnaIsto();
+  }
+  function funzione() {
+    const F0 = F(), c = $('chips'); $('a').min = F0.lo; $('a').max = F0.hi; S.a = F0.chips[1][0]; zoom = null; $('z-chips').hidden = $('box-soglie').hidden = S.fn !== 'logistica'; c.textContent = '';
+    for (const [v, t] of F0.chips) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v; b.textContent = it(v, 2).replace(/,?0+$/, '') + ' · ' + t; b.addEventListener('click', () => { S.a = v; agg(); cambia(['a']); }); c.appendChild(b); }
+  }
+  function cambia(k) { if (k.includes('fn')) { funzione(); agg(); } if (k.includes('passi')) { disegnaTela(); return; } tutto(); if (k.includes('fn')) disegnaBif(); else segna(); if (!k.includes('eps')) l1.sporca(); l2.sporca(); }
+  document.querySelectorAll('input[name=n]').forEach(i => i.addEventListener('change', () => { S.n = +i.value; disegnaTela(); }));
+  $('uno').addEventListener('click', () => { S.passi = S.passi >= 120 ? 0 : S.passi + 1; agg(); disegnaTela(); });
+  funzione(); const agg = G.lega(S, cambia); tutto(); disegnaBif(); G.osserva(() => { tutto(); disegnaBif(); });
+})();
+</script>
+</body>
+</html>

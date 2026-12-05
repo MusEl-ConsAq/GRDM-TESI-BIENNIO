@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock e r nel tempo</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+.ctl output { min-width: 9ch; }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · banchi di prova: <a href="mappa-logistica.html">Mappa logistica e grani</a> · <a href="onset-dalla-mappa.html">Onset dalla mappa</a> · <a href="banco-del-chirp.html">Banco del chirp</a></p>
+  <h1>Clock e r nel tempo</h1>
+  <p class="lede">Tre scelte: il tipo di mappa, r e come la mappa avanza. Può avanzare a orologio, con un clock che si muove; un passo per grano; oppure alla Di Scipio. Premi Avvia per vedere il cursore attraversare i grafici e sentire un click a ogni onset.</p>
+</header>
+
+<div class="tbar">
+  <div class="wrap tbar-in">
+    <button class="btn" id="play" type="button">Avvia</button>
+    <div class="tmain">
+      <label for="t">tempo</label>
+      <input type="range" id="t" min="0" max="12" step="0.01" value="0">
+      <output id="t-out" for="t">0.00 s</output>
+    </div>
+    <div class="now" id="now"></div>
+    <label class="snd"><input type="checkbox" id="snd" checked> suono</label>
+    <label class="snd"><input type="checkbox" id="pit"> altezza dalla mappa</label>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="cursori">
+    <h2>La mappa e come avanza</h2>
+    <div class="controls">
+      <div class="ctl"><span class="lab">tipo di mappa</span>
+        <span class="seg" role="radiogroup" aria-label="Tipo di mappa">
+          <input type="radio" name="type" id="ty-log" value="logistic" checked><label for="ty-log">logistica</label>
+          <input type="radio" name="type" id="ty-sin" value="sine"><label for="ty-sin">seno</label>
+          <input type="radio" name="type" id="ty-tent" value="tent"><label for="ty-tent">tenda</label>
+        </span>
+      </div>
+      <span class="mono" id="formula"></span>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span class="lab">avanza</span>
+        <span class="seg" role="radiogroup" aria-label="Come avanza la mappa">
+          <input type="radio" name="mode" id="mo-clock" value="clock" checked><label for="mo-clock">a orologio</label>
+          <input type="radio" name="mode" id="mo-grain" value="grain"><label for="mo-grain">un passo per grano</label>
+          <input type="radio" name="mode" id="mo-terr" value="terr"><label for="mo-terr">alla Di Scipio</label>
+        </span>
+      </div>
+    </div>
+    <p class="note" id="nota-m"></p>
+    <div class="controls">
+      <div class="ctl"><span class="grp">r</span><label class="lab" for="r0">all'inizio</label><input type="range" id="r0" min="2.5" max="4" step="0.01" value="3"><output id="r0-out" for="r0">3.00</output></div>
+      <div class="ctl"><label class="lab" for="r1">alla fine</label><input type="range" id="r1" min="2.5" max="4" step="0.01" value="4"><output id="r1-out" for="r1">4.00</output></div>
+    </div>
+    <div class="controls" id="row-clock">
+      <div class="ctl"><span class="grp">clock</span><label class="lab" for="c0">all'inizio</label><input type="range" id="c0" min="0.5" max="30" step="0.5" value="2"><output id="c0-out" for="c0">2 passi/s</output></div>
+      <div class="ctl"><label class="lab" for="c1">alla fine</label><input type="range" id="c1" min="0.5" max="30" step="0.5" value="20"><output id="c1-out" for="c1">20 passi/s</output></div>
+    </div>
+    <div class="controls" id="row-n" hidden>
+      <div class="ctl"><label class="lab" for="nit">iterate n</label><input type="range" id="nit" min="1" max="14" step="1" value="7"><output id="nit-out" for="nit">7</output></div>
+    </div>
+    <div class="card">
+      <div class="pair">
+        <div><h3>r nel tempo</h3><div class="chart" id="c-r" tabindex="0"></div></div>
+        <div id="blk-clock"><h3>Clock nel tempo</h3><div class="chart" id="c-clock" tabindex="0"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mappa">
+    <h2>Cosa fa la mappa</h2>
+    <div class="card">
+      <h3 id="t-map">Il valore della mappa, passo dopo passo</h3>
+      <p class="sub" id="s-map"></p>
+      <div class="chart" id="c-map" tabindex="0"></div>
+      <dl class="read" id="read-m"></dl>
+    </div>
+    <div class="card">
+      <h3>Dove passa r</h3>
+      <p class="sub">I valori che questa mappa visita per ogni r. La fascia colorata è il tratto di r che viene attraversato; il punto è dove si trova la mappa adesso.</p>
+      <div class="chart" id="c-bif"><canvas id="cv-bif" role="img" aria-label="Valori visitati dalla mappa scelta al variare di r, con evidenziato il tratto di r attraversato"></canvas><svg class="over" id="ov-bif"></svg></div>
+    </div>
+  </section>
+
+  <section id="grani">
+    <h2>Nei grani</h2>
+    <p>La mappa dà l'intervallo fra un grano e il successivo. Ogni trattino qui sotto è un onset, ed è il click che senti. Con «altezza dalla mappa» il click sale e scende con il valore letto dal grano.</p>
+    <div class="controls">
+      <div class="ctl"><label class="lab" for="lo">intervallo più corto</label><input type="range" id="lo" min="5" max="100" step="1" value="20"><output id="lo-out" for="lo">20 ms</output></div>
+      <div class="ctl"><label class="lab" for="hi">più lungo</label><input type="range" id="hi" min="50" max="500" step="5" value="200"><output id="hi-out" for="hi">200 ms</output></div>
+    </div>
+    <div class="card">
+      <div class="pair">
+        <div><h3>Gli onset</h3><div class="chart" id="c-ons" tabindex="0"></div></div>
+        <div><h3>La densità che emerge</h3><div class="chart" id="c-dens" tabindex="0"></div></div>
+      </div>
+      <dl class="read" id="read-g"></dl>
+    </div>
+    <pre class="yaml" id="yaml"></pre>
+  </section>
+
+  <section id="note">
+    <p class="foot">I grafici e il suono sono calcolati in questa pagina: non sono render del motore. I nomi nello YAML sono quelli di PGE (<code>main</code>, commit <code>ace4ce8</code>). Il click è un suono di prova, non un grano del sample. Le tre mappe sono scalate perché a r = 4 usino tutto lo spazio fra 0 e 1. La tenda, a r = 4 esatto, nell'aritmetica del computer si spegne a zero dopo una cinquantina di passi: qui si ferma a 3.999, il massimo consigliato da PGE. Il «seno» di questa pagina non è il <code>type: sine</code> di PGE (quello di Di Scipio, <code>sin(r*x)</code>): nello YAML è scritto come <code>custom</code>. Con il seno e la tenda, dopo un centinaio di passi nel caos la pagina e il motore prendono strade diverse: sono gli arrotondamenti, amplificati dalla mappa. Le altre pagine: <a href="mappa-logistica.html">Mappa logistica e grani</a>, <a href="onset-dalla-mappa.html">Onset dalla mappa</a>.</p>
+  </section>
+</main>
+
+<script src="../comune/grafici.js"></script>
+<script>
+(() => {
+  const { $, q, n3, plot, mount, poly, fillRead } = G;
+  const T = 12;
+  const MAPS = {
+    logistic: { f: (r, x) => r * x * (1 - x), txt: 'x ← r · x · (1 − x)' },
+    sine: { f: (r, x) => r / 4 * Math.sin(Math.PI * x), txt: 'x ← (r / 4) · sin(π · x)' },
+    tent: { f: (r, x) => Math.min(r, 3.999) / 2 * Math.min(x, 1 - x), txt: 'x ← (r / 2) · min(x, 1 − x)' }
+  };
+  const S = { type: 'logistic', mode: 'clock', r0: 3, r1: 4, c0: 2, c1: 20, n: 7, lo: 20, hi: 200, t: 0, playing: false, snd: true, pit: false };
+  let M = null;
+  const frac = t => Math.min(1, Math.max(0, t / T));
+  const rY = r => S.type === 'tent' ? Math.min(r, 3.999) : r;
+  const rAt = t => rY(S.r0) + (rY(S.r1) - rY(S.r0)) * frac(t);
+  const cAt = t => S.c0 + (S.c1 - S.c0) * frac(t);
+  /* a orologio: il passo k cade quando l'area sotto la curva del clock vale k */
+  function stepTime(k) {
+    const a = (S.c1 - S.c0) / (2 * T);
+    if (Math.abs(a) < 1e-12) return k / S.c0;
+    const d = S.c0 * S.c0 + 4 * a * k;
+    return d < 0 ? Infinity : (-S.c0 + Math.sqrt(d)) / (2 * a);
+  }
+  function span() { const lo = S.lo / 1000; return [lo, Math.max(S.hi, S.lo + 1) / 1000]; }
+  function last(arr, t) { let a = 0, b = arr.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (arr[m].t <= t + 1e-9) a = m; else b = m - 1; } return arr[a]; }
+  function build() {
+    const f = MAPS[S.type].f, lh = span(), iv = m => lh[0] + (lh[1] - lh[0]) * m;
+    let x = 0.3; for (let i = 0; i < 300; i++) x = f(rY(S.r0), x);
+    const steps = [], g = []; let val, t = 0;
+    if (S.mode === 'grain') {
+      /* un passo per grano: la mappa avanza quando nasce un grano, e decide quanto manca al prossimo */
+      while (t < T && g.length < 6000) { x = f(rAt(t), x); const d = iv(x); g.push({ t, m: x, iv: d }); steps.push({ t, x }); t += d; }
+      val = u => last(steps, u).x;
+    } else {
+      if (S.mode === 'clock') {
+        for (let k = 0; k < 3000; k++) { const u = stepTime(k); if (!(u < T)) break; x = f(rAt(u), x); steps.push({ t: u, x }); }
+        val = u => last(steps, u).x;
+      } else {
+        /* alla Di Scipio: nessuna memoria, n iterate da x0 con l'r di quell'istante */
+        val = u => { let y = 0.1; const r = rAt(u); for (let i = 0; i < S.n; i++) y = f(r, y); return y; };
+      }
+      while (t < T && g.length < 6000) { const m = val(t), d = iv(m); g.push({ t, m, iv: d }); t += d; }
+    }
+    return { steps, g, val };
+  }
+
+  const XT = [0, 2, 4, 6, 8, 10, 12];
+
+  /* ---------- r e clock ---------- */
+  function drawRamp(id, fn, yd, yt, yl, fmt, label) {
+    const host = $(id);
+    const p = plot(host, { h: 128, xd: [0, T], yd, xt: XT, yt, xl: 'secondi', yl });
+    const pts = []; for (let i = 0; i <= 24; i++) { const t = T * i / 24; pts.push({ x: q(p.X(t)), y: q(p.Y(fn(t))), v: fmt(fn(t)), s: 'a ' + t.toFixed(1) + ' s' }); }
+    mount(host, p, poly('ln', [[p.X(0), p.Y(fn(0))], [p.X(T), p.Y(fn(T))]]), pts, label);
+  }
+  /* ---------- la mappa ---------- */
+  const MAPTXT = {
+    clock: ['Il valore della mappa, passo dopo passo', 'Un punto a ogni passo del clock; il valore resta fermo fino al passo successivo.'],
+    grain: ['Il valore della mappa, grano dopo grano', 'Un punto a ogni grano: il passo della mappa e l’onset sono lo stesso istante.'],
+    terr: ['Il valore della mappa nel tempo', 'La linea è la mappa, calcolata da capo a ogni istante; i punti sono i valori letti dai grani ai loro onset.']
+  };
+  function drawMap() {
+    const host = $('c-map');
+    $('t-map').textContent = MAPTXT[S.mode][0]; $('s-map').textContent = MAPTXT[S.mode][1];
+    const p = plot(host, { h: 220, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.25, 0.5, 0.75, 1], xl: 'secondi', yl: 'valore' });
+    const line = [], pts = []; let body = '';
+    if (S.mode === 'terr') {
+      const W = Math.max(300, p.w); for (let i = 0; i <= W; i++) { const t = T * i / W; line.push([p.X(t), p.Y(M.val(t))]); }
+      M.g.forEach((a, k) => pts.push({ x: q(p.X(a.t)), y: q(p.Y(a.m)), v: n3(a.m), s: 'grano ' + (k + 1) + ' · ' + a.t.toFixed(2) + ' s · r ' + rAt(a.t).toFixed(2) }));
+    } else {
+      const st = M.steps, what = S.mode === 'grain' ? 'grano ' : 'passo ';
+      st.forEach((a, k) => {
+        const x0 = p.X(a.t), x1 = p.X(k + 1 < st.length ? st[k + 1].t : T), y = p.Y(a.x);
+        line.push([x0, y], [x1, y]);
+        pts.push({ x: q(x0), y: q(y), v: n3(a.x), s: what + (k + 1) + ' · ' + a.t.toFixed(2) + ' s · r ' + rAt(a.t).toFixed(2) });
+      });
+    }
+    const rad = pts.length <= 80 ? 4 : pts.length <= 200 ? 3 : 2.5;
+    body += poly('guide', line);
+    for (const c of pts) body += '<circle class="dot' + (rad < 4 ? ' small' : '') + '" r="' + rad + '" cx="' + c.x + '" cy="' + c.y + '"/>';
+    mount(host, p, body, pts, MAPTXT[S.mode][0]);
+    const rows = [['r', S.r0.toFixed(2) + ' → ' + S.r1.toFixed(2)]];
+    if (S.mode === 'clock') rows.unshift(['passi in 12 secondi', String(M.steps.length)]), rows.push(['clock', S.c0 + ' → ' + S.c1 + ' passi/s']);
+    else if (S.mode === 'grain') rows.unshift(['passi in 12 secondi', M.steps.length + ', uno per grano']), rows.push(['clock', 'lo decidono i grani']);
+    else rows.unshift(['passi', 'nessuno: ' + S.n + ' iterate a ogni lettura']), rows.push(['clock', 'non c’è']);
+    fillRead('read-m', rows);
+  }
+  /* ---------- dove passa r ---------- */
+  const BM = { l: 44, r: 14, t: 22, b: 36 }, BH = 280;
+  let bifW = 0;
+  const bx = v => BM.l + (v - 2.5) / 1.5 * (bifW - BM.l - BM.r);
+  const by = v => BH - BM.b - v * (BH - BM.t - BM.b);
+  function drawBif() {
+    const host = $('c-bif'), cv = $('cv-bif'), f = MAPS[S.type].f;
+    const w = Math.max(220, Math.floor(host.clientWidth)), dpr = Math.min(2, window.devicePixelRatio || 1);
+    bifW = w;
+    cv.width = w * dpr; cv.height = BH * dpr; cv.style.width = w + 'px'; cv.style.height = BH + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, BH);
+    const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+    g.font = '12px ' + (cs.getPropertyValue('--font').trim() || 'sans-serif'); g.lineWidth = 1; g.textBaseline = 'middle';
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      g.strokeStyle = col('--grid'); g.beginPath(); g.moveTo(BM.l, Math.round(by(t)) + .5); g.lineTo(w - BM.r, Math.round(by(t)) + .5); g.stroke();
+      g.fillStyle = col('--muted'); g.textAlign = 'right'; g.fillText(String(t), BM.l - 7, by(t));
+    }
+    g.strokeStyle = col('--axis'); g.beginPath(); g.moveTo(BM.l, BH - BM.b + .5); g.lineTo(w - BM.r, BH - BM.b + .5); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = col('--muted');
+    for (const t of [2.5, 3, 3.5, 4]) g.fillText(t.toFixed(1), bx(t), BH - BM.b + 16);
+    g.fillStyle = col('--ink-2'); g.textAlign = 'right'; g.fillText('r', w - BM.r, BH - 6);
+    g.textAlign = 'left'; g.fillText('valori visitati', 0, 9);
+    g.globalAlpha = .3;
+    const cols = Math.floor((w - BM.l - BM.r) * dpr), px = 1 / dpr;
+    for (let c = 0; c <= cols; c++) {
+      const r = 2.5 + 1.5 * c / cols; let x = 0.3;
+      for (let i = 0; i < 300; i++) x = f(r, x);
+      const X = BM.l + c / dpr;
+      for (let i = 0; i < 140; i++) { x = f(r, x); g.fillRect(X, by(x), px, px); }
+    }
+    g.globalAlpha = 1;
+  }
+  function drawBand() {
+    const ov = $('ov-bif'), a = Math.min(S.r0, S.r1), b = Math.max(S.r0, S.r1);
+    ov.setAttribute('width', bifW); ov.setAttribute('height', BH); ov.setAttribute('viewBox', '0 0 ' + bifW + ' ' + BH);
+    ov.innerHTML = '<rect class="band" x="' + q(bx(a)) + '" y="' + BM.t + '" width="' + Math.max(2, q(bx(b) - bx(a))) + '" height="' + (BH - BM.t - BM.b) + '"/>' +
+      '<line class="mark" id="bm-l" x1="-9" x2="-9" y1="' + BM.t + '" y2="' + (BH - BM.b) + '"/><circle class="cur" id="bm-d" r="5" cx="-9" cy="-9"/>';
+  }
+  /* ---------- i grani ---------- */
+  function drawOnsets() {
+    const host = $('c-ons'), g = M.g;
+    const p = plot(host, { h: 96, xd: [0, T], yd: [0, 1], xt: XT, yt: [], xl: 'secondi', m: { t: 8 } });
+    const thin = g.length > 260 ? ' thin' : ''; let body = ''; const pts = [];
+    g.forEach((a, k) => {
+      const x = q(p.X(a.t));
+      body += '<line class="tk' + thin + '" x1="' + x + '" x2="' + x + '" y1="' + q(p.Y(0.06)) + '" y2="' + q(p.Y(0.82)) + '"/>';
+      pts.push({ x, y: q(p.Y(0.44)), v: 'onset ' + a.t.toFixed(3) + ' s', s: 'grano ' + (k + 1) + ' · il prossimo fra ' + Math.round(a.iv * 1000) + ' ms' });
+    });
+    mount(host, p, body, pts, 'Onset dei grani');
+  }
+  function drawDens() {
+    const host = $('c-dens'), g = M.g;
+    let dmax = 0, dmin = Infinity, sum = 0; for (const a of g) { const d = 1 / a.iv; dmax = Math.max(dmax, d); dmin = Math.min(dmin, d); sum += a.iv; }
+    const mean = g.length / sum, ymax = [5, 10, 20, 30, 50, 100, 200].find(v => v >= dmax) || 250;
+    const p = plot(host, { h: 200, xd: [0, T], yd: [0, ymax], xt: XT, yt: [0, ymax / 2, ymax], xl: 'secondi', yl: 'grani al secondo' });
+    const line = [], pts = [];
+    g.forEach((a, k) => {
+      const d = 1 / a.iv, x0 = p.X(a.t), x1 = p.X(Math.min(T, a.t + a.iv)), y = p.Y(d);
+      line.push([x0, y], [x1, y]);
+      pts.push({ x: q((x0 + x1) / 2), y: q(y), v: d.toFixed(1) + ' grani/s', s: 'dopo il grano ' + (k + 1) + ' · intervallo ' + Math.round(a.iv * 1000) + ' ms' });
+    });
+    const ym = q(p.Y(mean));
+    mount(host, p, '<line class="mean" x1="' + p.m.l + '" x2="' + (p.w - p.m.r) + '" y1="' + ym + '" y2="' + ym + '"/>' + poly('ln', line) +
+      '<text class="mlab" x="' + (p.m.l + 6) + '" y="' + (p.m.t + 10) + '">media ' + mean.toFixed(1) + ' grani/s</text>', pts, 'Densità locale dei grani nel tempo');
+    fillRead('read-g', [['grani in 12 secondi', String(g.length)], ['densità media', mean.toFixed(1) + ' grani/s'], ['dalla più rada alla più fitta', dmin.toFixed(1) + '–' + dmax.toFixed(1) + ' grani/s']]);
+  }
+
+  /* ---------- il cursore del tempo ---------- */
+  function setT(t) {
+    S.t = Math.min(T, Math.max(0, t));
+    $('t').value = S.t; $('t-out').textContent = S.t.toFixed(2) + ' s';
+    const r = rAt(S.t), c = cAt(S.t), x = M.val(S.t);
+    $('now').textContent = 'r ' + r.toFixed(3) + (S.mode === 'clock' ? ' · clock ' + c.toFixed(1) + ' passi/s' : '') + ' · valore ' + n3(x);
+    const curY = { 'c-r': r, 'c-map': x };
+    const ids = ['c-r', 'c-map', 'c-ons', 'c-dens'];
+    if (S.mode === 'clock') { ids.push('c-clock'); curY['c-clock'] = c; }
+    for (const id of ids) {
+      const host = $(id), p = host._p, svg = host.firstChild; if (!p || !svg) continue;
+      const X = q(p.X(S.t)), ph = svg.querySelector('.ph'), cur = svg.querySelector('.cur');
+      ph.setAttribute('x1', X); ph.setAttribute('x2', X);
+      if (id in curY) { cur.setAttribute('cx', X); cur.setAttribute('cy', q(p.Y(curY[id]))); }
+    }
+    const l = $('bm-l'), d = $('bm-d');
+    if (l) { const X = q(bx(r)); l.setAttribute('x1', X); l.setAttribute('x2', X); d.setAttribute('cx', X); d.setAttribute('cy', q(by(x))); }
+  }
+  let raf = 0, t0 = 0;
+  function tick(now) { const t = (now - t0) / 1000; if (t >= T) { setT(T); stop(); return; } setT(t); pump(); raf = requestAnimationFrame(tick); }
+  function play() {
+    if (S.t >= T - 0.01) setT(0);
+    S.playing = true; $('play').textContent = 'Pausa'; t0 = performance.now() - S.t * 1000;
+    if (S.snd) audioStart(S.t);
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() { S.playing = false; $('play').textContent = 'Avvia'; cancelAnimationFrame(raf); audioStop(); }
+
+  /* ---------- il suono: un click a ogni onset, programmato poco prima che arrivi ---------- */
+  let actx = null, master = null, aIdx = 0, aBase = 0;
+  function audioStop() { if (master) { try { master.disconnect(); } catch (e) {} master = null; } }
+  function audioStart(from) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      audioStop(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+      aBase = actx.currentTime + 0.06 - from;
+      aIdx = 0; while (aIdx < M.g.length && M.g[aIdx].t < from) aIdx++;
+      pump();
+    } catch (e) { S.snd = false; $('snd').checked = false; master = null; }
+  }
+  function pump() {
+    if (!master) return;
+    const g = M.g, until = S.t + 0.4;
+    while (aIdx < g.length && g[aIdx].t < until) {
+      const a = g[aIdx++], at = aBase + a.t; if (at < actx.currentTime) continue;
+      const o = actx.createOscillator(), gn = actx.createGain();
+      o.frequency.value = S.pit ? 300 * Math.pow(8, a.m) : 1000;
+      gn.gain.setValueAtTime(0.0001, at); gn.gain.exponentialRampToValueAtTime(0.3, at + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, at + 0.025);
+      o.connect(gn); gn.connect(master); o.start(at); o.stop(at + 0.03);
+    }
+  }
+
+  /* ---------- regia ---------- */
+  const NOTA = {
+    clock: 'Il clock lo scrivi tu, e può muoversi: dice quanti passi fa la mappa in un secondo. La mappa cammina a quel passo qualunque cosa facciano i grani; r dice che carattere ha ogni passo.',
+    grain: 'Il clock non si scrive: la mappa fa un passo ogni volta che nasce un grano. È un anello chiuso: la mappa decide quanto aspettare, e l’attesa decide quando la mappa farà il passo successivo. Dove i grani sono fitti la mappa cambia in fretta, dove sono radi cambia piano.',
+    terr: 'Nessun passo e nessuna memoria: a ogni onset si riparte da x0 e si fanno n iterate con l’r di quell’istante. È il movimento di r a disegnare la curva; con r fermo gli onset sono un metronomo.'
+  };
+  const env = (a, b, d) => a === b ? String(a) : '[[0, ' + a.toFixed(d) + '], [12, ' + b.toFixed(d) + ']]';
+  function renderAll() {
+    $('formula').textContent = MAPS[S.type].txt;
+    $('r0-out').textContent = S.r0.toFixed(2); $('r1-out').textContent = S.r1.toFixed(2);
+    $('c0-out').textContent = S.c0 + ' passi/s'; $('c1-out').textContent = S.c1 + ' passi/s'; $('nit-out').textContent = String(S.n);
+    $('lo-out').textContent = S.lo + ' ms'; $('hi-out').textContent = Math.max(S.hi, S.lo + 1) + ' ms';
+    $('row-clock').hidden = $('blk-clock').hidden = S.mode !== 'clock'; $('row-n').hidden = S.mode !== 'terr';
+    $('nota-m').textContent = NOTA[S.mode];
+    M = build();
+    drawRamp('c-r', rAt, [2.5, 4], [2.5, 3, 3.5, 4], 'r', v => 'r ' + v.toFixed(2), 'r nel tempo');
+    if (S.mode === 'clock') drawRamp('c-clock', cAt, [0, 30], [0, 15, 30], 'passi al secondo', v => v.toFixed(1) + ' passi/s', 'Clock nel tempo');
+    drawMap(); drawBand(); drawOnsets(); drawDens();
+    const lh = span(), how = S.mode === 'clock' ? 'clock: ' + env(S.c0, S.c1, 1) : S.mode === 'grain' ? 'clock: grain' : 'iterate: ' + S.n + ', x0: 0.1';
+    $('yaml').textContent = ['maps:', '  m1: {' + (S.type === 'sine' ? 'type: custom, x: r/4*sin(pi*x)' + (S.mode === 'terr' ? '' : ', x0: 0.3') : 'type: ' + S.type) + ', r: ' + env(rY(S.r0), rY(S.r1), 3) + ', ' + how + '}', 'grain:', '  iot: (' + lh[0].toFixed(3) + ' + ' + (lh[1] - lh[0]).toFixed(3) + '*m1)   # al posto di density, fill_factor e distribution'].join('\n');
+    setT(S.t);
+    if (S.playing && S.snd) audioStart(S.t);
+  }
+  [['r0', 'r0'], ['r1', 'r1'], ['c0', 'c0'], ['c1', 'c1'], ['nit', 'n'], ['lo', 'lo'], ['hi', 'hi']].forEach(a => $(a[0]).addEventListener('input', e => { S[a[1]] = +e.target.value; renderAll(); }));
+  document.querySelectorAll('input[name=type]').forEach(i => i.addEventListener('change', e => { S.type = e.target.value; drawBif(); renderAll(); }));
+  document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', e => { S.mode = e.target.value; renderAll(); }));
+  $('play').addEventListener('click', () => { if (S.playing) stop(); else play(); });
+  $('t').addEventListener('input', e => { setT(+e.target.value); if (S.playing) { t0 = performance.now() - S.t * 1000; if (S.snd) audioStart(S.t); } });
+  $('snd').addEventListener('change', e => { S.snd = e.target.checked; if (S.playing) { if (S.snd) audioStart(S.t); else audioStop(); } });
+  $('pit').addEventListener('change', e => { S.pit = e.target.checked; });
+
+  function full() { drawBif(); renderAll(); }
+  let rt = 0, lastW = 0;
+  new ResizeObserver(() => { const w = $('c-map').clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(full, 60); }).observe($('c-map'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBif);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBif);
+  lastW = $('c-map').clientWidth; full();
+})();
+</script>
+</body>
+</html>

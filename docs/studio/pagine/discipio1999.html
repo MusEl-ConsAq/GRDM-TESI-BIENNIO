@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di Scipio 1999: camminare su un terreno caotico</title>
+<link rel="stylesheet" href="../comune/stile.css">
+<style>
+#c-ter { touch-action: none; cursor: crosshair; } #c-ter svg .via { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+#c-ter svg .capo { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; } #c-ter svg .ph { display: none; }
+#c-tut { cursor: pointer; } .scala { width: 90px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--series), var(--surface), var(--series2)); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/discipio1999.md</code></p>
+  <h1>Camminare su un terreno caotico</h1>
+  <p class="lede">Qui il caos non sceglie note né grani: calcola direttamente i campioni. Ogni campione è una funzione applicata <i>n</i> volte, e il suono è il profilo che incontri spostandoti sui valori di partenza. È la sintesi per iterazione funzionale.</p>
+  <p class="fonte">Agostino Di Scipio, «Synthesis of Environmental Sound Textures by Iterated Nonlinear Functions», <i>Proc. DAFx99</i>, Trondheim 1999.</p>
+</header>
+<div class="rbar"><div class="wrap rbar-in"><div id="lett" style="flex:1 1 100%"></div></div></div>
+<main class="wrap">
+<section>
+  <h2>1. Un campione, n iterazioni</h2>
+  <p class="formula"><i>x</i><sub><i>n</i>,<i>i</i></sub> = sin(<i>r</i><sub><i>i</i></sub> <i>x</i><sub><i>n</i>−1,<i>i</i></sub>)</p>
+  <p>Gli indici sono due. <i>i</i> è il tempo: il numero del campione. <i>n</i> è la profondità: quante volte si applica il seno <strong>dentro</strong> quel campione, ripartendo ogni volta da <i>x</i><sub>0</sub>. Il grafico mostra il risultato per ogni <i>r</i>. Aumenta <i>n</i> e guarda la curva piegarsi.</p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="n">iterazioni n</label><input type="range" id="n" data-k="n" min="1" max="14" step="1"><output></output></div>
+    <div class="ctl"><label class="lab" for="xc">x₀ del grafico</label><input type="range" id="xc" data-k="xc" data-d="2" min="0.01" max="1.57" step="0.01"><output></output></div>
+  </div>
+  <div class="card"><div class="chart" id="c-ite"></div><dl class="read" id="read-i"></dl></div>
+  <p class="note">Fra <i>r</i> = 3 e 4 le pieghe si moltiplicano di quasi sei volte ogni due iterazioni. Se percorri quel tratto in un secondo, più pieghe vuol dire frequenze più alte: <i>n</i> allarga la banda.</p>
+</section>
+<section>
+  <h2>2. Il terreno e il percorso</h2>
+  <p>Ogni punto del piano è una coppia (<i>r</i>, <i>x</i><sub>0</sub>); il colore è il valore che ne esce. <strong>Trascina i due cerchi</strong> A e B e scegli come muoverti: l'altezza del terreno sotto i piedi, campione dopo campione, è la forma d'onda.</p>
+  <div class="controls">
+    <div class="ctl"><span class="lab">movimento</span><span class="seg" role="radiogroup" aria-label="Movimento"><input type="radio" name="moto" id="mo1" data-k="moto" value="retta"><label for="mo1">da A a B, una volta</label><input type="radio" name="moto" id="mo2" data-k="moto" value="giro"><label for="mo2">avanti e indietro</label><input type="radio" name="moto" id="mo3" data-k="moto" value="caso"><label for="mo3">a caso nel riquadro</label></span></div>
+    <div class="ctl" id="box-vel"><label class="lab" for="vel" id="l-vel">velocità</label><input type="range" id="vel" data-k="vel" data-log="0.1,1000" data-d="1"><output></output></div>
+    <div class="ctl"><label class="lab" for="dur">durata</label><input type="range" id="dur" data-k="dur" data-u=" s" min="2" max="12" step="1"><output></output></div>
+  </div>
+  <div class="card"><div class="chart" id="c-ter"></div><div class="key"><span><i class="scala"></i>da −1 a 1</span><span><i class="k-ser" style="background:var(--ink)"></i>il percorso</span></div><dl class="read" id="read-t"></dl></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con «da A a B» metti i due cerchi alla stessa altezza: cambia solo <i>r</i>, e il carattere dell'onda cambia lungo il suono. Per sentirlo serve <i>n</i> alto, almeno 12: con poche pieghe il percorso lento resta sotto le frequenze udibili.</li>
+    <li>Ora mettili in verticale: cambia solo <i>x</i><sub>0</sub>. Secondo Di Scipio le onde sono diverse ma dello stesso tipo, e lo spettro resta quasi costante.</li>
+    <li>Con «avanti e indietro» alza la velocità da 1 a 200: il percorso si chiude e compare una periodicità. Prima è un ritmo, poi un'altezza.</li>
+    <li>Metti A e B nello stesso punto. Silenzio: ogni campione è uguale al precedente.</li></ol></div>
+</section>
+<section>
+  <h2>3. Il suono che ne esce</h2>
+  <div class="card">
+    <h3>Tutto il suono</h3><p class="sub">Clicca per scegliere il punto da ingrandire qui sotto.</p><div class="chart" id="c-tut"></div>
+    <h3>Da vicino</h3><div class="controls"><div class="ctl"><label class="lab" for="fin">finestra</label><input type="range" id="fin" data-k="fin" data-log="2,500" data-u=" ms"><output></output></div></div><div class="chart" id="c-vic"></div>
+    <h3>Spettrogramma</h3><p class="sub">Da 40 a 16 000 Hz, in scala logaritmica.</p><div class="chart" id="c-spe"></div>
+    <dl class="read" id="read-s"></dl>
+  </div>
+</section>
+<section>
+  <h2>4. Le ricette dell'articolo</h2>
+  <p>Di Scipio descrive i risultati a parole e i filtri in modo generico, senza dare tutti i numeri. Questi punti di partenza sono miei, costruiti sulle sue indicazioni: che cosa evochino lo decidi tu ascoltando.</p>
+  <div class="chips" id="ric">
+    <button class="chip" type="button" data-r="bolle" data-set='{"n":8,"moto":"caso","vel":18,"ra":3,"xa":0.1,"rb":3.8,"xb":0.5,"fil":"pb","fa":900,"fb":900}'>acqua che bolle</button>
+    <button class="chip" type="button" data-r="fuoco" data-set='{"n":10,"moto":"caso","vel":9,"ra":3.1,"xa":0.2,"rb":4,"xb":0.9,"fil":"pbanda","fa":2500,"fb":2500}'>grande fuoco</button>
+    <button class="chip" type="button" data-r="pioggia" data-set='{"n":12,"moto":"caso","vel":12,"ra":3.6,"xa":0.1,"rb":4,"xb":1.2,"fil":"pa","fa":8000,"fb":1200}'>pioggia che comincia</button>
+    <button class="chip" type="button" data-r="tuono" data-set='{"n":9,"moto":"caso","vel":3,"ra":2.6,"xa":0.1,"rb":4,"xb":0.8,"fil":"pa","fa":400,"fb":20}'>tuono</button>
+    <button class="chip" type="button" data-r="altezza" data-set='{"n":4,"moto":"giro","vel":110,"ra":2.9,"xa":0.2,"rb":3.3,"xb":0.9,"fil":"no"}'>un'altezza</button>
+  </div>
+  <p class="note" id="t-ric"></p>
+  <div class="controls">
+    <div class="ctl"><label class="lab" for="fil">filtro del secondo ordine</label><select id="fil" data-k="fil"><option value="no">nessuno</option><option value="pa">passa-alto</option><option value="pb">passa-basso</option><option value="pbanda">passa-banda</option></select></div>
+    <div class="ctl f"><label class="lab" for="fa">taglio all'inizio</label><input type="range" id="fa" data-k="fa" data-log="20,16000" data-u=" Hz"><output></output></div>
+    <div class="ctl f"><label class="lab" for="fb">alla fine</label><input type="range" id="fb" data-k="fb" data-log="20,16000" data-u=" Hz"><output></output></div>
+  </div>
+  <div class="prova"><strong>Da esplorare</strong><ul>
+    <li>Con la pioggia cambia solo <i>n</i>: per Di Scipio valori grandi fanno pensare a una superficie risonante, valori piccoli a una superficie sorda.</li>
+    <li>Cambia una manopola, poi rimettila dov'era e cambiane un'altra: <i>r</i>, <i>x</i><sub>0</sub> e <i>n</i> non sono indipendenti. Per questo, dice l'articolo, si esplora e si fissa dopo.</li>
+    <li>Attento a <i>n</i> durante il suono: cambiarlo provoca un salto. Qui il suono si ricalcola da capo.</li></ul></div>
+  <p class="foot">Alla fine del calcolo la pagina toglie la componente continua e porta il picco sempre allo stesso livello, perciò due suoni diversi escono con lo stesso livello massimo. In PGE la stessa formula, letta una volta per grano, è <code>iterate</code>: vedi <a href="../banchi/clock-e-r-nel-tempo.html">Clock e r nel tempo</a>. Il seguito: <a href="discipio2001.html">Di Scipio 2001</a>.</p>
+</section>
+</main>
+<script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
+<script>
+(() => {
+  const { $, q, it, plot, fillRead, tacche, poly } = G, SR = Suono.SR, XM = Math.PI / 2, RR = [1, 4], XR = [0, XM];
+  const S = { n: 9, xc: 0.1, moto: 'caso', vel: 4, dur: 6, ra: 3, xa: 0.1, rb: 4, xb: 0.6, fil: 'no', fa: 6000, fb: 1500, fin: 40, pos: 0.7 };
+  const RIC = { bolle: 'L’articolo: il modello così com’è, rumore a bassa frequenza e banda stretta, ricorda acqua che bolle, zone vulcaniche, vento su grandi lastre. Qui il passa-basso serve a restare in basso.', fuoco: 'L’articolo: con n oltre 8 l’energia si sparge in piccoli pacchetti di durata e ampiezza diverse; un passa-banda isola una scala temporale.', pioggia: 'L’articolo: un passa-alto del secondo ordine con il taglio che scende piano fa entrare gocce sempre più grandi. La regione vicina a r = 4 regola la dimensione delle gocce.', tuono: 'L’articolo: con la frequenza di taglio del passa-alto vicina a zero restano le turbolenze gravi.', altezza: 'Non è una ricetta dell’articolo, che lascia da parte questo caso: un percorso chiuso, 110 volte al secondo, dà un’altezza.' };
+  const iter = (x, r, n) => { for (let k = 0; k < n; k++) x = Math.sin(r * x); return x; };
+  /* il percorso: riempie r e x0 campione per campione */
+  function percorso(N, ogni) {
+    const R = new Float64Array(N), X = new Float64Array(N), rn = Suono.caso(1999); let seg = -1, a = [0, 0], b = [rn(), rn()];
+    for (let i = 0; i < N; i++) {
+      const t = i * ogni / SR; let u, v;
+      if (S.moto === 'retta') u = v = i / Math.max(1, N - 1); else if (S.moto === 'giro') { const f = (t * S.vel) % 1; u = v = f < 0.5 ? 2 * f : 2 - 2 * f; }
+      else { const p = t * S.vel, k = Math.floor(p), f = p - k; while (seg < k) { a = b; b = [rn(), rn()]; seg++; } u = a[0] + (b[0] - a[0]) * f; v = a[1] + (b[1] - a[1]) * f; }
+      R[i] = S.ra + (S.rb - S.ra) * u; X[i] = S.xa + (S.xb - S.xa) * v;
+    }
+    return { R, X };
+  }
+  let buf = null, muto = false;
+  function rendi() {
+    if (buf) return buf; const N = S.dur * SR, { R, X } = percorso(N, 1), o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = iter(X[i], R[i], S.n);
+    muto = S.ra === S.rb && S.xa === S.xb; if (muto) o.fill(0); else { Suono.senzaContinua(o); if (S.fil !== 'no') Suono.filtro(o, S.fil, u => S.fa * Math.pow(S.fb / S.fa, u), S.fil === 'pbanda' ? 1.5 : 0.707); }
+    return buf = Suono.rifinisci([o])[0];
+  }
+  function disegnaIte() {
+    G.tela($('c-ite'), { h: 220, xd: [2, 4], yd: [-1, 1], xt: [2, 2.5, 3, 3.5, 4], xf: v => it(v, 1), yt: [-1, 0, 1], xl: 'r', yl: 'x dopo ' + S.n + (S.n === 1 ? ' iterazione' : ' iterazioni') }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = S.n > 10 ? 0.7 : 1.5; c.beginPath(); const W = (p.w - p.m.l - p.m.r) * 8; for (let i = 0; i <= W; i++) { const r = 2 + 2 * i / W; c[i ? 'lineTo' : 'moveTo'](p.X(r), p.Y(iter(S.xc, r, S.n))); } c.stroke(); }, '', [], 'L’iterata in funzione di r');
+    let k = 0, a = iter(S.xc, 3, S.n), d = 0; for (let i = 1; i <= 120000; i++) { const b = iter(S.xc, 3 + i / 120000, S.n), e = Math.sign(b - a); if (d && e && e !== d) k++; if (e) d = e; a = b; }
+    fillRead('read-i', [['massimi e minimi fra r = 3 e 4', String(k)], ['percorso in un secondo', it(k / 2, 0) + ' oscillazioni al secondo']]);
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  let terra = null;
+  function disegnaTer() {
+    const host = $('c-ter'), h = 340, o = { h, xd: RR, yd: XR, xt: [1, 1.5, 2, 2.5, 3, 3.5, 4], xf: v => it(v, 1), yt: [0, 0.5, 1, 1.5], yf: v => it(v, 1), xl: 'r', yl: 'x₀' }, p = plot(host, o), W = Math.floor(p.w - p.m.l - p.m.r), H = h - p.m.t - p.m.b, key = [W, S.n, G.col('--surface')].join();
+    if (!terra || terra.key !== key) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), im = c.createImageData(W, H), A = rgb(G.col('--series')), Z = rgb(G.col('--surface')), B = rgb(G.col('--series2')); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = iter(XR[1] * (1 - j / H), RR[0] + 3 * i / W, S.n), C = v > 0 ? B : A, a = Math.abs(v), k = 4 * (j * W + i); for (let z = 0; z < 3; z++) im.data[k + z] = Z[z] + (C[z] - Z[z]) * a; im.data[k + 3] = 255; } c.putImageData(im, 0, 0); terra = { key, cv }; }
+    const M = 900, e = S.moto === 'caso' ? Math.min(S.dur, 60 / S.vel) : S.moto === 'giro' ? 1 / S.vel : S.dur, { R, X } = percorso(M, e * SR / M), P = []; for (let i = 0; i < M; i++) P.push([p.X(R[i]), p.Y(X[i])]);
+    const capo = (r, x, t) => '<circle class="capo" r="8" cx="' + q(p.X(r)) + '" cy="' + q(p.Y(x)) + '"/><text x="' + q(p.X(r)) + '" y="' + q(p.Y(x)) + '" dy="0.34em" text-anchor="middle" style="fill:var(--ink);font-size:10px;font-weight:600">' + t + '</text>';
+    G.tela(host, o, c => c.drawImage(terra.cv, p.m.l, p.m.t), poly('via', P) + capo(S.ra, S.xa, 'A') + capo(S.rb, S.xb, 'B'), [], 'Terreno dei valori e percorso');
+    $('box-vel').hidden = S.moto === 'retta'; $('l-vel').textContent = S.moto === 'giro' ? 'giri al secondo' : 'direzioni nuove al secondo';
+    fillRead('read-t', [['A', 'r ' + it(S.ra, 2) + ' · x₀ ' + it(S.xa, 2)], ['B', 'r ' + it(S.rb, 2) + ' · x₀ ' + it(S.xb, 2)], ['che cosa si muove', S.ra === S.rb && S.xa === S.xb ? 'niente: silenzio' : S.ra === S.rb ? 'solo x₀' : S.xa === S.xb ? 'solo r' : 'r e x₀ insieme']]);
+  }
+  { const host = $('c-ter'); let chi = null; const dove = e => { const r = host.getBoundingClientRect(), p = host._p; return [e.clientX - r.left, e.clientY - r.top, p]; };
+    host.addEventListener('pointerdown', e => { const [x, y, p] = dove(e), d = (r, v) => Math.hypot(p.X(r) - x, p.Y(v) - y); chi = d(S.ra, S.xa) <= d(S.rb, S.xb) ? 'a' : 'b'; host.setPointerCapture(e.pointerId); muovi(e); });
+    const muovi = e => { if (!chi) return; const [x, y, p] = dove(e), r2 = v => Math.round(v * 100) / 100; let r = r2(Math.min(4, Math.max(1, p.invX(x)))), v = r2(Math.min(1.57, Math.max(0, p.invY(y)))); const o = chi === 'a' ? 'b' : 'a'; if (Math.abs(r - S['r' + o]) < 0.025) r = S['r' + o]; if (Math.abs(v - S['x' + o]) < 0.025) v = S['x' + o]; S['r' + chi] = r; S['x' + chi] = v; agg(); cambia(['ra']); };
+    host.addEventListener('pointermove', muovi); host.addEventListener('pointerup', () => { chi = null; }); host.addEventListener('pointercancel', () => { chi = null; }); }
+  function disegnaSuono() {
+    const b = rendi(), N = b.length;
+    G.tela($('c-tut'), { h: 110, xd: [0, S.dur], yd: [-0.85, 0.85], xt: tacche(0, S.dur, 4), xf: v => it(v, 1), yt: [0], yf: () => '0', xl: 'secondi', m: { l: 44, t: 6 } }, (c, p) => { c.fillStyle = G.col('--series'); const W = Math.floor(p.w - p.m.l - p.m.r); for (let i = 0; i < W; i++) { let lo = 1, hi = -1; for (let k = Math.floor(i / W * N), z = Math.floor((i + 1) / W * N); k < z; k++) { if (b[k] < lo) lo = b[k]; if (b[k] > hi) hi = b[k]; } c.fillRect(p.m.l + i, p.Y(hi), 1, Math.max(1, p.Y(lo) - p.Y(hi))); } }, '<line class="mark" x1="-9" x2="-9" y1="6" y2="74" id="qui"/>', [], 'Forma d’onda intera');
+    disegnaVicino(); G.tela($('c-spe'), { h: 220, xd: [0, S.dur], yd: [0, 1], xt: tacche(0, S.dur, 4), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(400, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, b, 40, 16000), '', [], 'Spettrogramma');
+    const c = []; for (let k = 0; k < 24; k++) { const v = Suono.centroide(b, Math.floor(k / 24 * (N - 4096)), 4096); if (v) c.push(v); } c.sort((x, y) => x - y); fillRead('read-s', muto || !c.length ? [['esito', 'silenzio']] : [['baricentro dello spettro', it(c[c.length >> 1], 0) + ' Hz'], ['nel suono va da', it(c[2], 0) + ' a ' + it(c[c.length - 3], 0) + ' Hz']]);
+  }
+  function disegnaVicino() {
+    const b = rendi(), n = Math.max(40, Math.round(S.fin / 1000 * SR)), i0 = Math.min(b.length - n, Math.max(0, Math.round(S.pos * SR))), l = $('qui'), pt = $('c-tut')._p; if (l && pt) { l.setAttribute('x1', pt.X(i0 / SR)); l.setAttribute('x2', pt.X(i0 / SR)); }
+    let m = 0.01; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(b[i0 + i]));
+    G.tela($('c-vic'), { h: 160, xd: [0, S.fin], yd: [-m * 1.05, m * 1.05], xt: tacche(0, S.fin, 4), xf: v => it(v, S.fin < 20 ? 1 : 0), yt: [0], yf: () => '0', xl: 'millisecondi da ' + it(i0 / SR, 2) + ' s', m: { t: 6 } }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = n > 3000 ? 0.8 : 1.5; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / SR * 1000), p.Y(b[i0 + i])); c.stroke(); }, '', [], 'Forma d’onda da vicino');
+  }
+  $('c-tut').addEventListener('click', e => { const p = $('c-tut')._p; S.pos = Math.max(0, Math.min(S.dur, p.invX(e.clientX - $('c-tut').getBoundingClientRect().left))); disegnaVicino(); });
+  const lett = Suono.lettore($('lett'), { nome: 'iterazione-funzionale', rendi: () => [rendi()], tempo: t => { G.cursore($('c-tut'), t); G.cursore($('c-spe'), t); } }), dopo = G.ritardato(disegnaSuono, 140);
+  function cambia(k) {
+    document.querySelectorAll('.f').forEach(e => { e.hidden = S.fil === 'no'; });
+    const c = [...document.querySelectorAll('#ric .chip')].find(b => b.getAttribute('aria-pressed') === 'true'); $('t-ric').textContent = c ? RIC[c.dataset.r] : '';
+    if (k.includes('n') || k.includes('xc')) disegnaIte(); if (k.join() === 'xc') return; if (k.join() === 'fin') { disegnaVicino(); return; }
+    buf = null; disegnaTer(); lett.sporca(); dopo();
+  }
+  const agg = G.lega(S, cambia), tutto = () => { disegnaIte(); disegnaTer(); disegnaSuono(); }; document.querySelectorAll('.f').forEach(e => { e.hidden = true; }); tutto(); G.osserva(tutto);
+})();
+</script>
+</body>
+</html>
