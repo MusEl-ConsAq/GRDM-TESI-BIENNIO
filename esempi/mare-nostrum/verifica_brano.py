@@ -19,7 +19,8 @@ test del brano). Ogni sezione controlla una parte del capitolo:
   1. la testa del master e gli stream: sedici, tutti importati da file;
   2. il profilo del brano nel tempo: due gruppi, un respiro, la sovrapposizione massima;
   3. i campioni: nove;
-  4. le riprese (`stream25`, `stream26`, `stream27`, `stream6-2`) e la famiglia dei primi stream;
+  4. le riprese (`stream25`, `stream26`, `stream27`, `stream6-2`) e la famiglia dei primi stream,
+     con gli inviluppi delle riprese confrontati in secondi e i listati YAML del capitolo;
   5. i due vocabolari: durate dei grani, densita', gate, voci, finestre;
   6. i grani di ogni stream, sul motore vero, e le densita' che ne vengono;
   7. la realizzazione dipende dall'identificativo, e con `rng_group` no;
@@ -240,6 +241,69 @@ def riprese_e_famiglia():
     assert min(brevi) == 0.0004 and max(brevi) < 0.019
     ok("famiglia di dodici stream: fattore di riempimento 4 in undici, verso di lettura in undici, pan su 360 gradi, "
        "rapporto di altezza 0,2 / 0,5 / 1 in sette / due / tre, puntatore a 0,1 o meno (0,35 solo in `stream8`)")
+
+
+def in_secondi(stream, inviluppo):
+    """I punti di un inviluppo in tempo normalizzato, con il tempo in secondi."""
+    punti = inviluppo["points"] if isinstance(inviluppo, dict) else inviluppo
+    return [(p[0] * float(stream["duration"]), p[1]) for p in punti]
+
+
+def stessi_punti(a, b):
+    return len(a) == len(b) and all(abs(t - u) < 0.01 and v == w for (t, v), (u, w) in zip(a, b))
+
+
+def riprese_in_secondi():
+    """Cio' che il capitolo dice delle riprese guardandole in secondi, e i dettagli della famiglia."""
+    d = per_id()
+    assert [round(float(d[x]["duration"])) for x in ("stream25", "stream6", "stream27", "stream26", "stream9", "stream3")] \
+        == [88, 55, 152, 141, 249, 249]
+    for ripresa, origine in (("stream25", "stream6"), ("stream27", "stream9"), ("stream26", "stream3")):
+        a, b = d[ripresa], d[origine]
+        assert a["time_mode"] == b["time_mode"] == "normalized"
+        assert stessi_punti(in_secondi(a, a["grain"]["read_direction"]), in_secondi(b, b["grain"]["read_direction"]))
+    ok("in secondi il verso di lettura si inverte negli stessi punti in ogni ripresa e nel suo originale")
+    durata = {x: in_secondi(d[x], d[x]["grain"]["duration"]) for x in ("stream25", "stream6", "stream27", "stream9")}
+    assert stessi_punti(durata["stream25"], durata["stream6"])
+    assert d["stream25"]["volume"] == 0 and d["stream6"]["volume"] == -5
+    taglio, ultimo = durata["stream27"][-1]
+    assert stessi_punti(durata["stream27"][:-1], durata["stream9"][:-1]) and vicino(taglio, float(d["stream27"]["duration"]))
+    assert ultimo == 0.0092 and durata["stream9"][-1][1] == 0.011
+    assert abs(ultimo - np.interp(taglio, *zip(*durata["stream9"]))) < 1e-4
+    ok("in secondi la durata del grano e' la stessa in `stream25` e `stream6` (volume 0 e -5 dB), e in `stream27` e "
+       "`stream9` fino al taglio, a 9,2 ms invece di 11")
+    assert d["stream3"]["grain"]["envelope"]["from"] == "bartlett" and d["stream3"]["grain"]["envelope"]["to"] == "half_sine"
+    assert d["stream26"]["pointer"]["offset_range"] == 0.01 and valori(d["stream3"]["pointer"]["offset_range"])[-1] == 0.08
+    ok("`stream26` resta su Bartlett e a 0,01 di scarto; `stream3` passa a `half_sine` e sale a 0,08")
+    s6, s62, s25 = d["stream6"], d["stream6-2"], d["stream25"]
+    assert vicino(float(s6["duration"]) + float(s62["duration"]), float(s25["duration"]))
+    assert 4.8 < float(s62["onset"]) - fine(s6) < 5
+    assert valori(s6["grain"]["duration"])[-1] == 0.001 and s6["grain"]["read_direction"][-1][1] == -1
+    ok("`stream6-2` entra quasi 5 s dopo la fine di `stream6`, coi valori a cui i suoi inviluppi si fermano; "
+       "le due durate sommate danno quella di `stream25`")
+    famiglia = [s for s in d.values() if s["sample"].startswith("001-")]
+    versi = {s["stream_id"]: {v for _, v in s["grain"].get("read_direction", [[0, 1]])} for s in famiglia}
+    assert len(versi) == 12 and [k for k, v in versi.items() if v == {-1}] == ["stream6-2"]
+    assert [k for k, v in versi.items() if v == {1}] == ["stream10"]
+    assert sum(len(set(valori(s["grain"]["duration"]))) > 1 for s in famiglia) == 10
+    assert d["stream2"]["pitch"]["ratio"]["points"][1] == [0.792, 0.4]
+    scarto = {s["stream_id"]: max(valori(s["pointer"]["offset_range"])) for s in famiglia}
+    assert scarto.pop("stream8") == 0.4 and max(scarto.values()) <= 0.1
+    assert [s["stream_id"] for s in famiglia if isinstance(s["grain"]["envelope"], dict)] == ["stream3"]
+    assert d["stream21"]["fill_factor"] == 0.8 and d["stream21"]["pan_range"] == 40
+    ok("nella famiglia il verso si inverte in dieci stream (`stream6-2` sempre indietro, `stream10` sempre avanti), "
+       "la durata del grano varia in dieci, lo scarto supera 0,1 solo in `stream8` e la finestra transita solo in `stream3`")
+
+
+def listati():
+    """I due listati YAML del capitolo: l'estratto del master e il file di `stream24`."""
+    blocchi = re.findall(r"^```yaml\n(.*?)^```", CAPITOLO.read_text(encoding="utf-8"), re.M | re.S)
+    assert len(blocchi) == 2
+    master, estratto = leggi(MASTER), yaml.safe_load(blocchi[0])
+    assert all(master[k] == estratto[k] for k in ("duration", "bpm", "seed"))
+    assert len(estratto["streams"]) == 3 and all(v in master["streams"] for v in estratto["streams"])
+    assert blocchi[1].strip() == (MASTER.parent / "streams" / "stream24.yml").read_text(encoding="utf-8").strip()
+    ok("l'estratto del master nel capitolo coincide col master, e il listato di `stream24` col suo file")
 
 
 # --- 5. i due vocabolari --------------------------------------------------------------
@@ -482,7 +546,8 @@ def regola_un_file_per_stream():
 
 
 if __name__ == "__main__":
-    for prova in (testa_e_stream, profilo, campioni, riprese_e_famiglia, vocabolari, grani,
+    for prova in (testa_e_stream, profilo, campioni, riprese_e_famiglia,
+                  riprese_in_secondi, listati, vocabolari, grani,
                   realizzazioni, stream21_e_voce_sola, tabella, costo, regola_un_file_per_stream):
         prova()
     print("\ntutte le verifiche passano")
