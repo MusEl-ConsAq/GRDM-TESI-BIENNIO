@@ -1,6 +1,6 @@
 # Piano della review della tesi
 
-Stato: **in discussione**, con le prime risposte di Giulio del 24 dicembre. Lo stato del lavoro, giorno per giorno, sta in `docs/TODO.md`: se la lista e il piano non coincidono, vale la lista. Riferimento: issue 2. Scritto il 24 dicembre 2026, sulla tesi al commit `ab13613`.
+Stato: **approvato** da Giulio il 24 dicembre 2026, con le risposte della sezione 2. Lo stato del lavoro, giorno per giorno, sta in `docs/TODO.md`: se la lista e il piano non coincidono, vale la lista. Riferimento: issue 2. Scritto il 24 dicembre 2026, sulla tesi al commit `ab13613`.
 
 Questo piano serve a sessioni che non hanno visto la conversazione da cui nasce. Contiene l'indice nuovo, che cosa cambia in ogni capitolo e da quale fonte, le decisioni, le figure, gli script, la bibliografia e l'ordine dei lavori. Quando un'affermazione è **verificata** l'ho controllata il 24 dicembre 2026 sul commit indicato, leggendo il file o eseguendo il codice. Quando è **proposta** è una scelta mia, che si può cambiare. Sono verificati la sezione 4, le tabelle di numeri della 5, le tabelle della 6.2 e della 6.3 e le misure della 7. Sono proposte le decisioni, l'indice, le scalette, i titoli e la divisione in blocchi.
 
@@ -13,7 +13,7 @@ Il piano resta in `docs/plans/` finché i blocchi non sono finiti. Passa a `docs
 - La tesi si finisce entro metà gennaio 2027 ed è un **lavoro in corso**: Giulio sta ancora lavorando alle mappe caotiche e a *mare-nostrum*. Si scrive prima ciò che è stabile, e un blocco di congelamento riallinea versioni e numeri alla fine.
 - La tesi deve mostrare che riunisce in un solo lavoro tutto l'ecosistema (richiesta di Giulio).
 - Le mappe caotiche diventano un capitolo nuovo, il 7, fra le voci e il rendering. Gli altri capitoli ricevono correzioni e un rimando.
-- L'ecosistema ha una figura e due casi veri. Dove sta dipende da D7: le tre proposte sono in 6.3.
+- L'ecosistema fa da **cornice**: l'introduzione lo presenta come un lavoro solo, con la figura; ogni capitolo dice quale punto della figura racconta; il capitolo 10 spiega come i pezzi restano d'accordo; le conclusioni tornano sulla figura.
 - granulation-studies e PGE-ui entrano nel capitolo sull'uso compositivo, prima del brano e nel racconto di come è stato scritto.
 - Il centro resta lo strumento con *mare-nostrum*. Nessuna mappa è entrata nel brano o in uno studio, e il testo lo dice.
 - Il lavoro è diviso in undici blocchi. Nessuno aspetta la release di PGE per cominciare: si scrive sul motore `ace4ce8`, che ha già le mappe.
@@ -22,7 +22,7 @@ Il piano resta in `docs/plans/` finché i blocchi non sono finiti. Passa a `docs
 
 ## 2. Decisioni
 
-Risposte di Giulio del 24 dicembre 2026. «Aperta» vuol dire che il piano segue la raccomandazione, in attesa.
+Risposte di Giulio del 24 dicembre 2026. «In corso» vuol dire che la risposta arriverà dal lavoro di Giulio.
 
 | | Domanda | Stato | Che cosa si fa | Alternativa scartata, e perché | Tocca |
 |---|---|---|---|---|---|
@@ -30,14 +30,14 @@ Risposte di Giulio del 24 dicembre 2026. «Aperta» vuol dire che il piano segue
 | D2 | Come si mostrano le mappe caotiche? | **decisa**: sì, con un'immagine di ogni mappa | Tre esempi tecnici in `esempi/` della tesi, tutti con la logistica, le figure del catalogo (`esempi/mappe-caotiche/figura_mappe.py`) e uno studio d'ascolto in granulation-studies. Se in questi giorni una mappa entra nel brano, l'esempio principale diventa quello | Una mappa per ogni tipo del catalogo: sette esempi che dicono la stessa cosa. Gli altri tipi stanno in una tabella | 4, 5, 8 |
 | D3 | A quale commit si congela *mare-nostrum*? | **in corso** | Non si congela ancora: Giulio ci lavora almeno tre o quattro giorni. Il commit si fissa nel blocco 9 | Congelare subito `a26b0f8`: il brano non è finito | 7, 9 |
 | D4 | Più file per stream e granulazione annidata restano sviluppi futuri? | **decisa**: sì | Restano negli sviluppi futuri (`98`, righe 19 e 25). Ognuna ha una issue in PythonGranularEngine con il piano d'azione (317 e 318): le conclusioni possono citarle | Implementarle prima della tesi: sono due lavori sul motore | 10 |
-| D5 | Frontespizio | **fatto** | Identico al modello indicato da Giulio, con i suoi dati. «Tesi» al posto di «tesina» è ancora una raccomandazione | — | 1 |
+| D5 | Frontespizio | **fatto** | Identico al modello indicato da Giulio, con i suoi dati. Il frontespizio ora dice «tesi», quindi anche il testo smette di dire «tesina» | — | 1 |
 | D6 | Dove si spiegano le mappe caotiche? | **decisa**: sì | Un capitolo nuovo, fra le voci e il rendering | Distribuirle nei capitoli 2, 4, 5, 6 e 9: il lettore non troverebbe mai in un posto solo perché esistono | 1, 5 |
-| D7 | Come si mostra che la tesi riunisce l'ecosistema? | **da scegliere** | Tre proposte in 6.3. Raccomandata: A con B | vedi 6.3 | 1, 6 |
+| D7 | Come si mostra che la tesi riunisce l'ecosistema? | **decisa**: la cornice | Vedi 6.3. Nessun capitolo in più | Un capitolo che segue un solo stream attraverso tutti i repository, oppure tre parti: scartate da Giulio | 1, 6, 10 |
 | D8 | Dove stanno le esperienze? | **decisa**: sì | Nel capitolo sull'uso compositivo | Un capitolo «Gli studi»: separerebbe gli ascolti dal brano a cui hanno dato il lessico | 7 |
 | D9 | Mappe caotiche che indicizzano un dizionario di suoni (idea dell'insegnante) | **in corso** | Per ora un paragrafo negli sviluppi futuri | Un capitolo: PGE non ha analisi né descrittori, quindi non ci sarebbe niente da mostrare | 2, 10 |
 | D10 | Il caos è davvero meglio del caso, come chiede Truax? | **in corso** | Giulio ci deve lavorare. Il capitolo 7 riporta l'obiezione e lascia un TODO per la risposta | Tacerla: è nella fonte principale, e un relatore la troverebbe | 5, 8 |
 | D11 | *mare-nostrum* si accosta alla *soundscape composition* di Truax 2008? | **decisa**: no | Non se ne parla | — | — |
-| D12 | Si possono aprire issue in altri repository? | **decisa**: sì | Dove serve, in qualunque repository | — | 6, 8 |
+| D12 | Si possono aprire issue in altri repository? | **decisa**: sì | Dove serve, in qualunque repository | — | 8 |
 
 ## 3. Indice nuovo
 
@@ -58,8 +58,6 @@ Risposte di Giulio del 24 dicembre 2026. «Aperta» vuol dire che il piano segue
 | 13 | `98-CONCLUSIONE.md` | lo stesso | cambia |
 
 Il numero nel nome del file decide l'ordine: `build-tesina.py` concatena i file in ordine alfabetico. I rimandi «capitolo N» e «sezione N.M» sono invece scritti a mano nel testo.
-
-Se Giulio sceglie la proposta B di D7, l'ecosistema prende un capitolo suo, il 10, e gli altri scalano: 11 metodo, 12 uso compositivo, 13 spazializzazione, 14 conclusioni. Il blocco 1 parte solo dopo questa scelta, così si rinumera una volta sola. Il resto del piano usa la numerazione della tabella.
 
 ## 4. Stato verificato
 
@@ -314,28 +312,22 @@ Altri fatti documentati:
 
 Che cosa cambi nel comporre in questo modo non è scritto da nessuna parte: lo dice Giulio (G3).
 
-### 6.3 L'ecosistema
+### 6.3 L'ecosistema, la cornice
 
-Giulio vuole che si capisca che la tesi è fatta per riunire tutto l'ecosistema sotto un unico lavoro. Oggi non si capisce: granulation-studies e gl-ls non sono mai nominati, e PGE-ui compare solo fra gli sviluppi futuri. Tre proposte.
+Giulio vuole che si capisca che la tesi è fatta per riunire tutto l'ecosistema sotto un unico lavoro. Oggi non si capisce: granulation-studies e gl-ls non sono mai nominati, e PGE-ui compare solo fra gli sviluppi futuri. Ha scelto la cornice, che lo dice in quattro punti:
 
-**A. La cornice.** Nessun capitolo in più. L'introduzione dichiara che i sette repository sono un lavoro solo e mostra la figura. Ogni capitolo si apre dicendo quale punto della figura racconta. Le conclusioni tornano sulla figura. Costa poco, ma l'unità è più detta che mostrata.
+- **Introduzione**: i sette repository sono un lavoro solo: il motore, gli strumenti per scrivere e per ascoltare, il brano. Qui sta la figura, con che cosa fa ciascuno in una riga.
+- **Apertura dei capitoli**: una frase dice quale punto della figura il capitolo racconta. Ogni volta diversa e legata a ciò che segue: se diventa una formula ripetuta, meglio toglierla. Il capitolo 2 è storia della tecnica e non ne ha bisogno.
+- **Capitolo 10**: come i pezzi restano d'accordo quando uno cambia. È la seconda metà del capitolo sul metodo.
+- **Conclusioni**: che cosa si è capito tenendoli insieme, con un rimando alla figura.
 
-**B. Un solo stream attraverso tutto.** Un capitolo dopo la MAP, che segue `stream6` di *mare-nostrum* da un capo all'altro dell'ecosistema. Fatti documentati:
-- il lessico con cui è pensato (densità, zona d'ombra) nasce in granulation-studies;
-- è un file YAML che PGE-ls sa controllare;
-- il 22 ottobre PGE-ui lo taglia in due e nasce `stream6-2` (`5fe3f6c`). `stream25` conserva la versione intera;
-- `stream6-2` ha grani di 1 ms e fattore di riempimento 4, cioè 4 000 grani al secondo nominali: esattamente il vecchio tetto della densità, quello del caso due qui sotto. Nel rendering sono 131 601 grani in 33 secondi;
-- la MAP lo disegna, e uno script della tesi ne conta i grani.
+La figura e il capitolo 10 si fanno nel blocco 6. Introduzione, aperture e conclusioni si fanno nel blocco 10, quando i capitoli sono scritti. Il titolo della tesi oggi nomina solo il motore: se cambiarlo lo decide Giulio (G7).
 
-Non è documentato se `stream6` sia nato da uno studio preciso, né se Giulio lo abbia scritto con PGE-ls aperto: lo dice lui (G9). Il file entra nel repository già fatto, l'8 ottobre (`584e387`).
+Il rischio di questa scelta è che l'unità resti detta e non mostrata. Lo riducono i due casi qui sotto e la storia di `stream6-2`, che è documentata e può entrare in una frase nel capitolo 11: il lessico viene da granulation-studies; il 22 ottobre PGE-ui taglia `stream6` in due (`5fe3f6c`); la seconda parte ha grani di 1 ms e fattore di riempimento 4, cioè 4 000 grani al secondo nominali, esattamente il vecchio tetto della densità del caso due.
 
-**C. Tre parti.** Lo strumento (capitoli 2-9), l'ecosistema (10), il brano (11-12), con introduzione e conclusioni fuori. L'indice è molto leggibile, ma separa proprio ciò che si vuole riunire.
+Contenuto del capitolo 10, seconda metà, preceduto da un capoverso che riprende la figura:
 
-**Raccomandata: A con B.** L'introduzione dichiara l'unità, il capitolo la mostra su un caso vero, e il brano resta al centro perché lo stream seguito è suo. Costa un capitolo e quattro numeri che scalano. Il titolo della tesi, che oggi nomina solo il motore, andrebbe ripensato da Giulio (G7).
-
-Qualunque sia la scelta, il contenuto è questo:
-
-1. **Sette repository e una tesi**: che cosa fa ciascuno, in un capoverso con la figura.
+1. **Chi dipende da chi**, in un capoverso, con il rimando alla figura dell'introduzione.
 2. **Come si accorgono di un cambiamento.** È la parte centrale:
 
 | Chi | Come dipende dal motore | Se il motore cambia |
@@ -430,35 +422,35 @@ Chi esegue i blocchi lascia un `<!-- TODO(giulio): … -->` con la domanda preci
 | G6 | I TODO rimasti: titolo, licenze delle registrazioni e testimonianza (`10:33`), la forma (`10:137`), ascolto guidato (`10:159`), decodifica e pan come azimut (`11:98`) | 11, 12 | — |
 | G7 | Se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | relatore, matricola, corso e anno accademico ci sono già |
 | G8 | La release di PGE, il commit definitivo del brano | blocco 9 | D1, D3 |
-| G9 | Da dove viene `stream6` e con quali strumenti lo ha scritto | 10 | la storia dei file in 6.3 |
+| G9 | Se `stream6` è nato da uno studio preciso | 11 | la storia dei file: entra nel repository già fatto, l'8 ottobre (`584e387`) |
 
 ## 10. Blocchi di lavoro
 
-Ogni blocco è una issue e una pull request.
+Ogni blocco è una issue e una pull request. Le issue sono aperte dal 24 dicembre 2026 e contengono passi, criteri e prompt.
 
-| N. | Blocco | Dipende da | Effort | File principali |
-|---|---|---|---|---|
-| 1 | Rinumerazione, «tesi», controllo dei rimandi | D7 | `medium` | tutti i capitoli |
-| 2 | Bibliografia sul caos | — | `medium` | `docs/bibliografia.bib` |
-| 3 | Il motore nuovo: capitoli 3 e 4, numeri del 10 | 1 | `medium` | `03`, `04`, prima metà di `10`, due script |
-| 4 | Esempi, MAP e verifiche delle mappe caotiche | 1 | `medium` | `esempi/`, `docs/images/` |
-| 5 | Capitolo 7, con i ritocchi a 2, 5, 6, 8, 9 | 2, 3, 4 | `high` | `07`, e gli altri per poche righe |
-| 6 | Ecosistema: figura e testo | 3, D7 | `high` | `10`, `ecosistema.tex` |
-| 7 | Studi ed esperienza | 1; per la parte sul brano, D3 | `high` | `11` |
-| 8 | Studio d'ascolto con le mappe caotiche (in granulation-studies) | 4, il lavoro di Giulio | `medium` | submodule, uno `study.yml`, un file di ascolto |
-| 9 | **Congelamento**: release di PGE, commit del brano, numeri | D1, D3, 3-7 | `medium` | numeri in tutti i capitoli, MAP, figure |
-| 10 | Introduzione, conclusioni, riassunto | 5, 6, 7, 9 | `high` | `01`, `98`, `RIASSUNTO` |
-| 11 | Rilettura completa | 10 | `high` | tutti |
+| N. | Issue | Blocco | Dipende da | Effort | File principali |
+|---|---|---|---|---|---|
+| 1 | #7 | Rinumerazione, «tesi», controllo dei rimandi | — | `medium` | tutti i capitoli |
+| 2 | #8 | Bibliografia sul caos | — | `medium` | `docs/bibliografia.bib` |
+| 3 | #9 | Il motore nuovo: capitoli 3 e 4, numeri del 10 | 1 | `medium` | `03`, `04`, prima metà di `10`, due script |
+| 4 | #10 | Verifiche delle mappe caotiche e sequenza rimescolata | — | `medium` | `esempi/mappe-caotiche/` |
+| 5 | #11 | Capitolo 7, con i ritocchi a 2, 5, 6, 8, 9 | 1, 2, 4 | `high` | `07`, e gli altri per poche righe |
+| 6 | #12 | Ecosistema: figura e seconda metà del capitolo 10 | 3 | `high` | `10`, `ecosistema.tex` |
+| 7 | #13 | Studi d'ascolto e PGE-ui | 1 | `high` | `11` |
+| 8 | granulation-studies 103 | Studio d'ascolto con le mappe caotiche (in granulation-studies) | 4, l'ok di Giulio | `medium` | submodule, uno `study.yml`, un file di ascolto |
+| 9 | #14 | **Congelamento**: release di PGE, brano definitivo, numeri | D1, D3, 3, 5, 6, 7 | `high` | `11`, `12`, numeri in tutti i capitoli, MAP, figure |
+| 10 | #15 | La cornice: introduzione, aperture, conclusioni, riassunto | 9 | `high` | `01`, `98`, `RIASSUNTO`, una frase per capitolo |
+| 11 | #16 | Rilettura completa | 10 | `high` | tutti |
 
 Tre fasi, perché una parte del materiale cambia ancora:
 
-1. **Subito, su ciò che è stabile.** Il **2** può partire oggi. L'**1** parte appena scelta D7, da solo perché tocca tutti i file. Poi **3** e **4** in parallelo, sul motore `ace4ce8`, quindi **5** e **6**. Del **7** si scrive la parte sugli ascolti.
-2. **Quando Giulio ha finito con le mappe e il brano.** La parte del **7** sul brano, l'**8** e i TODO del capitolo 7.
-3. **Chiusura.** **9**, **10**, **11**, in quest'ordine.
+1. **Subito, su ciò che è stabile.** **1**, **2** e **4** possono partire oggi, anche insieme. Dopo l'1: **3** e **7**. Poi **5** e **6**. Si scrive sul motore `ace4ce8`.
+2. **Quando Giulio ha lavorato sulle mappe caotiche.** L'**8**, e i TODO del capitolo 7.
+3. **Quando ci sono la release e il brano definitivo.** **9**, **10**, **11**, in quest'ordine.
 
-3 e 4 modificano tutti e due `esempi/README.md`: chi arriva secondo risolve il conflitto. L'8 non blocca nessuno: se l'ascolto non arriva, la sezione 7.7 dice che la domanda è aperta.
+L'8 non blocca nessuno: se l'ascolto non arriva, la sezione 7.7 dice che la domanda è aperta. Due blocchi che lavorano insieme possono toccare tutti e due `esempi/README.md` e `docs/TODO.md`: chi arriva secondo risolve il conflitto.
 
-Se il motore cambia mentre si scrive, non si rincorre: si annota in `docs/TODO.md` e si riallinea nel blocco 9. Fa eccezione un cambiamento che rende falso ciò che si sta scrivendo.
+Se il motore o il brano cambiano mentre si scrive, non si rincorrono: si annota in `docs/TODO.md` e si riallinea nel blocco 9. Fa eccezione un cambiamento che rende falso ciò che si sta scrivendo.
 
 ### Criteri di accettazione comuni
 
@@ -486,8 +478,8 @@ Se il motore cambia mentre si scrive, non si rincorre: si annota in `docs/TODO.m
 - Dove il testo nomina la versione, un commento `TODO(giulio)` ricorda che la release è da mettere nel blocco 9.
 - La figura `dipendenze.pdf` mostra undici pacchetti, e i numeri del testo sono quelli stampati da `dipendenze.py`.
 
-**4. Esempi**
-- I tre esempi hanno YAML, MAP in `docs/images/` e una riga in `esempi/README.md`.
+**4. Verifiche delle mappe caotiche**
+- `rimescola.py` scrive, da uno YAML con `grain.iot`, la versione con le stesse attese in ordine sorteggiato, ed è provato sull'appendice B.
 - `verifica_mappe.py` controlla con `assert` almeno: le autocorrelazioni di 7.1, gli intervalli usati di 7.3, le misure della tabella della sezione 7, l'indipendenza dal seme, lo stato per voce, la covarianza di `caos_durata`, la versione rimescolata. Impiega meno di un minuto.
 
 **5. Capitolo 7**
@@ -496,13 +488,14 @@ Se il motore cambia mentre si scrive, non si rincorre: si annota in `docs/TODO.m
 - Il testo dice che nessuna mappa è nel brano.
 
 **6. Ecosistema**
-- La figura è in una pagina, leggibile in bianco e nero, e nel testo c'è almeno una frase per ogni tipo di freccia.
+- `ecosistema.pdf` sta in una pagina ed è leggibile in bianco e nero. Il capitolo 10 ha almeno una frase per ogni tipo di freccia. La figura entra nell'introduzione nel blocco 10; fino ad allora il rimando è un commento.
 - Commit, date e stato delle PR sono stati ricontrollati quel giorno, in particolare PGE-ls#80 e gl-ls#51.
 - L'esempio di diagnosi di PGE-ls è stato rieseguito.
 
-**7. Studi ed esperienza**
+**7. Studi d'ascolto e PGE-ui**
 - La sezione sulla poetica è identica: `git diff` non la tocca.
 - Ogni percetto citato ha data e file. Le tre date senza ascolto non sono presentate come ascolti, e l'ipotesi del 29 luglio è detta ipotesi.
+- Le parti sul brano non cambiano, salvo il lessico attribuito a granulation-studies: il brano si aggiorna nel blocco 9.
 - `verifica_brano.py` passa.
 
 **8. Studio d'ascolto**
@@ -511,12 +504,15 @@ Se il motore cambia mentre si scrive, non si rincorre: si annota in `docs/TODO.m
 - C'è un file in `studies/ascolto/` pronto da compilare. **Il percetto lo scrive Giulio.**
 
 **9. Congelamento**
+- Se il brano è cambiato, il capitolo 11 è riscritto dove serve: tabella degli stream, figura della disposizione, cifre, `verifica_brano.py`. La poetica non si tocca.
 - Giulio ha indicato la release di PGE e il commit di *mare-nostrum*. Il testo li nomina, con data e DOI.
 - Tutti gli script passano su quei due commit, e ogni numero dei capitoli viene dal loro output.
 - Nessuna occorrenza di `9.1.0` o `ace4ce8` descrive ancora la versione della tesi. Restano dove si racconta la storia.
 - Se nel brano è entrata una mappa caotica, i capitoli 7 e 11 e le conclusioni lo dicono.
 
-**10. Introduzione, conclusioni, riassunto**
+**10. La cornice**
+- La figura è nell'introduzione. Chi legge solo introduzione e conclusioni capisce che i sette repository sono un lavoro solo, e che cosa li tiene insieme.
+- Ogni capitolo dal 3 al 12 si apre con una frase che lo colloca nella figura. Lette di seguito, le frasi non si ripetono.
 - Ogni promessa dell'introduzione corrisponde a un capitolo. I limiti e gli sviluppi seguono la sezione 5.
 - Nessun numero nelle conclusioni differisce da quello del capitolo da cui viene.
 

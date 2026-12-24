@@ -25,9 +25,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Da decidere (Giulio)
 
-- [ ] D7: come mostrare che la tesi riunisce tutto l'ecosistema. Tre proposte nel piano, sezione 6.3. **È l'unica cosa che blocca la rinumerazione.**
-- [ ] «Tesi» al posto di «tesina» in tutto il testo?
-- [ ] Il titolo: oggi nomina solo il motore.
+- [ ] Il titolo: oggi nomina solo il motore, mentre la tesi riunisce l'ecosistema.
 
 ## Sviluppi futuri del motore (non bloccano la tesi)
 
@@ -42,25 +40,27 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Frontespizio: l'e-mail nel piè di pagina è `sprotocollo@consaq.it`, copiata dal modello. È un refuso?
 - [ ] Perché ha voluto le mappe caotiche.
 - [ ] Che cosa cambia nel comporre con PGE-ui.
-- [ ] Da dove viene `stream6` e con quali strumenti lo ha scritto.
+- [ ] Se `stream6` è nato da uno studio preciso.
 - [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## Pronto a partire
 
-- [ ] Blocco 2: bibliografia sul caos.
-- [ ] Blocco 4, il resto: gli script `verifica_mappe.py` e `rimescola.py`. Esempi e figure ci sono già.
+- [ ] Blocco 1, #7: rinumerazione dei capitoli. Sblocca il 3 e il 7.
+- [ ] Blocco 2, #8: bibliografia sul caos.
+- [ ] Blocco 4, #10: verifiche delle mappe caotiche e sequenza rimescolata. Esempi e figure ci sono già.
 
 ## In attesa
 
-- [ ] Blocco 1, rinumerazione: aspetta D7.
-- [ ] Blocchi 3, 5 e 6: aspettano il blocco 1. Si scrivono sul motore `ace4ce8`.
-- [ ] Blocco 7: la parte sugli ascolti aspetta il blocco 1, quella sul brano aspetta che il brano sia fermo.
-- [ ] Blocco 8, studio d'ascolto: aspetta il lavoro di Giulio sulle mappe caotiche.
-- [ ] Blocco 9, congelamento: aspetta la release di PGE e il commit definitivo del brano.
-- [ ] Blocchi 10 e 11, introduzione, conclusioni e rilettura: per ultimi.
-- [ ] Issue esecutive: da aprire dopo l'approvazione del piano.
+- [ ] Blocco 3, #9: il motore nuovo nei capitoli 3, 4 e 10. Dopo il blocco 1.
+- [ ] Blocco 5, #11: il capitolo 7. Dopo i blocchi 1, 2 e 4.
+- [ ] Blocco 6, #12: la figura dell'ecosistema e il capitolo 10. Dopo il blocco 3.
+- [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui. Dopo il blocco 1.
+- [ ] Blocco 8, granulation-studies 103: studio d'ascolto. Dopo il blocco 4 e l'ok di Giulio.
+- [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
+- [ ] Blocco 10, #15: la cornice. Dopo il 9.
+- [ ] Blocco 11, #16: rilettura. Per ultimo.
 
 ## Da ricontrollare quando si arriva lì
 
@@ -71,9 +71,11 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - [x] 24 dicembre: piano della review, unito (pull request 4).
 - [x] 24 dicembre: frontespizio come il modello, con i dati di Giulio, unito (pull request 5).
+- [x] 24 dicembre: piano approvato, undici issue esecutive aperte.
 - [x] 24 dicembre: tre esempi con la mappa logistica e le figure di tutte le mappe del catalogo.
 - [x] Deciso: un capitolo nuovo per le mappe caotiche (D6), con quegli esempi e quelle figure (D2).
 - [x] Deciso: più file per stream e granulazione dentro il grano restano sviluppi futuri (D4). Piani d'azione e prompt sono nelle issue 317 e 318 di PythonGranularEngine.
 - [x] Deciso: esperienze di PGE-ui e granulation-studies nel capitolo sull'uso compositivo (D8).
+- [x] Deciso: l'ecosistema fa da cornice, senza un capitolo in più (D7).
 - [x] Deciso: nessun accostamento alla *soundscape composition* (D11).
 - [x] Deciso: si possono aprire issue negli altri repository, dove serve (D12).
