@@ -274,13 +274,24 @@ def riprese_in_secondi():
        "`stream9` fino al taglio, a 9,2 ms invece di 11")
     assert d["stream3"]["grain"]["envelope"]["from"] == "bartlett" and d["stream3"]["grain"]["envelope"]["to"] == "half_sine"
     assert d["stream26"]["pointer"]["offset_range"] == 0.01 and valori(d["stream3"]["pointer"]["offset_range"])[-1] == 0.08
-    ok("`stream26` resta su Bartlett e a 0,01 di scarto; `stream3` passa a `half_sine` e sale a 0,08")
+    # finestra e scarto di `stream3` cambiano solo oltre la durata di `stream26`: in secondi i due coincidono
+    s3, s26 = d["stream3"], d["stream26"]
+    inizio_finestra = s3["grain"]["envelope"]["curve"][0][0] * float(s3["duration"])
+    scarto3 = in_secondi(s3, s3["pointer"]["offset_range"])
+    inizio_scarto = max(t for t, v in scarto3 if v == s26["pointer"]["offset_range"])
+    assert vicino(inizio_finestra, 149.5, 0.05) and vicino(inizio_scarto, 156.5, 0.05)
+    assert float(s26["duration"]) < min(inizio_finestra, inizio_scarto)
+    assert s26["grain"]["envelope"] == "bartlett" and valori(s26["grain"]["duration"]) == [0.006]
+    assert all(s26.get(k) == s3.get(k) for k in ("sample", "fill_factor", "volume", "pan", "pan_range", "pitch", "voices"))
+    ok("`stream26` differisce da `stream3` solo per la durata del grano, fissa a 6 ms: finestra e scarto di `stream3` "
+       "cambiano a 149,5 e 156,5 s dal suo ingresso, oltre i 141 s di `stream26`")
     s6, s62, s25 = d["stream6"], d["stream6-2"], d["stream25"]
     assert vicino(float(s6["duration"]) + float(s62["duration"]), float(s25["duration"]))
     assert 4.8 < float(s62["onset"]) - fine(s6) < 5
     assert valori(s6["grain"]["duration"])[-1] == 0.001 and s6["grain"]["read_direction"][-1][1] == -1
-    ok("`stream6-2` entra quasi 5 s dopo la fine di `stream6`, coi valori a cui i suoi inviluppi si fermano; "
-       "le due durate sommate danno quella di `stream25`")
+    # `stream6` durava 88,348 s come `stream25`: il commit 5fe3f6c del brano lo divide in `stream6` e `stream6-2`
+    ok("`stream6-2`, la seconda parte di `stream6`, entra quasi 5 s dopo la fine della prima, coi valori a cui i suoi "
+       "inviluppi si fermano; le due durate sommate danno quella di `stream25`")
     famiglia = [s for s in d.values() if s["sample"].startswith("001-")]
     versi = {s["stream_id"]: {v for _, v in s["grain"].get("read_direction", [[0, 1]])} for s in famiglia}
     assert len(versi) == 12 and [k for k, v in versi.items() if v == {-1}] == ["stream6-2"]
