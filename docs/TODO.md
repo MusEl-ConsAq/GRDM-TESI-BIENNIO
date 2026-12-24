@@ -65,7 +65,6 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
-
 - Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
 - Ogni volta che si aggiunge o si sposta un capitolo o una sezione: `python3 esempi/struttura/verifica_rimandi.py`, e poi leggere l'elenco.
 
