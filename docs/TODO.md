@@ -29,6 +29,13 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] «Tesi» al posto di «tesina» in tutto il testo?
 - [ ] Il titolo: oggi nomina solo il motore.
 
+## Sviluppi futuri del motore (non bloccano la tesi)
+
+- [ ] PythonGranularEngine, issue 317, più file per stream: rispondere a G1-G4 prima di lanciarla.
+- [ ] PythonGranularEngine, issue 318, granulazione dentro il grano: rispondere a G1-G6. In testa ha una prova d'ascolto sul coro che si fa già oggi, senza toccare il motore.
+- Le due issue toccano gli stessi file: una alla volta, la seconda dopo il merge della prima.
+- Se una delle due entra nel motore prima della consegna, il limite corrispondente nelle conclusioni (`98`, righe 19 e 25) va riscritto.
+
 ## Da scrivere o fornire (Giulio)
 
 - [ ] Frontespizio: il modello ha una riga «(indirizzo compositivo)». Serve anche qui? Se sì, si scrive in `metadata.yaml`, campo `indirizzo`.
@@ -66,7 +73,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - [x] 24 dicembre: frontespizio come il modello, con i dati di Giulio, unito (pull request 5).
 - [x] 24 dicembre: tre esempi con la mappa logistica e le figure di tutte le mappe del catalogo.
 - [x] Deciso: un capitolo nuovo per le mappe caotiche (D6), con quegli esempi e quelle figure (D2).
-- [x] Deciso: più file per stream e granulazione dentro il grano restano sviluppi futuri (D4). Ognuna avrà una issue con il piano d'azione in PythonGranularEngine.
+- [x] Deciso: più file per stream e granulazione dentro il grano restano sviluppi futuri (D4). Piani d'azione e prompt sono nelle issue 317 e 318 di PythonGranularEngine.
 - [x] Deciso: esperienze di PGE-ui e granulation-studies nel capitolo sull'uso compositivo (D8).
 - [x] Deciso: nessun accostamento alla *soundscape composition* (D11).
 - [x] Deciso: si possono aprire issue negli altri repository, dove serve (D12).
