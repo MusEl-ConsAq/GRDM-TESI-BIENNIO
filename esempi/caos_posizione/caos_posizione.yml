@@ -1,0 +1,12 @@
+# La mappa logistica sceglie il punto di lettura di ogni grano.
+# r va da 3,747 a 3,789, i valori della figura 2 di Di Scipio e Tisato (1993).
+seed: 1441
+streams:
+  - stream_id: figura2
+    duration: 12
+    sample: voice.wav
+    density: 20
+    maps:
+      m1: {type: logistic, r: [[0, 3.747], [12, 3.789]]}
+    grain: {duration: 0.05}
+    pointer: {position: (m1)}

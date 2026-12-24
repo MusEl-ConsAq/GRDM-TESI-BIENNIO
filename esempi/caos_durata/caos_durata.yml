@@ -1,0 +1,12 @@
+# Attesa, durata e volume leggono la stessa mappa: variano insieme.
+seed: 1441
+streams:
+  - stream_id: accoppiati
+    duration: 12
+    sample: voice.wav
+    maps:
+      m1: {type: logistic, r: [[0, 2.9], [12, 4.0]]}
+    grain:
+      iot: (0.020 + 0.100*m1)
+      duration: (0.020 + 0.100*m1)
+    volume: (-18 + 12*m1)

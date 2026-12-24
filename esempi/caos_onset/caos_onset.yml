@@ -1,0 +1,21 @@
+# Attese fra i grani: prima il caso (stream `caso`), poi la mappa logistica.
+# Nel primo ogni attesa e' estratta senza guardare la precedente; nel secondo
+# nasce dalla precedente, e r da 2,9 a 4 porta da un ritmo regolare al caos.
+seed: 1441
+streams:
+  - stream_id: caso
+    onset: 0
+    duration: 12
+    sample: voice.wav
+    density: 9
+    distribution: 1
+    grain: {duration: 0.05}
+  - stream_id: mappa
+    onset: 13
+    duration: 12
+    sample: voice.wav
+    maps:
+      m1: {type: logistic, r: [[0, 2.9], [12, 4.0]]}
+    grain:
+      iot: (0.020 + 0.180*m1)
+      duration: 0.05
