@@ -6,14 +6,16 @@ Uso:  python esempi/mare-nostrum/disposizione.py [../mare-nostrum/configs/mare-n
 Legge il master del brano e, per ogni voce di `streams:`, lo stream: quello
 importato dal file se la voce ha `file:`, altrimenti la voce stessa, che e' uno
 stream scritto dentro il master (cosi' li salva PGE-ui). Scrive
-docs/images/mare-nostrum_disposizione.pdf. Il brano non e' in questo repo (e'
-incompiuto): lo script serve a rifare la figura dal suo stato corrente.
+docs/images/mare-nostrum_disposizione.pdf. Il brano non e' in questo repo: lo
+script serve a rifare la figura dal suo stato corrente.
 
 Una riga per stream, in ordine di ingresso. Il colore e' il campione sorgente;
 a sinistra, accanto al nome, il campione; a destra della barra, il numero di
-voci quando e' maggiore di uno. Gli stream silenziati (`mute`) sono tratteggiati
-e pallidi. I tratti in cui non suona nessuno stream sono in grigio, e quelli piu'
-lunghi di dieci secondi portano la durata.
+voci quando e' maggiore di uno. Gli stream che hanno soltanto i valori
+predefiniti (capitolo 4: la risintesi identica della sorgente) sono tratteggiati;
+gli stream silenziati (`mute`) sono tratteggiati e pallidi. I tratti in cui non
+suona nessuno stream sono in grigio, e quelli piu' lunghi di dieci secondi
+portano la durata.
 """
 import math
 import os
@@ -33,7 +35,30 @@ REPO = os.path.dirname(os.path.dirname(AQUI))
 # scritto dentro, accanto al resto.
 PIAZZAMENTO = ("onset", "mute", "solo")
 
+# Lo stream minimo del capitolo 4: con questi valori la lista dei grani
+# ricostruisce la sorgente. Le chiavi che non cambiano il risultato (identita',
+# durata, campione, modi temporali, unita' del puntatore) non contano.
+PREDEFINITI = {"fill_factor": 2, "distribution": 0, "grain.duration": 0.05,
+               "grain.envelope": "hanning", "pointer.speed_ratio": 1,
+               "pointer.start": 0, "pitch.ratio": 1, "pan": 0, "volume": 0}
+NEUTRE = {"stream_id", "duration", "sample", "time_mode", "distribution_mode",
+          "pointer.loop_unit", *PIAZZAMENTO}
+
 SOGLIA_VUOTO = 10.0  # secondi: sotto, il tratto vuoto non si annota
+
+
+def appiattisci(d, pre=""):
+    for k, v in d.items():
+        if isinstance(v, dict) and "points" not in v:
+            yield from appiattisci(v, pre + k + ".")
+        else:
+            yield pre + k, v
+
+
+def e_predefinito(st):
+    """Vero se lo stream ha solo valori predefiniti (o neutri)."""
+    return all(k in NEUTRE or PREDEFINITI.get(k, object()) == v
+               for k, v in appiattisci(st))
 
 
 def valori(v):
@@ -84,7 +109,8 @@ def righe_del_brano(master_path):
                           durata=float(s["duration"]),
                           sample=os.path.splitext(s["sample"])[0],
                           muto=bool(s.get("mute")), voci=math.ceil(max(nv)),
-                          voci_min=min(nv), voci_max=max(nv)))
+                          voci_min=min(nv), voci_max=max(nv),
+                          minimo=e_predefinito(s)))
     righe.sort(key=lambda r: r["onset"])
     return master, righe
 
@@ -102,9 +128,9 @@ def tratti_vuoti(righe, fine):
     return vuoti
 
 
-def disegna(master, righe, out):
-    """La figura, fino alla `duration` del master."""
-    fine = float(master["duration"])
+def disegna(righe, out):
+    """La figura: gli stream del brano, fino alla fine dell'ultimo."""
+    fine = max(r["onset"] + r["durata"] for r in righe)
     # i campioni in ordine di ingresso: i primi prendono le tinte scure di tab20
     # (distinte fra loro), gli ultimi le chiare
     campioni = list(dict.fromkeys(r["sample"] for r in righe))
@@ -128,7 +154,7 @@ def disegna(master, righe, out):
         y = n - 1 - i
         ax.barh(y, r["durata"], left=r["onset"], height=0.72,
                 color=colore[r["sample"]], alpha=0.35 if r["muto"] else 0.92,
-                hatch="//////" if r["muto"] else None,
+                hatch="//////" if (r["muto"] or r["minimo"]) else None,
                 edgecolor="black", linewidth=0.4, zorder=2)
         if r["voci"] > 1:
             if r["voci_min"] != r["voci_max"]:
@@ -151,10 +177,18 @@ def disegna(master, righe, out):
     for lato in ("top", "right"):
         ax.spines[lato].set_visible(False)
 
+    legenda = []
+    if any(r["minimo"] for r in righe):
+        legenda.append(Patch(facecolor="white", edgecolor="black", hatch="//////", linewidth=0.4,
+                             label="valori predefiniti (risintesi identica)"))
     if any(r["muto"] for r in righe):
-        ax.legend(handles=[Patch(facecolor="white", edgecolor="black", hatch="//////", alpha=0.35,
-                                 linewidth=0.4, label="silenziato (mute)")],
-                  loc="center right", fontsize=5.5, frameon=True, framealpha=0.95, edgecolor="0.7")
+        legenda.append(Patch(facecolor="white", edgecolor="black", hatch="//////", alpha=0.35,
+                             linewidth=0.4, label="silenziato (mute)"))
+    if legenda:
+        # l'angolo in basso a destra e' occupato dagli ultimi stream, quello in alto
+        # dall'annotazione del vuoto: la legenda sta a meta' altezza, a destra
+        ax.legend(handles=legenda, loc="center right", bbox_to_anchor=(0.995, 0.62),
+                  fontsize=5.5, frameon=True, framealpha=0.95, edgecolor="0.7", borderpad=0.4)
     fig.tight_layout(pad=0.4)
     fig.savefig(out)
     plt.close(fig)
@@ -165,5 +199,5 @@ if __name__ == "__main__":
                    os.path.join(REPO, "..", "mare-nostrum", "configs", "mare-nostrum.yml"))
     master, righe = righe_del_brano(master_path)
     out = os.path.join(REPO, "docs", "images", "mare-nostrum_disposizione.pdf")
-    disegna(master, righe, out)
+    disegna(righe, out)
     print("figura:", out)

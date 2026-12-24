@@ -306,7 +306,7 @@ Il `pan` è un angolo in gradi, da $-3600$ a 3600, perché il pan può ruotare s
 
 La potenza resta costante a ogni angolo, $L^2 + R^2 = 1$, come dice il capitolo 7. Gli angoli positivi vanno a sinistra, e il grano si muove fra le due casse fra $-45$ e $+45$ gradi: oltre quei valori prevale la componente side, e a $\pm 90$ gradi le due uscite sono in controfase, e un ascolto in mono le cancella.
 
-Il grano porta un angolo, non una coppia di guadagni, e la matrice appartiene al renderer. I tre renderer di PGE usano la stessa matrice stereo, e con un'altra matrice lo stesso angolo potrebbe pilotare un numero qualsiasi di altoparlanti: la generalità sta nel dato e non ancora nei consumatori, come dice il capitolo 3. La posizione nel campo sonoro è, in ogni caso, un attributo del singolo grano, parte della costruzione dello strumento, e non un effetto di spazializzazione aggiunto in fondo alla catena.
+Il grano porta un angolo, non una coppia di guadagni, e la matrice appartiene al renderer. I tre renderer di PGE usano la stessa matrice stereo, e con un'altra matrice lo stesso angolo potrebbe pilotare un numero qualsiasi di altoparlanti: la generalità sta nel dato e non ancora nei consumatori, come dice il capitolo 3; il capitolo 11 spiega il metodo per n altoparlanti. La posizione nel campo sonoro è, in ogni caso, un attributo del singolo grano, parte della costruzione dello strumento, e non un effetto di spazializzazione aggiunto in fondo alla catena.
 
 ## La variazione stocastica
 
