@@ -3,12 +3,13 @@ subtitle: "Uno strumento per la sintesi granulare in Python"
 author: "Giulio Romano De Mattia"
 dipartimento: "Dipartimento di Nuove Tecnologie e Linguaggi Musicali"
 scuola: "Scuola di Musica Elettronica"
-corso: "DCSL34 – Corso di diploma accademico di secondo livello in Musica Elettronica"
-# Campi vuoti: sul frontespizio compaiono in rosso finché non sono compilati.
+corso: "DCSL34 – Diploma Accademico di Secondo Livello in Musica Elettronica"
+# indirizzo: facoltativo, per esempio "indirizzo compositivo"; se è vuoto la riga non si stampa.
 indirizzo: ""
-relatore: ""
-matricola: ""
-anno_accademico: ""
+# Gli altri campi, se vuoti, compaiono in rosso sul frontespizio.
+relatore: "M° Agostino Di Scipio"
+matricola: "7333"
+anno_accademico: "2025/2026"
 documentclass: article
 fontsize: 12pt
 toc: true

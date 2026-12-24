@@ -388,7 +388,7 @@ $if(title)$
   \FrontRiga{297.6}{260.44}{14}{\addfontfeature{LetterSpace=4.3}\MakeUppercase{$dipartimento$}}%
   \FrontRiga{297.6}{289.00}{14}{\addfontfeature{LetterSpace=4.3}\MakeUppercase{$scuola$}}%
   \FrontBlocco{315.40}{12}{15.96}{\MakeUppercase{$corso$}}%
-  \FrontRiga{297.6}{357.16}{12}{$if(indirizzo)$($indirizzo$)$else$\FrontManca{indirizzo}$endif$}%
+  $if(indirizzo)$\FrontRiga{297.6}{357.16}{12}{($indirizzo$)}$endif$%
   \FrontBlocco{429.74}{20}{36.4}{{\bfseries\itshape\MakeUppercase{$title$}}$if(subtitle)$\\
     \fontsize{18bp}{36.4bp}\selectfont{\bfseries\itshape $subtitle$}$endif$}%
   \put(56.64,-609.45){\FrontFont\FrontCorpo{12}\underline{RELATORE}}%
