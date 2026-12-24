@@ -1,6 +1,6 @@
 # Stato del lavoro sulla tesi
 
-Aggiornato il 24 dicembre 2026. **Consegna: metà gennaio 2027** (giorno esatto da scrivere qui).
+Aggiornato il 24 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
 
 La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta nel [piano](plans/2026-12-24-001-review-tesi-plan.md). Se i due non coincidono, vale la lista.
 
@@ -25,16 +25,13 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Da decidere (Giulio)
 
-- [ ] D7: come mostrare che la tesi riunisce tutto l'ecosistema. Tre proposte nel piano, sezione 6.3. **Blocca la rinumerazione.**
-- [ ] D6: un capitolo nuovo per le mappe caotiche? **Blocca la rinumerazione.**
-- [ ] D2: tre esempi con la mappa logistica nella tesi, più uno studio d'ascolto in granulation-studies?
-- [ ] D4: più file per stream e granulazione dentro il grano restano sviluppi futuri?
+- [ ] D7: come mostrare che la tesi riunisce tutto l'ecosistema. Tre proposte nel piano, sezione 6.3. **È l'unica cosa che blocca la rinumerazione.**
 - [ ] «Tesi» al posto di «tesina» in tutto il testo?
 - [ ] Il titolo: oggi nomina solo il motore.
 
 ## Da scrivere o fornire (Giulio)
 
-- [ ] Frontespizio: relatore, indirizzo, matricola, anno accademico. Il repository è pubblico: decidere se la matricola ci può stare.
+- [ ] Frontespizio: il modello ha una riga «(indirizzo compositivo)». Serve anche qui? Se sì, si scrive in `metadata.yaml`, campo `indirizzo`.
 - [ ] Frontespizio: l'e-mail nel piè di pagina è `sprotocollo@consaq.it`, copiata dal modello. È un refuso?
 - [ ] Perché ha voluto le mappe caotiche.
 - [ ] Che cosa cambia nel comporre con PGE-ui.
@@ -46,11 +43,12 @@ Non scriverne nella tesi come se fossero cose finite.
 ## Pronto a partire
 
 - [ ] Blocco 2: bibliografia sul caos.
+- [ ] Blocco 4, il resto: gli script `verifica_mappe.py` e `rimescola.py`. Esempi e figure ci sono già.
 
 ## In attesa
 
-- [ ] Blocco 1, rinumerazione: aspetta D6 e D7.
-- [ ] Blocchi 3-6: aspettano il blocco 1. Si scrivono sul motore `ace4ce8`.
+- [ ] Blocco 1, rinumerazione: aspetta D7.
+- [ ] Blocchi 3, 5 e 6: aspettano il blocco 1. Si scrivono sul motore `ace4ce8`.
 - [ ] Blocco 7: la parte sugli ascolti aspetta il blocco 1, quella sul brano aspetta che il brano sia fermo.
 - [ ] Blocco 8, studio d'ascolto: aspetta il lavoro di Giulio sulle mappe caotiche.
 - [ ] Blocco 9, congelamento: aspetta la release di PGE e il commit definitivo del brano.
@@ -64,8 +62,11 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
-- [x] 24 dicembre: piano della review, pull request 4 (da unire).
-- [x] 24 dicembre: frontespizio come il modello, pull request 5 (da unire).
+- [x] 24 dicembre: piano della review, unito (pull request 4).
+- [x] 24 dicembre: frontespizio come il modello, con i dati di Giulio, unito (pull request 5).
+- [x] 24 dicembre: tre esempi con la mappa logistica e le figure di tutte le mappe del catalogo.
+- [x] Deciso: un capitolo nuovo per le mappe caotiche (D6), con quegli esempi e quelle figure (D2).
+- [x] Deciso: più file per stream e granulazione dentro il grano restano sviluppi futuri (D4). Ognuna avrà una issue con il piano d'azione in PythonGranularEngine.
 - [x] Deciso: esperienze di PGE-ui e granulation-studies nel capitolo sull'uso compositivo (D8).
 - [x] Deciso: nessun accostamento alla *soundscape composition* (D11).
 - [x] Deciso: si possono aprire issue negli altri repository, dove serve (D12).

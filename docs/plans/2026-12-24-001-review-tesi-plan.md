@@ -27,11 +27,11 @@ Risposte di Giulio del 24 dicembre 2026. «Aperta» vuol dire che il piano segue
 | | Domanda | Stato | Che cosa si fa | Alternativa scartata, e perché | Tocca |
 |---|---|---|---|---|---|
 | D1 | Quale versione del motore descrive la tesi? | **in corso** | Una release nuova di PGE con le mappe caotiche. Giulio la prevede nei prossimi giorni, contenuto da capire. Fino ad allora si scrive su `ace4ce8` | Aspettare la release per scrivere: metà del lavoro resterebbe ferma | 3, 4, 9 |
-| D2 | Come si mostrano le mappe caotiche? | aperta | Tre esempi tecnici in `esempi/` della tesi, tutti con la logistica, e uno studio d'ascolto in granulation-studies. Se in questi giorni una mappa entra nel brano, l'esempio principale diventa quello | Una mappa per ogni tipo del catalogo: sette esempi che dicono la stessa cosa. Gli altri tipi stanno in una tabella | 4, 5, 8 |
+| D2 | Come si mostrano le mappe caotiche? | **decisa**: sì, con un'immagine di ogni mappa | Tre esempi tecnici in `esempi/` della tesi, tutti con la logistica, le figure del catalogo (`esempi/mappe-caotiche/figura_mappe.py`) e uno studio d'ascolto in granulation-studies. Se in questi giorni una mappa entra nel brano, l'esempio principale diventa quello | Una mappa per ogni tipo del catalogo: sette esempi che dicono la stessa cosa. Gli altri tipi stanno in una tabella | 4, 5, 8 |
 | D3 | A quale commit si congela *mare-nostrum*? | **in corso** | Non si congela ancora: Giulio ci lavora almeno tre o quattro giorni. Il commit si fissa nel blocco 9 | Congelare subito `a26b0f8`: il brano non è finito | 7, 9 |
-| D4 | Più file per stream e granulazione annidata restano sviluppi futuri? | aperta, spiegata a Giulio | Sì, come dicono già le conclusioni (`98`, righe 19 e 25) | Implementarle prima della tesi: sono due lavori sul motore | 10 |
-| D5 | Frontespizio | **decisa**, mancano dati | Identico al modello indicato da Giulio: è nella pull request 5. «Tesi» al posto di «tesina» è ancora una raccomandazione | — | 1 |
-| D6 | Dove si spiegano le mappe caotiche? | aperta | Un capitolo nuovo, fra le voci e il rendering | Distribuirle nei capitoli 2, 4, 5, 6 e 9: il lettore non troverebbe mai in un posto solo perché esistono | 1, 5 |
+| D4 | Più file per stream e granulazione annidata restano sviluppi futuri? | **decisa**: sì | Restano negli sviluppi futuri (`98`, righe 19 e 25). Ognuna ha una issue in PythonGranularEngine con il piano d'azione: le conclusioni possono citarle | Implementarle prima della tesi: sono due lavori sul motore | 10 |
+| D5 | Frontespizio | **fatto** | Identico al modello indicato da Giulio, con i suoi dati. «Tesi» al posto di «tesina» è ancora una raccomandazione | — | 1 |
+| D6 | Dove si spiegano le mappe caotiche? | **decisa**: sì | Un capitolo nuovo, fra le voci e il rendering | Distribuirle nei capitoli 2, 4, 5, 6 e 9: il lettore non troverebbe mai in un posto solo perché esistono | 1, 5 |
 | D7 | Come si mostra che la tesi riunisce l'ecosistema? | **da scegliere** | Tre proposte in 6.3. Raccomandata: A con B | vedi 6.3 | 1, 6 |
 | D8 | Dove stanno le esperienze? | **decisa**: sì | Nel capitolo sull'uso compositivo | Un capitolo «Gli studi»: separerebbe gli ascolti dal brano a cui hanno dato il lessico | 7 |
 | D9 | Mappe caotiche che indicizzano un dizionario di suoni (idea dell'insegnante) | **in corso** | Per ora un paragrafo negli sviluppi futuri | Un capitolo: PGE non ha analisi né descrittori, quindi non ci sarebbe niente da mostrare | 2, 10 |
@@ -377,6 +377,8 @@ Tre cartelle nuove in `esempi/`, con `voice.wav` e seme 1441. Li ho provati con 
 | `caos_posizione` | la figura 2 di Di Scipio e Tisato, `r` da 3,747 a 3,789, sul puntatore | 239 grani, posizione fra 0,19 e 0,95 della finestra |
 | `caos_durata` | attesa, durata e volume sulla stessa mappa: covarianza | 140 grani, attesa e durata fra 26,8 e 118,3 ms |
 
+Gli YAML, le tre MAP e le figure del catalogo **sono fatti** (24 dicembre). Le figure sono `mappe_biforcazione.pdf`, `mappe_passi.pdf` e `mappa_logistica_r.pdf`. Al blocco 4 restano `verifica_mappe.py` e `rimescola.py`.
+
 `caos_onset` è l'immagine più chiara: il pannello inferiore mostra la mappa che si sdoppia. `render.py` prende da solo ogni `esempi/*/*.yml`.
 
 ### Script
@@ -426,7 +428,7 @@ Chi esegue i blocchi lascia un `<!-- TODO(giulio): … -->` con la domanda preci
 | G4 | Che cosa si è sentito il 29 e il 30 luglio, se se lo ricorda; se gli ascolti si possono citare alla lettera | 11 | due commenti «da riempire» nei file |
 | G5 | Se ha riascoltato e approvato il brano con il seme 1441 | 11 | il testo dice che «va riascoltato prima di considerarlo valido» |
 | G6 | I TODO rimasti: titolo, licenze delle registrazioni e testimonianza (`10:33`), la forma (`10:137`), ascolto guidato (`10:159`), decodifica e pan come azimut (`11:98`) | 11, 12 | — |
-| G7 | Relatore, indirizzo, matricola, anno accademico; se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | i campi vuoti si stampano in rosso |
+| G7 | Se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | relatore, matricola, corso e anno accademico ci sono già |
 | G8 | La release di PGE, il commit definitivo del brano | blocco 9 | D1, D3 |
 | G9 | Da dove viene `stream6` e con quali strumenti lo ha scritto | 10 | la storia dei file in 6.3 |
 
@@ -436,7 +438,7 @@ Ogni blocco è una issue e una pull request.
 
 | N. | Blocco | Dipende da | Effort | File principali |
 |---|---|---|---|---|
-| 1 | Rinumerazione, «tesi», controllo dei rimandi | D6, D7 | `medium` | tutti i capitoli |
+| 1 | Rinumerazione, «tesi», controllo dei rimandi | D7 | `medium` | tutti i capitoli |
 | 2 | Bibliografia sul caos | — | `medium` | `docs/bibliografia.bib` |
 | 3 | Il motore nuovo: capitoli 3 e 4, numeri del 10 | 1 | `medium` | `03`, `04`, prima metà di `10`, due script |
 | 4 | Esempi, MAP e verifiche delle mappe caotiche | 1 | `medium` | `esempi/`, `docs/images/` |
@@ -450,7 +452,7 @@ Ogni blocco è una issue e una pull request.
 
 Tre fasi, perché una parte del materiale cambia ancora:
 
-1. **Subito, su ciò che è stabile.** Il **2** può partire oggi. L'**1** parte appena scelte D6 e D7, da solo perché tocca tutti i file. Poi **3** e **4** in parallelo, sul motore `ace4ce8`, quindi **5** e **6**. Del **7** si scrive la parte sugli ascolti.
+1. **Subito, su ciò che è stabile.** Il **2** può partire oggi. L'**1** parte appena scelta D7, da solo perché tocca tutti i file. Poi **3** e **4** in parallelo, sul motore `ace4ce8`, quindi **5** e **6**. Del **7** si scrive la parte sugli ascolti.
 2. **Quando Giulio ha finito con le mappe e il brano.** La parte del **7** sul brano, l'**8** e i TODO del capitolo 7.
 3. **Chiusura.** **9**, **10**, **11**, in quest'ordine.
 
