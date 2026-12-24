@@ -6,7 +6,7 @@ Uso:  python esempi/render.py [--audio] esempi/pitch/pitch.yml [...]
 
 PGE_DIR (default ../PythonGranularEngine) indica il repo del motore: se ne usano
 src/ e refs/ (i campioni). Le MAP vanno in docs/images/<token>_map.pdf, cosi' la
-build della tesina non ha bisogno di PGE; l'audio in esempi/<token>/<token>.aif.
+build della tesi non ha bisogno di PGE; l'audio in esempi/<token>/<token>.aif.
 """
 import os, sys, glob
 

@@ -81,7 +81,7 @@ print(f"[CACHE] {stream.stream_id}: {status}", flush=True)
 return not dirty
 ```
 
-Uno stream pulito non genera mai i propri grani, perché nessuno ne ha letto la lista. Lo si verifica rendendo due volte lo stesso brano di tre stream con lo script `lazy_e_riproducibilita.py`, nella cartella `esempi/architettura` del repository della tesina: dopo il secondo rendering, a cache a regime, `generated` è `False` per tutti e tre. Anche `Stream.__repr__` è scritto in modo da non innescare la generazione: finché i grani non esistono dichiara `grains=lazy`.
+Uno stream pulito non genera mai i propri grani, perché nessuno ne ha letto la lista. Lo si verifica rendendo due volte lo stesso brano di tre stream con lo script `lazy_e_riproducibilita.py`, nella cartella `esempi/architettura` del repository della tesi: dopo il secondo rendering, a cache a regime, `generated` è `False` per tutti e tre. Anche `Stream.__repr__` è scritto in modo da non innescare la generazione: finché i grani non esistono dichiara `grains=lazy`.
 
 Non è però un'ottimizzazione del totale, e il capitolo 8 lo dice con le misure. La costruzione degli oggetti `Grain` pesa da un ottavo a un terzo del tempo di un rendering; il resto è la somma dei grani nel buffer. Se tutti gli stream sono da rifare, il lavoro è quello di una generazione eager, solo spostato in avanti. La lazy evaluation serve a non pagare il lavoro che la cache ha reso inutile e a tenere economica la costruzione degli stream.
 
@@ -349,7 +349,7 @@ Il progetto è sviluppato con test in modo sistematico: test unitari (`make test
 
 ## Che cosa il disegno lascia aperto
 
-Quattro punti dell'architettura non sono risolti, e conviene dirlo perché ciascuno è il rovescio di una scelta descritta sopra. I primi due sono registrati nella documentazione di PGE; gli altri due emergono dalla lettura del codice fatta per questa tesina.
+Quattro punti dell'architettura non sono risolti, e conviene dirlo perché ciascuno è il rovescio di una scelta descritta sopra. I primi due sono registrati nella documentazione di PGE; gli altri due emergono dalla lettura del codice fatta per questa tesi.
 
 Il primo è la taglia di `Stream`. Con oltre 1 100 righe è il secondo modulo del pacchetto per lunghezza, e coordina una ventina di moduli. La documentazione di PGE (`docs/explanation/stream-decomposition.md`) registra la decisione di *non* scomporlo nei cinque mestieri che vi si riconoscono (validazione, normalizzazione delle unità, collegamento dei collaboratori, generazione, vista di lettura). La ragione è il criterio con cui si decide un confine di modulo: vale la pena quando è stretto, con pochi ingressi e uscite restituite invece che scritte. Quattro mestieri su cinque hanno un solo chiamante e, per la generazione e per il collegamento dei collaboratori, un modulo separato avrebbe avuto in ingresso lo `Stream` intero: il codice si sarebbe spostato senza che cambiasse l'accoppiamento. La sola cucitura decisa, il blocco `voices:` che passerà al suo controller, non è ancora eseguita. Il costo del resto è accettato: ogni chiave nuova del blocco `grain:` continuerà ad atterrare in quel file.
 
