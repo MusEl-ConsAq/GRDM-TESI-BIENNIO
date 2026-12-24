@@ -124,4 +124,4 @@ L'ultima esportazione è un file JSON per ogni stream, in forma compatta. Contie
 
 ### Un solo ingresso, quattro uscite
 
-Le quattro uscite mostrano all'opera la scelta del capitolo 3: il motore costruisce i propri oggetti una volta (gli stream e la loro lista di grani), e chi li consuma li legge. Aggiungere un'uscita significa scrivere un lettore, non toccare il motore. È anche il motivo per cui l'esportazione non rifà il lavoro di sintesi. Il costo del rendering audio, descritto nel capitolo 7, non ricade su queste uscite, che leggono soltanto ciò che il motore ha già costruito, con un costo proprio che non è stato misurato qui.
+Le quattro uscite mostrano all'opera la scelta del capitolo 3: il motore costruisce i propri oggetti una volta (gli stream e la loro lista di grani), e chi li consuma li legge. Aggiungere un'uscita significa scrivere un lettore, non toccare il motore. È anche il motivo per cui l'esportazione non rifà il lavoro di sintesi. Il costo del rendering audio, descritto nel capitolo 8, non ricade su queste uscite, che leggono soltanto ciò che il motore ha già costruito, con un costo proprio che non è stato misurato qui.

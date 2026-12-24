@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figura del capitolo 11: i profili polari dei decoder e un anello di otto altoparlanti.
+"""Figura del capitolo 12: i profili polari dei decoder e un anello di otto altoparlanti.
 
 Uso:  python esempi/spazializzazione/figura_spazializzazione.py
 

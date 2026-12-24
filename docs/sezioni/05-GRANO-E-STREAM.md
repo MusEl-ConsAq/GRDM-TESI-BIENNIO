@@ -292,7 +292,7 @@ pointer:
 
 ### Volume e posizione nel campo
 
-Il `volume` è in decibel: 0 dB è il livello del campione, e i limiti vanno da $-120$ a $+12$ dB. Il renderer lo converte in ampiezza, $A = 10^{v/20}$ (capitolo 7).
+Il `volume` è in decibel: 0 dB è il livello del campione, e i limiti vanno da $-120$ a $+12$ dB. Il renderer lo converte in ampiezza, $A = 10^{v/20}$ (capitolo 8).
 
 Il `pan` è un angolo in gradi, da $-3600$ a 3600, perché il pan può ruotare su più giri. L'angolo muove il grano lungo una circonferenza unitaria in codifica Mid-Side, la matrice di Blumlein [@Blumlein1931]. Mid e side sono due microfoni a figura otto ortogonali, le proiezioni coseno e seno del grano lungo la circonferenza [@Gerzon1975]; sinistra e destra sono la stessa coppia ruotata di 45 gradi, e non l'unico esito possibile. Gli angoli si leggono così, con i guadagni sui due canali:
 
@@ -304,9 +304,9 @@ Il `pan` è un angolo in gradi, da $-3600$ a 3600, perché il pan può ruotare s
 | 90 | 0,707 | $-0{,}707$ | in controfase |
 | 180 | $-0{,}707$ | $-0{,}707$ | al centro, a polarità invertita |
 
-La potenza resta costante a ogni angolo, $L^2 + R^2 = 1$, come dice il capitolo 7. Gli angoli positivi vanno a sinistra, e il grano si muove fra le due casse fra $-45$ e $+45$ gradi: oltre quei valori prevale la componente side, e a $\pm 90$ gradi le due uscite sono in controfase, e un ascolto in mono le cancella.
+La potenza resta costante a ogni angolo, $L^2 + R^2 = 1$, come dice il capitolo 8. Gli angoli positivi vanno a sinistra, e il grano si muove fra le due casse fra $-45$ e $+45$ gradi: oltre quei valori prevale la componente side, e a $\pm 90$ gradi le due uscite sono in controfase, e un ascolto in mono le cancella.
 
-Il grano porta un angolo, non una coppia di guadagni, e la matrice appartiene al renderer. I tre renderer di PGE usano la stessa matrice stereo, e con un'altra matrice lo stesso angolo potrebbe pilotare un numero qualsiasi di altoparlanti: la generalità sta nel dato e non ancora nei consumatori, come dice il capitolo 3; il capitolo 11 spiega il metodo per n altoparlanti. La posizione nel campo sonoro è, in ogni caso, un attributo del singolo grano, parte della costruzione dello strumento, e non un effetto di spazializzazione aggiunto in fondo alla catena.
+Il grano porta un angolo, non una coppia di guadagni, e la matrice appartiene al renderer. I tre renderer di PGE usano la stessa matrice stereo, e con un'altra matrice lo stesso angolo potrebbe pilotare un numero qualsiasi di altoparlanti: la generalità sta nel dato e non ancora nei consumatori, come dice il capitolo 3; il capitolo 12 spiega il metodo per n altoparlanti. La posizione nel campo sonoro è, in ogni caso, un attributo del singolo grano, parte della costruzione dello strumento, e non un effetto di spazializzazione aggiunto in fondo alla catena.
 
 ## La variazione stocastica
 

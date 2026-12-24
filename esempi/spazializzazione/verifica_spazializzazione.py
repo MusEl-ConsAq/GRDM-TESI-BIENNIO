@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Verifica le formule e le cifre del capitolo 11 (la spazializzazione per n altoparlanti).
+"""Verifica le formule e le cifre del capitolo 12 (la spazializzazione per n altoparlanti).
 
 Uso:  python esempi/spazializzazione/verifica_spazializzazione.py
 
 Solo numpy: il capitolo descrive un metodo (Blumlein, Gerzon) e non una funzione di PGE,
 quindi non c'e' un motore da interrogare. Ogni sezione controlla con `assert` una parte
 del capitolo:
-  1. la codifica Mid-Side: potenza costante, equivalenza con L/R del capitolo 7,
+  1. la codifica Mid-Side: potenza costante, equivalenza con L/R del capitolo 8,
      la matrice somma/differenza che e' la propria inversa;
   2. il Mid che non e' una figura di otto: l'orientamento dei lobi di L e R;
   3. la decodifica a un microfono virtuale per altoparlante: figura di otto, cardioide,
@@ -37,7 +37,7 @@ M = np.outer(np.cos(TH), s)
 S = np.outer(np.sin(TH), s)
 assert np.allclose(M ** 2 + S ** 2, s ** 2, atol=TOL)                # potenza costante a ogni angolo
 
-L = (M + S) / np.sqrt(2)                                             # capitolo 7
+L = (M + S) / np.sqrt(2)                                             # capitolo 8
 R = (M - S) / np.sqrt(2)
 assert np.allclose(L, np.outer(np.cos(TH - np.radians(45)), s), atol=TOL)   # L: figura di otto a +45
 assert np.allclose(R, np.outer(np.cos(TH + np.radians(45)), s), atol=TOL)   # R: figura di otto a -45

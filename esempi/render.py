@@ -30,7 +30,7 @@ LENTI = {
                          {"t": 27.5, "y": .6, "zoom": 40.0, "corner": "top-right"}],
 }
 
-# Varianti di lettura della stessa MAP (capitolo 8): file docs/images/<token>_<tag>_map.pdf.
+# Varianti di lettura della stessa MAP (capitolo 9): file docs/images/<token>_<tag>_map.pdf.
 VARIANTI = {
     "grain_height": {
         "duration": {"grain_shape": "arrow"},
