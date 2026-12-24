@@ -1,6 +1,6 @@
 # Piano della review della tesi
 
-Stato: **da approvare**. Riferimento: issue 2. Scritto il 24 dicembre 2026, sulla tesi al commit `ab13613`.
+Stato: **in discussione**, con le prime risposte di Giulio del 24 dicembre. Lo stato del lavoro, giorno per giorno, sta in `docs/TODO.md`: se la lista e il piano non coincidono, vale la lista. Riferimento: issue 2. Scritto il 24 dicembre 2026, sulla tesi al commit `ab13613`.
 
 Questo piano serve a sessioni che non hanno visto la conversazione da cui nasce. Contiene l'indice nuovo, che cosa cambia in ogni capitolo e da quale fonte, le decisioni, le figure, gli script, la bibliografia e l'ordine dei lavori. Quando un'affermazione è **verificata** l'ho controllata il 24 dicembre 2026 sul commit indicato, leggendo il file o eseguendo il codice. Quando è **proposta** è una scelta mia, che si può cambiare. Sono verificati la sezione 4, le tabelle di numeri della 5, le tabelle della 6.2 e della 6.3 e le misure della 7. Sono proposte le decisioni, l'indice, le scalette, i titoli e la divisione in blocchi.
 
@@ -10,31 +10,34 @@ Il piano resta in `docs/plans/` finché i blocchi non sono finiti. Passa a `docs
 
 ## 1. In breve
 
+- La tesi si finisce entro metà gennaio 2027 ed è un **lavoro in corso**: Giulio sta ancora lavorando alle mappe caotiche e a *mare-nostrum*. Si scrive prima ciò che è stabile, e un blocco di congelamento riallinea versioni e numeri alla fine.
+- La tesi deve mostrare che riunisce in un solo lavoro tutto l'ecosistema (richiesta di Giulio).
 - Le mappe caotiche diventano un capitolo nuovo, il 7, fra le voci e il rendering. Gli altri capitoli ricevono correzioni e un rimando.
-- L'ecosistema sostituisce la seconda metà del capitolo sul metodo, con una figura e due casi veri.
+- L'ecosistema ha una figura e due casi veri. Dove sta dipende da D7: le tre proposte sono in 6.3.
 - granulation-studies e PGE-ui entrano nel capitolo sull'uso compositivo, prima del brano e nel racconto di come è stato scritto.
 - Il centro resta lo strumento con *mare-nostrum*. Nessuna mappa è entrata nel brano o in uno studio, e il testo lo dice.
-- Il lavoro è diviso in dieci blocchi. Il primo rinumera i capitoli e va fatto da solo. Il collo di bottiglia è una release di PGE che contenga le mappe, e la fa Giulio.
+- Il lavoro è diviso in undici blocchi. Nessuno aspetta la release di PGE per cominciare: si scrive sul motore `ace4ce8`, che ha già le mappe.
+- «Mappe» in questo piano vuol dire sempre **mappe caotiche**, il blocco `maps:` di PGE. La MAP, tutta maiuscola, è l'immagine del rendering (*Multiparametric Audio Plot*).
 - Alcune parti può scriverle solo Giulio: sono nella sezione 9.
 
 ## 2. Decisioni
 
-Tutte **aperte**: il piano è scritto sulle raccomandazioni. Se Giulio ne cambia una, la colonna «Tocca» dice che cosa rivedere.
+Risposte di Giulio del 24 dicembre 2026. «Aperta» vuol dire che il piano segue la raccomandazione, in attesa.
 
-| | Domanda | Raccomandazione | Alternativa scartata, e perché | Tocca |
-|---|---|---|---|---|
-| D1 | Quale versione del motore descrive la tesi? | Una nuova release di PGE con le mappe e un DOI, da fare prima del blocco 3. Il numero lo sceglie la procedura di rilascio di PGE. | Restare sulla 9.1.0: le mappe sarebbero fuori dalla versione archiviata che la tesi promette (`01`, riga 49). | blocchi 3-9 |
-| D2 | Quali studi mostrano le mappe, e in quale repository? | Tre esempi tecnici in `esempi/` della tesi, e **uno** studio d'ascolto in granulation-studies. Niente in *mare-nostrum*, a meno che una mappa non entri davvero nel brano. | Studi in *mare-nostrum*: il suo laboratorio lavora sul brano, e nel brano non ci sono mappe. | blocchi 4, 5, 8 |
-| D3 | A quale commit si congela *mare-nostrum*? | A `a26b0f8`, da subito. È fermo dal 25 ottobre e il capitolo è già verificato lì. Se Giulio vuole riprenderlo, fissa una data e il capitolo si aggiorna una volta sola, dopo. | Seguire il brano mentre cambia: tabella, figura e cifre andrebbero rifatte ogni volta. | blocchi 7, 9 |
-| D4 | Più file per stream e granulazione annidata restano sviluppi futuri? | Sì, come dicono già le conclusioni (`98`, righe 19 e 25). | Implementarle prima della tesi: sono due lavori sul motore, e la review aspetterebbe. | blocco 9 |
-| D5 | Frontespizio, titolo, relatore, data, «tesina» o «tesi»? | «Tesi» ovunque. Titolo e sottotitolo restano. Relatore, sessione e anno accademico li dà Giulio. | Tenere «tesina»: è la parola della relazione d'esame, e il frontespizio porta ancora esame e data del 26 ottobre 2026. | blocco 1 |
-| D6 | Dove stanno le mappe? | Capitolo nuovo, fra le voci e il rendering. | Distribuirle nei capitoli 2, 4, 5, 6 e 9: il lettore non troverebbe mai in un posto solo perché esistono. Il costo del capitolo nuovo, 41 rimandi da rinumerare, si paga una volta. | blocchi 1, 5 |
-| D7 | Dove sta l'ecosistema? | Seconda metà del capitolo sul metodo, al posto della sezione sul solo PGE-ls. | Un capitolo a parte: sposterebbe il centro dalla musica agli strumenti. | blocco 6 |
-| D8 | Dove stanno le esperienze? | Nel capitolo sull'uso compositivo: granulation-studies prima del brano, PGE-ui dentro «Il processo». | Un capitolo «Gli studi»: separerebbe gli ascolti dal brano a cui hanno dato il lessico. | blocco 7 |
-| D9 | Il suggerimento dell'insegnante, mappe caotiche che indicizzano un dizionario di sintesi concatenativa, entra nella tesi? | Sì, come un paragrafo degli sviluppi futuri. | Un capitolo: PGE non ha analisi né descrittori, quindi non ci sarebbe niente da mostrare. | blocchi 2, 9 |
-| D10 | Come si tratta l'obiezione di Truax (il caos è davvero meglio del caso)? | Si riporta, e si affianca il controllo d'ascolto con la sequenza rimescolata. Se Giulio non fa l'ascolto in tempo, il testo dice che la domanda resta aperta. | Tacerla: è nella fonte principale, e un relatore la troverebbe. | blocchi 5, 8 |
-| D11 | *mare-nostrum* si accosta alla *soundscape composition* di Truax 2008? | No, a meno che non lo scriva Giulio. | Scriverlo noi: sarebbe attribuirgli una poetica. | blocchi 2, 7 |
-| D12 | Il piano può aprire issue in altri repository? | Sì, una sola: lo studio d'ascolto in granulation-studies (blocco 8). La release di PGE la gestisce Giulio. | Tenere tutto nella tesi: lo studio vive altrove e lì va seguito. | blocco 8 |
+| | Domanda | Stato | Che cosa si fa | Alternativa scartata, e perché | Tocca |
+|---|---|---|---|---|---|
+| D1 | Quale versione del motore descrive la tesi? | **in corso** | Una release nuova di PGE con le mappe caotiche. Giulio la prevede nei prossimi giorni, contenuto da capire. Fino ad allora si scrive su `ace4ce8` | Aspettare la release per scrivere: metà del lavoro resterebbe ferma | 3, 4, 9 |
+| D2 | Come si mostrano le mappe caotiche? | aperta | Tre esempi tecnici in `esempi/` della tesi, tutti con la logistica, e uno studio d'ascolto in granulation-studies. Se in questi giorni una mappa entra nel brano, l'esempio principale diventa quello | Una mappa per ogni tipo del catalogo: sette esempi che dicono la stessa cosa. Gli altri tipi stanno in una tabella | 4, 5, 8 |
+| D3 | A quale commit si congela *mare-nostrum*? | **in corso** | Non si congela ancora: Giulio ci lavora almeno tre o quattro giorni. Il commit si fissa nel blocco 9 | Congelare subito `a26b0f8`: il brano non è finito | 7, 9 |
+| D4 | Più file per stream e granulazione annidata restano sviluppi futuri? | aperta, spiegata a Giulio | Sì, come dicono già le conclusioni (`98`, righe 19 e 25) | Implementarle prima della tesi: sono due lavori sul motore | 10 |
+| D5 | Frontespizio | **decisa**, mancano dati | Identico al modello indicato da Giulio: è nella pull request 5. «Tesi» al posto di «tesina» è ancora una raccomandazione | — | 1 |
+| D6 | Dove si spiegano le mappe caotiche? | aperta | Un capitolo nuovo, fra le voci e il rendering | Distribuirle nei capitoli 2, 4, 5, 6 e 9: il lettore non troverebbe mai in un posto solo perché esistono | 1, 5 |
+| D7 | Come si mostra che la tesi riunisce l'ecosistema? | **da scegliere** | Tre proposte in 6.3. Raccomandata: A con B | vedi 6.3 | 1, 6 |
+| D8 | Dove stanno le esperienze? | **decisa**: sì | Nel capitolo sull'uso compositivo | Un capitolo «Gli studi»: separerebbe gli ascolti dal brano a cui hanno dato il lessico | 7 |
+| D9 | Mappe caotiche che indicizzano un dizionario di suoni (idea dell'insegnante) | **in corso** | Per ora un paragrafo negli sviluppi futuri | Un capitolo: PGE non ha analisi né descrittori, quindi non ci sarebbe niente da mostrare | 2, 10 |
+| D10 | Il caos è davvero meglio del caso, come chiede Truax? | **in corso** | Giulio ci deve lavorare. Il capitolo 7 riporta l'obiezione e lascia un TODO per la risposta | Tacerla: è nella fonte principale, e un relatore la troverebbe | 5, 8 |
+| D11 | *mare-nostrum* si accosta alla *soundscape composition* di Truax 2008? | **decisa**: no | Non se ne parla | — | — |
+| D12 | Si possono aprire issue in altri repository? | **decisa**: sì | Dove serve, in qualunque repository | — | 6, 8 |
 
 ## 3. Indice nuovo
 
@@ -55,6 +58,8 @@ Tutte **aperte**: il piano è scritto sulle raccomandazioni. Se Giulio ne cambia
 | 13 | `98-CONCLUSIONE.md` | lo stesso | cambia |
 
 Il numero nel nome del file decide l'ordine: `build-tesina.py` concatena i file in ordine alfabetico. I rimandi «capitolo N» e «sezione N.M» sono invece scritti a mano nel testo.
+
+Se Giulio sceglie la proposta B di D7, l'ecosistema prende un capitolo suo, il 10, e gli altri scalano: 11 metodo, 12 uso compositivo, 13 spazializzazione, 14 conclusioni. Il blocco 1 parte solo dopo questa scelta, così si rinumera una volta sola. Il resto del piano usa la numerazione della tabella.
 
 ## 4. Stato verificato
 
@@ -133,7 +138,7 @@ Numeri, tutti verificati:
 | 201 | `rendering`, 32 moduli | 32 |
 | 354 | `Stream`, oltre 1 100 righe | 1 432 |
 
-Questi numeri vanno ricalcolati sul commit della release, che sarà un altro.
+Questi numeri si scrivono ora su `ace4ce8` e si ricalcolano nel blocco 9.
 
 - **Non è più vero** (righe 88 e 356): uno `Stream` costruito da solo non dà più `AttributeError`. `Stream._check_generator_references` solleva un `EngineRuntimeError` che nomina i riferimenti mancanti. Il costruttore ora dichiara `window_table_map` (`core/stream.py:203`). L'accoppiamento nel tempo resta, ma è detto.
 - **Non è più vero** (riga 354): la cucitura di `voices:` è stata eseguita, con `VoicesController` (`controllers/voices_controller.py:136`, PGE #284).
@@ -185,7 +190,7 @@ Prima metà, solo aggiornamenti (oggi `09`):
 
 | Riga | Oggi | Nuovo valore a `ace4ce8` |
 |---|---|---|
-| 3 | dieci mesi, ultimo commit 13 ottobre | da ricalcolare sulla release |
+| 3 | dieci mesi, ultimo commit 13 ottobre | da ricalcolare nel blocco 9 |
 | 3 | 1 321 commit, trenta versioni | 1 392, e trenta più la nuova |
 | 3 | 86 800 righe di test, 164 file | 95 461, 195 |
 | 3 | circa 8 450 test eseguiti | da ricalcolare: il numero dipende dalla macchina |
@@ -220,7 +225,7 @@ Cambiano solo i rimandi.
 
 ### 6.1 Capitolo 7, le mappe caotiche
 
-Titolo proposto: «La memoria fra i grani: le mappe caotiche». Scaletta:
+Titolo proposto: «La memoria fra i grani: le mappe caotiche». Il testo dice sempre «mappa caotica» o «mappa logistica», mai «mappa» da sola, perché nella tesi la MAP è un'altra cosa: la prima volta lo si dichiara. Scaletta:
 
 **7.1 Il problema.** In PGE, fino alla 9.1.0, fra un grano e il successivo non c'era memoria. Misure di `docs/explanation/mappe-caotiche.md` (righe 36-57), con un campione di 4 secondi e densità 20: la posizione di lettura sta su una retta con scarto 0; le deviazioni successive hanno autocorrelazione −0,04, le attese successive +0,016. *[Qui serve la motivazione di Giulio: sezione 9, G1.]*
 
@@ -309,9 +314,26 @@ Altri fatti documentati:
 
 Che cosa cambi nel comporre in questo modo non è scritto da nessuna parte: lo dice Giulio (G3).
 
-### 6.3 L'ecosistema, nel capitolo 10
+### 6.3 L'ecosistema
 
-Titolo del capitolo proposto: «Metodo di sviluppo ed ecosistema». La seconda metà diventa:
+Giulio vuole che si capisca che la tesi è fatta per riunire tutto l'ecosistema sotto un unico lavoro. Oggi non si capisce: granulation-studies e gl-ls non sono mai nominati, e PGE-ui compare solo fra gli sviluppi futuri. Tre proposte.
+
+**A. La cornice.** Nessun capitolo in più. L'introduzione dichiara che i sette repository sono un lavoro solo e mostra la figura. Ogni capitolo si apre dicendo quale punto della figura racconta. Le conclusioni tornano sulla figura. Costa poco, ma l'unità è più detta che mostrata.
+
+**B. Un solo stream attraverso tutto.** Un capitolo dopo la MAP, che segue `stream6` di *mare-nostrum* da un capo all'altro dell'ecosistema. Fatti documentati:
+- il lessico con cui è pensato (densità, zona d'ombra) nasce in granulation-studies;
+- è un file YAML che PGE-ls sa controllare;
+- il 22 ottobre PGE-ui lo taglia in due e nasce `stream6-2` (`5fe3f6c`). `stream25` conserva la versione intera;
+- `stream6-2` ha grani di 1 ms e fattore di riempimento 4, cioè 4 000 grani al secondo nominali: esattamente il vecchio tetto della densità, quello del caso due qui sotto. Nel rendering sono 131 601 grani in 33 secondi;
+- la MAP lo disegna, e uno script della tesi ne conta i grani.
+
+Non è documentato se `stream6` sia nato da uno studio preciso, né se Giulio lo abbia scritto con PGE-ls aperto: lo dice lui (G9). Il file entra nel repository già fatto, l'8 ottobre (`584e387`).
+
+**C. Tre parti.** Lo strumento (capitoli 2-9), l'ecosistema (10), il brano (11-12), con introduzione e conclusioni fuori. L'indice è molto leggibile, ma separa proprio ciò che si vuole riunire.
+
+**Raccomandata: A con B.** L'introduzione dichiara l'unità, il capitolo la mostra su un caso vero, e il brano resta al centro perché lo stream seguito è suo. Costa un capitolo e quattro numeri che scalano. Il titolo della tesi, che oggi nomina solo il motore, andrebbe ripensato da Giulio (G7).
+
+Qualunque sia la scelta, il contenuto è questo:
 
 1. **Sette repository e una tesi**: che cosa fa ciascuno, in un capoverso con la figura.
 2. **Come si accorgono di un cambiamento.** È la parte centrale:
@@ -404,8 +426,9 @@ Chi esegue i blocchi lascia un `<!-- TODO(giulio): … -->` con la domanda preci
 | G4 | Che cosa si è sentito il 29 e il 30 luglio, se se lo ricorda; se gli ascolti si possono citare alla lettera | 11 | due commenti «da riempire» nei file |
 | G5 | Se ha riascoltato e approvato il brano con il seme 1441 | 11 | il testo dice che «va riascoltato prima di considerarlo valido» |
 | G6 | I TODO rimasti: titolo, licenze delle registrazioni e testimonianza (`10:33`), la forma (`10:137`), ascolto guidato (`10:159`), decodifica e pan come azimut (`11:98`) | 11, 12 | — |
-| G7 | Relatore, sessione, anno accademico, eventuale matricola | frontespizio | il template prevede solo corso, titolo, autore, esame e data |
-| G8 | La release di PGE | — | D1 |
+| G7 | Relatore, indirizzo, matricola, anno accademico; se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | i campi vuoti si stampano in rosso |
+| G8 | La release di PGE, il commit definitivo del brano | blocco 9 | D1, D3 |
+| G9 | Da dove viene `stream6` e con quali strumenti lo ha scritto | 10 | la storia dei file in 6.3 |
 
 ## 10. Blocchi di lavoro
 
@@ -413,28 +436,27 @@ Ogni blocco è una issue e una pull request.
 
 | N. | Blocco | Dipende da | Effort | File principali |
 |---|---|---|---|---|
-| 1 | Rinumerazione, «tesi», frontespizio, controllo dei rimandi | D5, D6 | `medium` | tutti i capitoli, `metadata.yaml`, `styles/template.latex` |
+| 1 | Rinumerazione, «tesi», controllo dei rimandi | D6, D7 | `medium` | tutti i capitoli |
 | 2 | Bibliografia sul caos | — | `medium` | `docs/bibliografia.bib` |
-| 3 | Il motore nuovo: capitoli 3 e 4, numeri del 10 | 1, release PGE | `medium` | `03`, `04`, prima metà di `10`, due script |
-| 4 | Esempi, MAP e verifiche delle mappe | 1, release PGE | `medium` | `esempi/`, `docs/images/` |
+| 3 | Il motore nuovo: capitoli 3 e 4, numeri del 10 | 1 | `medium` | `03`, `04`, prima metà di `10`, due script |
+| 4 | Esempi, MAP e verifiche delle mappe caotiche | 1 | `medium` | `esempi/`, `docs/images/` |
 | 5 | Capitolo 7, con i ritocchi a 2, 5, 6, 8, 9 | 2, 3, 4 | `high` | `07`, e gli altri per poche righe |
-| 6 | Ecosistema: figura e capitolo 10 | 3 | `high` | seconda metà di `10`, `ecosistema.tex` |
-| 7 | Studi ed esperienza: capitolo 11 | 1, D3 | `high` | `11` |
-| 8 | Studio d'ascolto con le mappe (in granulation-studies) | release PGE, 4 | `medium` | submodule, uno `study.yml`, un file di ascolto |
-| 9 | Introduzione, conclusioni, riassunto | 5, 6, 7 | `high` | `01`, `98`, `RIASSUNTO` |
-| 10 | Rilettura completa | 9 | `high` | tutti |
+| 6 | Ecosistema: figura e testo | 3, D7 | `high` | `10`, `ecosistema.tex` |
+| 7 | Studi ed esperienza | 1; per la parte sul brano, D3 | `high` | `11` |
+| 8 | Studio d'ascolto con le mappe caotiche (in granulation-studies) | 4, il lavoro di Giulio | `medium` | submodule, uno `study.yml`, un file di ascolto |
+| 9 | **Congelamento**: release di PGE, commit del brano, numeri | D1, D3, 3-7 | `medium` | numeri in tutti i capitoli, MAP, figure |
+| 10 | Introduzione, conclusioni, riassunto | 5, 6, 7, 9 | `high` | `01`, `98`, `RIASSUNTO` |
+| 11 | Rilettura completa | 10 | `high` | tutti |
 
-Ordine:
+Tre fasi, perché una parte del materiale cambia ancora:
 
-1. Subito: **1** da solo sui capitoli. **2** può andare in parallelo, tocca soltanto il `.bib`.
-2. Dopo il blocco 1: **7**.
-3. Dopo la release di PGE e il blocco 1: **3** e **4**.
-4. Poi **5**, **6** e **8**.
-5. Poi **9**, infine **10**.
+1. **Subito, su ciò che è stabile.** Il **2** può partire oggi. L'**1** parte appena scelte D6 e D7, da solo perché tocca tutti i file. Poi **3** e **4** in parallelo, sul motore `ace4ce8`, quindi **5** e **6**. Del **7** si scrive la parte sugli ascolti.
+2. **Quando Giulio ha finito con le mappe e il brano.** La parte del **7** sul brano, l'**8** e i TODO del capitolo 7.
+3. **Chiusura.** **9**, **10**, **11**, in quest'ordine.
 
-I blocchi dello stesso passo possono andare in parallelo. 3 e 4 modificano tutti e due `esempi/README.md`: chi arriva secondo risolve il conflitto. Il blocco 8 non blocca nessuno: se l'ascolto non arriva prima del 9, la sezione 7.7 dice che la domanda è aperta.
+3 e 4 modificano tutti e due `esempi/README.md`: chi arriva secondo risolve il conflitto. L'8 non blocca nessuno: se l'ascolto non arriva, la sezione 7.7 dice che la domanda è aperta.
 
-Se la release tarda, 1, 2 e 7 si possono fare subito.
+Se il motore cambia mentre si scrive, non si rincorre: si annota in `docs/TODO.md` e si riallinea nel blocco 9. Fa eccezione un cambiamento che rende falso ciò che si sta scrivendo.
 
 ### Criteri di accettazione comuni
 
@@ -443,6 +465,7 @@ Se la release tarda, 1, 2 e 7 si possono fare subito.
 - `make pdf` riesce, senza citazioni o rimandi irrisolti. `README.md` non compare nel diff: lo rigenera la CI.
 - Le frasi che riguardano intenzioni, poetica o ascolto hanno una fonte nei repository oppure sono un TODO per Giulio.
 - Nessun altro repository è stato modificato (tranne nel blocco 8).
+- `docs/TODO.md` è aggiornato nella stessa pull request.
 
 ### Criteri per blocco
 
@@ -451,15 +474,14 @@ Se la release tarda, 1, 2 e 7 si possono fare subito.
 - `verifica_rimandi.py` esiste, passa, e l'elenco dei rimandi con i titoli è stato letto riga per riga. I rimandi da spostare sono 41 nei capitoli (più «capitoli 3 e 7» in `02:41`) e 13 in `esempi/`.
 - `grep -rn tesina docs/sezioni esempi` non trova niente. I nomi `tesina.pdf` e `build-tesina.py` restano: li usano Makefile e CI.
 - `verifica_brano.py` passa con il percorso nuovo.
-- Il frontespizio mostra i dati di G7, oppure un segnaposto visibile e un TODO.
 
 **2. Bibliografia**
 - Le nove voci della sezione 8 ci sono, con pagine controllate sul PDF. `Rizzuti2006` ha le pagine.
 - Per ogni voce, la pull request dice quale PDF è stato aperto e quale pagina sostiene l'affermazione. Così il blocco 5 non deve rifare la ricerca.
 
 **3. Il motore nuovo**
-- Tutti gli script passano sul commit della release.
-- Nessuna occorrenza di `9.1.0` descrive ancora la versione della tesi. Resta dove si racconta la storia delle versioni.
+- Tutti gli script passano su `ace4ce8`.
+- Dove il testo nomina la versione, un commento `TODO(giulio)` ricorda che la release è da mettere nel blocco 9.
 - La figura `dipendenze.pdf` mostra undici pacchetti, e i numeri del testo sono quelli stampati da `dipendenze.py`.
 
 **4. Esempi**
@@ -482,15 +504,21 @@ Se la release tarda, 1, 2 e 7 si possono fare subito.
 - `verifica_brano.py` passa.
 
 **8. Studio d'ascolto**
-- La issue sta in granulation-studies. Il submodule passa alla release, con la suite verde.
+- La issue sta in granulation-studies. Il submodule passa a un motore con le mappe caotiche, con la suite verde.
 - Uno studio confronta la mappa e la sua versione rimescolata, a tre valori di `r`. Lo YAML di partenza è nell'appendice C.
 - C'è un file in `studies/ascolto/` pronto da compilare. **Il percetto lo scrive Giulio.**
 
-**9. Introduzione, conclusioni, riassunto**
+**9. Congelamento**
+- Giulio ha indicato la release di PGE e il commit di *mare-nostrum*. Il testo li nomina, con data e DOI.
+- Tutti gli script passano su quei due commit, e ogni numero dei capitoli viene dal loro output.
+- Nessuna occorrenza di `9.1.0` o `ace4ce8` descrive ancora la versione della tesi. Restano dove si racconta la storia.
+- Se nel brano è entrata una mappa caotica, i capitoli 7 e 11 e le conclusioni lo dicono.
+
+**10. Introduzione, conclusioni, riassunto**
 - Ogni promessa dell'introduzione corrisponde a un capitolo. I limiti e gli sviluppi seguono la sezione 5.
 - Nessun numero nelle conclusioni differisce da quello del capitolo da cui viene.
 
-**10. Rilettura**
+**11. Rilettura**
 - Una sessione nuova legge il PDF dall'inizio alla fine, come un relatore. Segnala contraddizioni, ripetizioni fra i capitoli 2, 5 e 7, termini usati in due modi, TODO rimasti.
 - Corregge ciò che è meccanico. Elenca a Giulio ciò che richiede una scelta.
 - Il piano passa a `docs/plans/done/`.
@@ -620,7 +648,7 @@ sweep: {mode: envelope, plateau: 4, transition: 0.5}
 
 ## Appendice D. Preparare le verifiche
 
-`COMMIT` è quello della release, o `ace4ce8` finché non c'è.
+`COMMIT` è `ace4ce8` fino al blocco 9, poi quello della release.
 
 ```bash
 D=~/github/DMGiulioRomano; P=$(mktemp -d); COMMIT=ace4ce8
