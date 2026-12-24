@@ -1,11 +1,14 @@
 title: "Python Granular Engine"
 subtitle: "Uno strumento per la sintesi granulare in Python"
 author: "Giulio Romano De Mattia"
-conservatorio: "Conservatorio A. Casella"
-citta: "L'Aquila"
-corso: "Musica Elettronica DCPL34"
-esame: "Composizione Elettroacustica II"
-date: "26/10/2026"
+dipartimento: "Dipartimento di Nuove Tecnologie e Linguaggi Musicali"
+scuola: "Scuola di Musica Elettronica"
+corso: "DCSL34 – Corso di diploma accademico di secondo livello in Musica Elettronica"
+# Campi vuoti: sul frontespizio compaiono in rosso finché non sono compilati.
+indirizzo: ""
+relatore: ""
+matricola: ""
+anno_accademico: ""
 documentclass: article
 fontsize: 12pt
 toc: true

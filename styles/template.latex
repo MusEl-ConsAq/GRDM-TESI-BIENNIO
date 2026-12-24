@@ -362,57 +362,52 @@ $endif$
 \begin{document}
 
 % ============================================================================
-% FRONTESPIZIO CON RIASSUNTO
+% FRONTESPIZIO
 % ============================================================================
+% Misure prese da una tesi di biennio del Conservatorio (A4, punti PostScript,
+% origine in alto a sinistra): ogni riga ha la sua linea di base. L'intestazione
+% e il pie' di pagina sono tracciati, quindi il corsivo non chiede il suo font.
+% I campi vuoti di metadata.yaml si stampano in rosso, cosi' non passano.
 $if(title)$
+\IfFontExistsTF{Times New Roman}
+  {\newfontfamily\FrontFont{Times New Roman}}
+  {\newfontfamily\FrontFont{Liberation Serif}}
+\newcommand{\FrontManca}[1]{\textcolor{red}{[#1]}}
+\newcommand{\FrontCorpo}[1]{\fontsize{#1bp}{#1bp}\selectfont}
+% \FrontRiga{x}{linea di base}{corpo}{testo}: testo centrato su x
+\newcommand{\FrontRiga}[4]{\put(#1,-#2){\makebox(0,0)[b]{\FrontFont\FrontCorpo{#3}\smash{#4}}}}
+% \FrontBlocco{linea di base della prima riga}{corpo}{interlinea}{testo}: va a capo da solo
+\newcommand{\FrontBlocco}[4]{\put(56.64,-#1){\parbox[t]{481.9bp}{\centering
+  \FrontFont\fontsize{#2bp}{#3bp}\selectfont\leavevmode #4\par}}}
 \begin{titlepage}
-    \centering
-    \sffamily
-    
-    % Intestazione
-    {
-        \normalsize
-        Corsi Accademici di $corso$ \\
-        $conservatorio$ \par
-    }
-    \vspace{1cm}
-    
-    % Titolo
-    {
-        \large\bfseries
-        \MakeUppercase{$title$} \par
-        $if(subtitle)$
-          {\normalsize\itshape $subtitle$ \par}
-        $endif$
-    }
-    \vspace{.5cm}
-    
-    % Autore
-    {
-        \normalsize
-        di $author$ \par
-    }
-    \vspace{.5cm}
-    
-    % Dati esame
-    {
-        \normalsize
-        esame di $esame$ \\
-        $date$ \par
-    }
-    \vspace{.5cm}
-    
-    % Riassunto
-    $if(abstract)$
-    \begin{minipage}{0.9\textwidth}
-        \centering\large\bfseries RIASSUNTO \par
-        \vspace{0.5cm}
-        \normalsize\raggedright\mdseries
-        $abstract$
-    \end{minipage}
-    $endif$
-    \vspace*{1cm}
+\AddToHookNext{shipout/background}{%
+  \setlength{\unitlength}{1bp}%
+  \put(0,-202){\includegraphics[width=596bp,height=142bp]{styles/frontespizio-testata.pdf}}%
+  \put(0,-788){\includegraphics[width=596bp,height=30bp]{styles/frontespizio-piede.pdf}}%
+  \FrontRiga{297.6}{231.97}{14}{\addfontfeature{LetterSpace=4.3}TESI DI LAUREA DI II° LIVELLO IN DISCIPLINE MUSICALI}%
+  \FrontRiga{297.6}{260.44}{14}{\addfontfeature{LetterSpace=4.3}\MakeUppercase{$dipartimento$}}%
+  \FrontRiga{297.6}{289.00}{14}{\addfontfeature{LetterSpace=4.3}\MakeUppercase{$scuola$}}%
+  \FrontBlocco{315.40}{12}{15.96}{\MakeUppercase{$corso$}}%
+  \FrontRiga{297.6}{357.16}{12}{$if(indirizzo)$($indirizzo$)$else$\FrontManca{indirizzo}$endif$}%
+  \FrontBlocco{429.74}{20}{36.4}{{\bfseries\itshape\MakeUppercase{$title$}}$if(subtitle)$\\
+    \fontsize{18bp}{36.4bp}\selectfont{\bfseries\itshape $subtitle$}$endif$}%
+  \put(56.64,-609.45){\FrontFont\FrontCorpo{12}\underline{RELATORE}}%
+  \put(56.64,-651.21){\FrontFont\FrontCorpo{12}$if(relatore)$$relatore$$else$\FrontManca{relatore}$endif$}%
+  \FrontRiga{476}{609.45}{12}{\underline{CANDIDATO}}%
+  \FrontRiga{476}{651.21}{12}{$author$}%
+  \FrontRiga{476}{681.93}{12}{Matr. n° $if(matricola)$$matricola$$else$\FrontManca{matricola}$endif$}%
+  \FrontRiga{297.6}{743.25}{12}{ANNO ACCADEMICO $if(anno_accademico)$$anno_accademico$$else$\FrontManca{anno accademico}$endif$}%
+}
+\null
 \end{titlepage}
+$endif$
+
+$if(abstract)$
+\thispagestyle{empty}
+\begin{center}\large\bfseries RIASSUNTO\end{center}
+\vspace{0.5cm}
+$abstract$
+\clearpage
 $endif$
 
 % ============================================================================
