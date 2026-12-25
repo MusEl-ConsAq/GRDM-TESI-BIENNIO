@@ -50,7 +50,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Blocco 2, #8: bibliografia sul caos.
 - [ ] Blocco 4, #10: verifiche delle mappe caotiche e sequenza rimescolata. Esempi e figure ci sono già.
 - [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
-- [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10. Parte quando è unita la pull request del blocco 3.
+- [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
@@ -64,6 +64,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
 - Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
+- PythonGranularEngine, issue 319 (un'espressione costante fuori limite, come `(1/0)`, si taglia invece di dare un errore): se viene corretta prima della consegna cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`.
 - Capitolo 10, blocco 6: PGE ha ora anche il registro di ciò che legge PGE-ls (`tests/test_downstream_surface_pge_ls.py`), e il capitolo nomina soltanto quello di PGE-ui.
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
