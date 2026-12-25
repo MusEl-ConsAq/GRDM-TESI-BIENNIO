@@ -8,7 +8,7 @@ La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta 
 
 | Repository | La tesi oggi descrive | Ultimo commit visto su `origin/main` | Definitivo |
 |---|---|---|---|
-| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `ace4ce8`, 12 novembre, con le mappe caotiche | da fissare: release nuova |
+| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4, 7 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `ace4ce8`, 12 novembre, con le mappe caotiche | da fissare: release nuova |
 | mare-nostrum | `a26b0f8` | `a26b0f8`, 25 ottobre | da fissare: Giulio ci lavora |
 
 Se l'ultimo commit è cambiato, qualcosa di quello che segue può essere superato: controllare prima di scrivere.
@@ -44,28 +44,29 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
+- [ ] Capitolo 7, due domande nel testo: perché le mappe caotiche (sezione 7.1) e che cosa si sente nelle tre coppie (sezione 7.7). Sono le stesse voci di questa lista: la risposta va nel punto segnato.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## Pronto a partire
 
-- [ ] Blocco 5, #11: il capitolo 7. I blocchi 2 e 4 sono fatti: può partire. I passi delle fonti, con le pagine, sono nella pull request che chiude la #8. Il file `07-MAPPE-CAOTICHE.md` c'è già, con il titolo proposto dal piano e un capoverso di apertura.
 - [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
 - [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
-- [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
+- [ ] Blocco 9, #14: congelamento. Dopo i blocchi 6 e 7, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
 - [ ] Blocco 11, #16: rilettura. Per ultimo.
 
 ## Da ricontrollare quando si arriva lì
 
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
-- Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
+- Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4, 7 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
 - PythonGranularEngine, issue 319 (un'espressione costante fuori limite, come `(1/0)`, si taglia invece di dare un errore): se viene corretta prima della consegna cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`.
 - Capitolo 10, blocco 6: PGE ha ora anche il registro di ciò che legge PGE-ls (`tests/test_downstream_surface_pge_ls.py`), e il capitolo nomina soltanto quello di PGE-ui.
-- Capitolo 7: di Di Scipio 1990 il PDF è una ricomposizione senza i numeri di pagina degli atti. Una citazione letterale si dà con il titolo della sezione, oppure si cerca la pagina sull'originale.
-- Capitolo 7: le autocorrelazioni di partenza si prendono da `verifica_mappe.py`, non dal documento di PGE, che non dice durata e seme. L'intervallo 53-191 ms vale per 12 secondi.
+- Capitolo 7: Di Scipio 1990 è citato con il titolo della sezione, perché il PDF è una ricomposizione senza i numeri di pagina degli atti. Se si trova l'originale, si mette la pagina.
+- Capitolo 7: se una mappa caotica entra in *mare-nostrum*, cambia la prima frase della sezione 7.8. Dopo l'ascolto delle tre coppie cambia la fine della 7.7.
+- Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
 - Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
@@ -73,6 +74,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 5, #11. Il capitolo 7 in otto sezioni, con sei figure, e i ritocchi ai capitoli 2, 5, 6, 8 e 9. `verifica_mappe.py` controlla anche le tre coppie a `r` fermo e genera i listati del capitolo. Due punti del piano completati (sezione 6.1).
 - [x] 25 dicembre: blocco 8, granulation-studies 103. Studi `caos_logistica` e `caos_logistica_rimescolata`, a `r` 3,5, 3,57 e 3,9, con il motore a `ace4ce8`. L'ascolto è di Giulio.
 - [x] 25 dicembre: blocco 2, #8. Nove voci nuove nel `.bib`, controllate sui PDF; `DiScipio1991cim` finisce a p. 350 e non 349; `Rizzuti2006` e `DiScipio1999dafx` restano senza pagine, perché i PDF non sono numerati. Quattro punti del piano corretti (sezioni 6.1 e 8).
 - [x] 25 dicembre: blocco 4, #10. `verifica_mappe.py` e `rimescola.py` in `esempi/mappe-caotiche/`; tre punti del piano corretti (sezioni 6.1 e 7).
