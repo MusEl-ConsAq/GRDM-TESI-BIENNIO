@@ -418,13 +418,13 @@ Chi esegue i blocchi lascia un `<!-- TODO(giulio): … -->` con la domanda preci
 |---|---|---|---|
 | G1 | Perché ha voluto le mappe | 7.1 | Un suo repository del 28 gennaio 2025, quasi undici mesi prima di PGE, contiene appunti e codice su Di Scipio 1990 e la mappa logistica (`composition_by_exploration_of_nonlinear_dynamic_systems`). Se c'è un legame, lo dice lui |
 | G2 | L'ascolto del confronto fra mappa e sequenza rimescolata | 7.7 | niente: nessuna mappa è stata ascoltata |
-| G3 | Che cosa cambia nel comporre con PGE-ui | 11 | i fatti della sezione 6.2 |
-| G4 | Che cosa si è sentito il 29 e il 30 luglio, se se lo ricorda; se gli ascolti si possono citare alla lettera | 11 | due commenti «da riempire» nei file |
+| G3 | Che cosa cambia nel comporre con PGE-ui | 11 | i fatti della sezione 6.2. **Chiusa il 25 dicembre**: Giulio non lo sa o non lo ricorda, e il testo non ne parla |
+| G4 | Che cosa si è sentito il 29 e il 30 luglio, se se lo ricorda; se gli ascolti si possono citare alla lettera | 11 | due commenti «da riempire» nei file. **Chiusa il 25 dicembre**: Giulio non lo sa o non lo ricorda, e il testo non ne parla |
 | G5 | Se ha riascoltato e approvato il brano con il seme 1441 | 11 | il testo dice che «va riascoltato prima di considerarlo valido» |
 | G6 | I TODO rimasti: titolo, licenze delle registrazioni e testimonianza (`10:33`), la forma (`10:137`), ascolto guidato (`10:159`), decodifica e pan come azimut (`11:98`) | 11, 12 | — |
 | G7 | Se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | relatore, matricola, corso e anno accademico ci sono già |
 | G8 | La release di PGE, il commit definitivo del brano | blocco 9 | D1, D3 |
-| G9 | Se `stream6` è nato da uno studio preciso | 11 | la storia dei file: c'è già nella prima versione del brano, salvata da PGE-ui il 21 agosto (`configs/prova.yml` in PGE, `a865913`; identica in mare-nostrum dal 4 settembre, `d477eb9`) |
+| G9 | Se `stream6` è nato da uno studio preciso | 11 | la storia dei file: c'è già nella prima versione del brano, salvata da PGE-ui il 21 agosto (`configs/prova.yml` in PGE, `a865913`; identica in mare-nostrum dal 4 settembre, `d477eb9`). **Chiusa il 25 dicembre**: Giulio non lo sa o non lo ricorda, e il testo non ne parla |
 
 ## 10. Blocchi di lavoro
 

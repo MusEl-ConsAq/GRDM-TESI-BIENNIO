@@ -14,7 +14,7 @@ La figura mostra due cose che gli esempi singoli non mostravano. La prima è la 
 
 ## Prima del brano: due parametri e un diario
 
-Prima di *mare-nostrum* c'è granulation-studies, un repository aperto il 23 giugno 2026. Contiene studi sulla grana e un diario di ascolto di undici file, dal 30 giugno al 30 luglio (cartella `studies/ascolto`, al commit `e5d0ec7`). I file sorgente hanno altri nomi, `corpus.wav` e `silenzi.wav` quasi sempre, e nessuno è fra i nove campioni del brano. Non tutte le pagine del diario raccontano un ascolto. Quella del 1° luglio si dichiara «senza ascolto», quella del 9 descrive uno studio non ancora reso, quella del 21 ha soltanto il titolo. Le parole fra virgolette, in questa sezione, vengono dal diario.
+Prima di *mare-nostrum* c'è granulation-studies, un repository aperto il 23 giugno 2026. Contiene studi sulla grana e un diario di ascolto di undici file, dal 30 giugno al 30 luglio (cartella `studies/ascolto`, al commit `e5d0ec7`). I file sorgente sono quasi sempre due, `corpus.wav` e `silenzi.wav`, e nessuno dei due è fra i nove campioni del brano. In `silenzi.wav` l'autore dice a bassa voce la parola *silenzi*. <!-- TODO(giulio): e in `corpus.wav`, che cosa c'è? --> Non tutte le pagine del diario raccontano un ascolto. Quella del 1° luglio si dichiara «senza ascolto», quella del 9 descrive uno studio non ancora reso, quella del 21 ha soltanto il titolo. Le parole fra virgolette, in questa sezione, vengono dal diario.
 
 ### Il vincolo
 
@@ -42,8 +42,6 @@ Nella seconda metà di luglio l'autore lavora anche con grani di pochi campioni.
 
 La seconda parte della pagina del 29 luglio è un'ipotesi. Dice che gli stessi rapporti fra densità dovrebbero sentirsi come figura ritmica in basso e come accordo in alto, e avverte: «Nessuna riga di questa sessione viene dall'orecchio.» Il 30 luglio il diario descrive tre gruppi sovrapposti di stream quasi uguali e lascia vuoto lo spazio per ciò che si è sentito. È l'ultima pagina.
 
-<!-- TODO(giulio): quattro domande sul diario. (1) Il 29, con i grani di 5 campioni: a che punto entra la banda `duration_range`, e che cosa fa quando entra? Nel file c'è un commento «da riempire». (2) Il 30, con i tre gruppi sovrapposti: che cosa si è sentito? Anche lì c'è «da riempire». Se non lo ricordi più, il testo regge così. (3) Ti va bene che le tue annotazioni siano citate alla lettera, fra virgolette? (4) Che cosa c'è in `corpus.wav` e in `silenzi.wav`? Se sono già pianti, la frase in apertura della sezione va cambiata. -->
-
 ### Che cosa è passato nel brano
 
 Il repository di *mare-nostrum* nasce il 4 settembre come copia di granulation-studies, con un primo commit che non ne conserva la storia. Gli studi di luglio vengono tolti quel giorno stesso; restano il programma per scriverne di nuovi e il vocabolario. Il brano era però già cominciato: la prima versione che si conserva è del 21 agosto, e ne parla la sezione sul processo.
@@ -51,8 +49,6 @@ Il repository di *mare-nostrum* nasce il 4 settembre come copia di granulation-s
 Il vincolo dei due parametri non è passato. Tutti gli stream del brano dichiarano un'altezza, e in quattordici su sedici la densità non è scritta: la ricava il motore dal fattore di riempimento e dalla durata del grano. Quasi tutti hanno anche `distribution: 1`, cioè grani a intervalli irregolari, la condizione opposta a quella in cui il 30 giugno era emersa l'altezza. Anche i numeri del 5 luglio restano dove sono stati trovati, su un altro file: per il campione del brano le zone d'ombra vanno cercate di nuovo.
 
 Sono passati un modo di ascoltare, in cui un parametro si muove mentre gli altri stanno fermi, e le parole per dire che cosa si sente. *Flutter*, *cresta* e *zona d'ombra* sono del diario di luglio, e il vocabolario del repository del brano le riporta con le stesse definizioni. Il passaggio è avvenuto anche nell'altra direzione: sedici issue di granulation-studies hanno nel titolo «Da mare-nostrum» e vi riportano ciò che è stato aggiunto lavorando al brano.
-
-<!-- TODO(giulio): c'è uno stream del brano che nasce da uno studio preciso? I file non lo dicono. Due casi in particolare: `stream6`, che c'è già nel primo salvataggio del 21 agosto; e `stream24`, con grani di 0,1 ms, cioè circa 5 campioni a 48 kHz, la stessa misura del 29 luglio. È una ripresa voluta o una coincidenza? -->
 
 ## Il brano
 
@@ -199,11 +195,9 @@ Il brano è stato scritto in PGE-ui, l'editor grafico del motore, in cui ogni st
 | 22 ottobre, ore 2:13 | 15 | 655 s |
 | 22 ottobre, ore 23:41 | 16 | 591 s |
 
-Le ultime tre righe sono salvataggi di PGE-ui, all'ora italiana; dei dieci stream dell'8 ottobre due erano in silenzio. In quello delle 2:08 il brano è lungo il triplo di prima. In coda, quando tutto il resto è finito da due minuti e mezzo, ci sono nove stream su nove campioni diversi, e otto hanno ancora i valori che l'editor assegna quando si trascina un campione sulla timeline: grani di 50 millisecondi, fattore di riempimento 2, lettura a velocità normale. A leggerli così, sembrano prove dei materiali. Quattro di quei campioni sono anche, già lavorati, in `stream21`, `stream22`, `stream23` e `stream24`, cioè nel secondo gruppo. Cinque minuti dopo i nove stream in coda non ci sono più.
+Le ultime tre righe sono salvataggi di PGE-ui, all'ora italiana; dei dieci stream dell'8 ottobre due erano in silenzio. In quello delle 2:08 il brano è lungo il triplo di prima. In coda, quando tutto il resto è finito da due minuti e mezzo, ci sono nove stream su nove campioni diversi, e otto hanno ancora i valori che l'editor assegna quando si trascina un campione sulla timeline: grani di 50 millisecondi, fattore di riempimento 2, lettura a velocità normale. Quattro di quei campioni sono anche, già lavorati, in `stream21`, `stream22`, `stream23` e `stream24`, cioè nel secondo gruppo. Cinque minuti dopo i nove stream in coda non ci sono più.
 
 Nel salvataggio della sera è cambiata la disposizione. Il coro, `stream23`, viene anticipato di 142 secondi e dura 153 secondi invece di 79. `stream6` viene tagliato in due: `stream6-2` è il nome che PGE-ui dà alla coda di uno stream tagliato, e la coda è stata poi allontanata di quasi cinque secondi. Prima il coro cominciava quando le tre riprese erano alla fine, ora si sovrappone a tutte e tre.
-
-<!-- TODO(giulio): che cosa cambia nel comporre con PGE-ui, rispetto a scrivere lo YAML a mano o a lavorare nel laboratorio? E due conferme sul 22 ottobre: i nove stream in coda al salvataggio delle 2:08 erano prove dei campioni? Che cosa hai sentito, quella sera, per anticipare il coro e tagliare `stream6`? -->
 
 Due aspetti del lavoro mostrano le scelte del sistema alla prova. Il primo è la riproducibilità. Il seme 1441 sta nel master e vale per tutto il brano, e la realizzazione di ciascuno stream dipende, come nel capitolo 3, dal seme, dall'identificativo dello stream e dal componente stocastico. Lo stream importato ha l'identificativo del nome del suo file, e di qui una conseguenza non ovvia: *rinominare il file cambia il suono*. Un file `risacca.yml` è lo stream `risacca` nel brano e nel laboratorio, e se si rinominasse `stream2.yml` la sua realizzazione sarebbe un'altra. L'autore ha scelto di legare l'identificativo al nome del file perché lo stream suoni uguale nel brano e quando lo si apre da solo nel laboratorio. Lo si verifica su `stream6`: duplicato con un altro identificativo ha un'altra realizzazione, lo stesso materiale con un altro sorteggio. Per avere gli stessi grani, spostati nel tempo, i due stream devono dichiarare lo stesso gruppo (`rng_group`, capitolo 4). Prima del seme dichiarato ogni rendering era una realizzazione diversa: con il seme il brano è riproducibile, ma è diverso da tutti i rendering ascoltati prima, e va riascoltato prima di considerarlo valido. La cache per stream (capitolo 8) vede il seme del master: dopo un cambio di seme si rifanno da soli tutti gli stem.
 
