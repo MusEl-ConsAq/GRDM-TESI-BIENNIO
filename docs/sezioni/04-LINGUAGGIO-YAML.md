@@ -1,6 +1,6 @@
 # Il linguaggio di descrizione degli stream
 
-Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingresso della pipeline, e il motore lo traduce in una lista di grani. Questo ne descrive la grammatica. Dice che forma ha un documento, che forme può assumere un valore e quali due proprietà valgono per il documento intero, il seme e l'importazione di stream da altri file. Il vocabolario, cioè che cosa governa ciascuna chiave, è l'argomento dei capitoli 5 e 6. Il capitolo segue la costruzione: lo stream e i suoi valori predefiniti (sezione 4.1); le forme di un valore, in ordine di ricchezza, cioè l'espressione (4.2), l'envelope (4.3) e la banda di variazione (4.4); poi il seme (4.5) e lo stream come file (4.6). L'ultima sezione raccoglie ciò che il linguaggio lascia passare senza avvertire.
+Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingresso della pipeline, e il motore lo traduce in una lista di grani. Questo ne descrive la grammatica. Dice che forma ha un documento, che forme può assumere un valore e quali due proprietà valgono per il documento intero, il seme e l'importazione di stream da altri file. Il vocabolario, cioè che cosa governa ciascuna chiave, è l'argomento dei capitoli 5 e 6. Il capitolo segue la costruzione: lo stream e i suoi valori predefiniti (sezione 4.1); le forme di un valore, in ordine di ricchezza, cioè l'espressione, che si calcola alla lettura del file oppure a ogni grano (4.2), l'envelope (4.3) e la banda di variazione (4.4); poi il seme (4.5) e lo stream come file (4.6). L'ultima sezione raccoglie ciò che il linguaggio lascia passare senza avvertire.
 
 Non è un manuale: la sintassi completa è nel riferimento del progetto (`docs/reference/yaml.md`). Gli esempi vengono dal paper presentato al XXV CIM [@DeMattia2026Cim] e si rieseguono dalla cartella `esempi/`; le affermazioni sul comportamento del motore sono controllate, una per una, dallo script `esempi/linguaggio/verifica_linguaggio.py`.
 
@@ -86,10 +86,10 @@ pitch:
   ratio: (2**(7/12))        # il rapporto di sette semitoni
 ```
 
-Il motore la valuta alla lettura del file, prima che il resto del programma veda il dato, e il risultato è un numero fisso: l'espressione non è modulabile nel tempo, e a questo serve l'envelope. La valutazione è una sostituzione di testo applicata a ogni valore stringa del documento (`Generator._eval_math_expressions`):
+Il motore la valuta alla lettura del file, prima che il resto del programma veda il dato, e il risultato è un numero fisso: per far variare un valore nel tempo serve l'envelope. La valutazione è una sostituzione di testo applicata alle stringhe del documento (`Generator._eval_math_expressions`):
 
 ```python
-pattern = r'\(([a-zA-Z0-9+\-*/.() ]+)\)'
+pattern = r'\(([a-zA-Z0-9+\-*/.(), ]+)\)'
 ...
 safe_dict = {
     'abs': abs,
@@ -105,7 +105,20 @@ safe_dict = {
 result = eval(expr, {"__builtins__": {}}, safe_dict)
 ```
 
-Un frammento fra parentesi fatto soltanto di cifre, lettere, operatori, punto e spazi si calcola con `eval` in un ambiente senza i `builtins` di Python e con i soli nomi di `safe_dict`; il risultato prende il posto del frammento, e se l'intera stringa diventa un numero il valore è un numero. Il meccanismo ha tre limiti. Il pattern non contiene la virgola, quindi `min`, `max` e `pow`, che vogliono due argomenti, sono nella lista ma non si possono chiamare: restano `abs`, `int`, `float`, le costanti `pi` ed `e` e gli operatori `+ - * / // **`, non il resto della divisione. Un'espressione che non si calcola, poi, non è un errore: il motore stampa un avviso e lascia la stringa com'è. Infine la sostituzione non distingue un valore numerico da un nome, e un file chiamato `voice (1).wav` diventa `voice 1.wav`.
+Un frammento fra parentesi fatto soltanto di cifre, lettere, operatori, punto, virgola e spazi si calcola con `eval` in un ambiente senza i `builtins` di Python e con i soli nomi di `safe_dict`; il risultato prende il posto del frammento, e se l'intera stringa diventa un numero il valore è un numero. Si possono usare gli operatori `+ - * / // **`, le costanti `pi` ed `e` e le sei funzioni della lista: `(max(3, 7))` vale 7, `(pow(2, 3))` vale 8.
+
+Il meccanismo ha tre limiti. Il primo è che un'espressione che non si calcola non è, qui, un errore: di `(1/0)` il motore stampa un avviso e lascia la stringa com'è, e anche `(7%2)` resta una stringa, senza avviso, perché il resto della divisione non è fra i caratteri del pattern. A fermare lo stream è di norma il campo che la riceve e voleva un numero. Il secondo è che la sostituzione non distingue un valore numerico da un nome, e un file chiamato `voice (1).wav` diventa `voice 1.wav`. Il terzo è che si valuta soltanto ciò che sta fra parentesi, e di `(10/2)/10` si calcolerebbe la prima metà. Questo caso il motore lo riconosce e si ferma al caricamento, con un errore che nomina il campo e propone la grafia intera, `((10/2)/10)`.
+
+Le espressioni sono di due specie. Quelle viste finora si calcolano una volta sola, alla lettura. Quelle che nominano una mappa caotica dichiarata nello stream, oppure il tempo `t`, si calcolano a ogni grano.
+
+```yaml
+maps:
+  m1: {type: logistic, r: 3.5}
+grain:
+  duration: (0.02 + 0.08*m1)
+```
+
+Qui le durate dei grani percorrono in ciclo quattro valori: 86, 60, 90 e 51 millisecondi. Con la stessa grafia è un altro linguaggio: ha un interprete proprio (`expressions/expression.py`), che non usa `eval` e conosce altre funzioni, fra cui `sin`, `sqrt` e `clip`. Queste espressioni valgono sul valore base di quindici campi, elencati nel riferimento (fra gli altri `volume`, `pan`, `grain.duration`, `density` e le unità di `pitch`), e non sulle bande della sezione 4.4. In quei campi passa all'interprete anche un'espressione senza mappe che la lettura non sa calcolare: `volume: (sin(1))` vale 0,84 dB. Che cos'è una mappa caotica, come avanza e che cosa può governare lo dice il capitolo 7.
 
 ## Envelope: forme, interpolazioni e time mode
 
@@ -273,7 +286,7 @@ return min(max(self._rng.gauss(mu, sigma), lo), hi)
 
 `SIGMA_DIVISOR` vale 6, dunque la deviazione standard è un sesto della larghezza e i bordi della banda cadono a tre sigma dalla media. La piccola coda che li supererebbe, circa lo 0,27% dei valori, è appiattita sull'estremo. Nessun valore esce dalla banda dichiarata.
 
-Centro e larghezza sono due valori come tutti gli altri, e ciascuno può essere un numero o un envelope. Quando lo sono entrambi la banda è un'area che si apre e si chiude nel tempo: è la maschera di tendenza, nella forma in cui la descrive Truax [@Truax1988, p. 17], scritta in testo.
+Centro e larghezza sono due valori come tutti gli altri, e ciascuno può essere un numero o un envelope; il centro può essere anche un'espressione calcolata a ogni grano (sezione 4.2). Quando sono entrambi envelope la banda è un'area che si apre e si chiude nel tempo: è la maschera di tendenza, nella forma in cui la descrive Truax [@Truax1988, p. 17], scritta in testo.
 
 ```yaml
 grain:
@@ -317,7 +330,7 @@ Il seme governa la generazione e non il rendering. I tre renderer ricevono la st
 
 ## Stream come file
 
-Questa sezione descrive il ramo principale del motore: `file:` è successivo alla versione 9.1.0 descritta nel capitolo 3, e non è ancora in una versione rilasciata.
+La chiave `file:`, come le mappe caotiche, è successiva alla versione 9.1.0 e non è ancora in una versione rilasciata. <!-- TODO(giulio): in quale release escono `file:` e le mappe caotiche? Quando c'è, questa frase la nomina o si toglie. -->
 
 Una voce della lista `streams` può essere un riferimento a un altro documento YAML, invece di uno stream scritto per intero. Il documento importato è un file a sé, tipicamente quello di un laboratorio, che si apre e si rende anche da solo. Il documento del brano, il *master*, ne decide soltanto il piazzamento.
 
@@ -369,8 +382,13 @@ L'importazione è la prima cosa che il motore fa dopo aver letto il master, e le
 raw_data = self._read_document(self.yaml_path)
 raw_data, importati = resolve_stream_files(
     raw_data, self.yaml_path, self._read_document)
-self.data = self._eval_math_expressions(raw_data)
+riparato = shelter_expressions(raw_data)
+self._reject_half_evaluated(riparato, importati)
+self.data = unshelter_expressions(
+    self._eval_math_expressions(riparato))
 ```
+
+Le righe dopo l'importazione sono il meccanismo della sezione 4.2: si mettono al riparo le espressioni da calcolare a ogni grano, si rifiutano quelle scritte per metà fuori dalle parentesi, si valutano le altre.
 
 Da lì in poi il motore vede una lista di stream come se fossero stati scritti nel master. La cache degli stem lo tratta di conseguenza: il suo fingerprint è quello dello stream risolto, quindi spostare uno stream dal master a un file non lo rende da rifare, e modificare il file importato rifà quello stream e nessun altro.
 
@@ -389,7 +407,9 @@ Il linguaggio è permissivo: la notazione differenziale rende comoda la scrittur
 | una chiave che non conosce (`desnity`, `grain: {duraton: 0.2}`, un `bpm` in testa al file) | la ignora, senza avviso |
 | `time_mode: normalised` | lo legge come `absolute`, senza avviso |
 | `time_mode` nel dizionario di `density` | lo ignora, senza avviso |
-| un'espressione che non si calcola | stampa un avviso e lascia la stringa |
-| `distribution_mode: gausian`, `range_anchor: max`, `density: -5` | si ferma con un errore |
+| un'espressione che non si calcola | stampa un avviso e lascia la stringa; l'errore arriva di norma dal campo che la riceve |
+| `volume: (1/0)` | stampa l'avviso e porta il volume al massimo, 12 dB |
+| `volume: (100*m1)`, dove `m1` è una mappa caotica | taglia il volume a 12 dB, grano per grano |
+| `distribution_mode: gausian`, `range_anchor: max`, `density: -5`, `volume: (10/2)/10`, una chiave sconosciuta dentro una mappa caotica | si ferma con un errore |
 
-Il confine fra i due comportamenti passa per ciascuna chiave: un valore sbagliato di `distribution_mode` o `range_anchor` è un errore, uno di `time_mode` no, e un numero fuori dai limiti del parametro è un errore alla costruzione dello stream, prima di ogni grano (sezione 3.1). Il motore non conosce, quando legge, l'insieme delle chiavi valide, e chi scrive a mano ha due guardie fuori da lui: il completamento delle chiavi del language server (capitolo 10) e la MAP, che a rendering fatto mostra ciò che è uscito davvero (capitolo 9). Una chiave scritta male si riconosce nella MAP perché l'effetto atteso non c'è.
+Il confine fra i due comportamenti passa per ciascuna chiave: un valore sbagliato di `distribution_mode` o `range_anchor` è un errore, uno di `time_mode` no, e un numero fuori dai limiti del parametro è un errore alla costruzione dello stream, prima di ogni grano (sezione 3.1). Fa eccezione l'espressione calcolata a ogni grano, che alla costruzione non ha ancora un valore: `volume: 100` è un errore, `volume: (100*m1)` no. Il motore non conosce, quando legge, l'insieme delle chiavi valide, salvo dentro `maps:` e accanto a `file:`, e chi scrive a mano ha due guardie fuori da lui: il completamento delle chiavi del language server (capitolo 10) e la MAP, che a rendering fatto mostra ciò che è uscito davvero (capitolo 9). Una chiave scritta male si riconosce nella MAP perché l'effetto atteso non c'è.
