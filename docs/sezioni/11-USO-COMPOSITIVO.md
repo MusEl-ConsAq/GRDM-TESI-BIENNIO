@@ -14,7 +14,7 @@ La figura mostra due cose che gli esempi singoli non mostravano. La prima è la 
 
 ## Prima del brano: due parametri e un diario
 
-Prima di *mare-nostrum* c'è granulation-studies, un repository aperto il 23 giugno 2026. Contiene studi sulla grana e un diario di ascolto di undici file, dal 30 giugno al 30 luglio (cartella `studies/ascolto`, al commit `e5d0ec7`). I file sorgente sono quasi sempre due, `corpus.wav` e `silenzi.wav`, e nessuno dei due è fra i nove campioni del brano. In `silenzi.wav` l'autore dice a bassa voce la parola *silenzi*. <!-- TODO(giulio): e in `corpus.wav`, che cosa c'è? --> Non tutte le pagine del diario raccontano un ascolto. Quella del 1° luglio si dichiara «senza ascolto», quella del 9 descrive uno studio non ancora reso, quella del 21 ha soltanto il titolo. Le parole fra virgolette, in questa sezione, vengono dal diario.
+Prima di *mare-nostrum* c'è granulation-studies, un repository aperto il 23 giugno 2026. Contiene studi sulla grana e un diario di ascolto di undici file, dal 30 giugno al 30 luglio (cartella `studies/ascolto`, al commit `e5d0ec7`). I file sorgente sono quasi sempre due, `corpus.wav` e `silenzi.wav`, e nessuno dei due è fra i nove campioni del brano. Il primo è la voce registrata degli esempi di questa tesi, sotto un altro nome; nel secondo l'autore dice a bassa voce la parola *silenzi*. Non tutte le pagine del diario raccontano un ascolto. Quella del 1° luglio si dichiara «senza ascolto», quella del 9 descrive uno studio non ancora reso, quella del 21 ha soltanto il titolo. Le parole fra virgolette, in questa sezione, vengono dal diario.
 
 ### Il vincolo
 
