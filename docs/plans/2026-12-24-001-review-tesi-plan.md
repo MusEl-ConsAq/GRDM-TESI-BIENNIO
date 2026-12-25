@@ -229,10 +229,10 @@ Titolo proposto: «La memoria fra i grani: le mappe caotiche». Il testo dice se
 
 **7.2 I precedenti.** In quest'ordine, ognuno per una sola ragione:
 1. May 1976, che cosa fa la mappa logistica: punto fisso, cicli di 2, 4, 8, caos dopo 3,57.
-2. Di Scipio 1990 e 1991: con migliaia di grani servono mezzi di controllo, e la risposta può essere un sistema non lineare invece della statistica (1991, p. 344); $x_n$ riscalato sul numero dei campioni sceglie il primo campione del grano (pp. 344-345).
+2. Di Scipio 1990 e 1991: con migliaia di grani servono mezzi di controllo, e la risposta può essere un sistema non lineare invece della statistica (1991, p. 344); $x_n$ riscalato sul numero dei campioni sceglie il primo campione del grano (p. 344).
 3. Truax 1990 (ICMC): a ogni grano un passo della mappa. È anche l'autore dell'obiezione di 7.7.
 4. Di Scipio e Tisato 1993: quattro equazioni caotiche fra le sette leggi del puntatore. È il precedente più diretto di `pointer.position`.
-5. Rizzuti 2006: tutti i parametri del grano dalla mappa logistica, al posto dei numeri casuali.
+5. Rizzuti 2006: ampiezza, durata, attacco e frequenze del grano dalla mappa logistica, al posto dei numeri casuali. È un riassunto esteso di due pagine.
 6. Di Scipio 1999 e 2001: la funzione iterata genera i campioni. È un'altra posizione del caos, e da lì viene il modo `iterate`.
 7. Di Scipio 2002: la sintesi granulare non ha una dinamica propria, la deve fornire chi scrive i controlli. È l'argomento che spiega perché in PGE le mappe stanno nel controllo.
 
@@ -393,7 +393,7 @@ Da aggiungere:
 | Chiave proposta | Riferimento | A quale affermazione serve |
 |---|---|---|
 | `May1976` | May, «Simple mathematical models with very complicated dynamics», *Nature* 261, 1976, pp. 459-467 | come si comporta la mappa logistica (7.2) |
-| `DiScipio1990icmc` | Di Scipio, «Composition by Exploration of Non-Linear Dynamic Systems», ICMC, Glasgow, 1990, **pagine da verificare** | primo uso delle mappe nella granulazione (2, 7.2) |
+| `DiScipio1990icmc` | Di Scipio, «Composition by Exploration of Non-Linear Dynamic Systems», ICMC, Glasgow, 1990, pp. 324-327 | uso delle mappe nella granulazione (2, 7.2); non «primo»: Truax presenta un metodo simile nella stessa sede (Di Scipio 2001, p. 249) |
 | `Truax1990icmc` | Truax, «Chaotic Non-linear Systems and Digital Synthesis: An Exploratory Study», ICMC, Glasgow, 1990, pp. 100-103 | un passo per grano; l'obiezione sul caso (2, 7.2, 7.7) |
 | `Bidlack1992` | Bidlack, «Chaotic Systems as Simple (but Complex) Compositional Algorithms», *CMJ* 16(3), 1992, pp. 33-47 | arrotondamenti e riproducibilità (7.8) |
 | `DiScipio1999dafx` | Di Scipio, «Synthesis of Environmental Sound Textures by Iterated Nonlinear Functions», DAFx99, Trondheim, 1999 | $\sin(rx)$ iterata e il modo `iterate` (7.2, 7.4) |
@@ -402,7 +402,7 @@ Da aggiungere:
 | `Dabby1996` | Dabby, «Musical variations from a chaotic mapping», *Chaos* 6(2), 1996, pp. 95-107 | un'orbita che indicizza elementi già esistenti (13) |
 | `Schwarz2006` | Schwarz, «Concatenative Sound Synthesis: The Early Years», *JNMR* 35(1), 2006, pp. 3-22 | corpus, unità, selezione (13) |
 
-Già presenti e da citare: `DiScipioTisato1993cim`, `DiScipio1991cim`, `Rizzuti2006`. A `Rizzuti2006` mancano le pagine. `DeMattia2026Pge` si aggiorna con la release nuova.
+Già presenti e da citare: `DiScipioTisato1993cim`, `DiScipio1991cim`, `Rizzuti2006`. `Rizzuti2006` resta senza pagine: gli atti del XVI CIM non sono numerati. `DeMattia2026Pge` si aggiorna con la release nuova.
 
 Da non aggiungere, salvo decisione diversa: Mayer-Kress e altri 1993 e Slater 1998 riguardano il caos come oscillatore, che PGE non fa. Truax 2008 dipende da D11.
 

@@ -47,13 +47,12 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Pronto a partire
 
-- [ ] Blocco 2, #8: bibliografia sul caos.
+- [ ] Blocco 5, #11: il capitolo 7. I blocchi 2 e 4 sono fatti: può partire. I passi delle fonti, con le pagine, sono nella pull request che chiude la #8. Il file `07-MAPPE-CAOTICHE.md` c'è già, con il titolo proposto dal piano e un capoverso di apertura.
 - [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
 - [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
-- [ ] Blocco 5, #11: il capitolo 7. Dopo il blocco 2: il 4 è fatto. Il file `07-MAPPE-CAOTICHE.md` c'è già, con il titolo proposto dal piano e un capoverso di apertura.
 - [ ] Blocco 8, granulation-studies 103: studio d'ascolto. Il blocco 4 è fatto: serve l'ok di Giulio. Il confronto fra mappa e sequenza rimescolata si fa con `r` fermo.
 - [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
@@ -65,6 +64,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
 - PythonGranularEngine, issue 319 (un'espressione costante fuori limite, come `(1/0)`, si taglia invece di dare un errore): se viene corretta prima della consegna cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`.
 - Capitolo 10, blocco 6: PGE ha ora anche il registro di ciò che legge PGE-ls (`tests/test_downstream_surface_pge_ls.py`), e il capitolo nomina soltanto quello di PGE-ui.
+- Capitolo 7: di Di Scipio 1990 il PDF è una ricomposizione senza i numeri di pagina degli atti. Una citazione letterale si dà con il titolo della sezione, oppure si cerca la pagina sull'originale.
 - Capitolo 7: le autocorrelazioni di partenza si prendono da `verifica_mappe.py`, non dal documento di PGE, che non dice durata e seme. L'intervallo 53-191 ms vale per 12 secondi.
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
@@ -73,6 +73,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 2, #8. Nove voci nuove nel `.bib`, controllate sui PDF; `DiScipio1991cim` finisce a p. 350 e non 349; `Rizzuti2006` e `DiScipio1999dafx` restano senza pagine, perché i PDF non sono numerati. Quattro punti del piano corretti (sezioni 6.1 e 8).
 - [x] 25 dicembre: blocco 4, #10. `verifica_mappe.py` e `rimescola.py` in `esempi/mappe-caotiche/`; tre punti del piano corretti (sezioni 6.1 e 7).
 - [x] 25 dicembre: blocco 3, #9. I capitoli 3, 4 e la prima metà del 10 descrivono `ace4ce8`; gli otto script passano; nella figura delle dipendenze ci sono `maps` ed `expressions`.
 - [x] 24 dicembre: piano della review, unito (pull request 4).
