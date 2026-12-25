@@ -14,7 +14,9 @@ A chi compone manca così una specie di istruzione. Si può chiedere una nuvola 
 
 Una mappa caotica scrive una relazione del genere con una formula, che dal valore di un grano ricava quello del grano dopo. Nello stream si dichiarano la formula e un parametro, $r$, che sposta il risultato dalla ripetizione al disordine. Se per esempio le attese fra i grani seguono la mappa logistica, descritta fra poco, con $r = 3{,}9$ e valori scritti fra 20 e 200 millisecondi, dopo ogni attesa più lunga di 180 ms ne viene una più corta di 90. In 20 secondi succede 42 volte su 42. Nello stream non lo dice nessuna riga: è una conseguenza della formula.
 
-<!-- TODO(giulio): perché hai voluto le mappe caotiche in PGE? Che cosa non riuscivi a ottenere con le bande e con `distribution`? C'è un legame con il tuo repository del 28 gennaio 2025 su Di Scipio 1990 (`composition_by_exploration_of_nonlinear_dynamic_systems`), di quasi undici mesi precedente a PGE? -->
+Le ho volute perché mi interessavano i comportamenti emergenti del caos organizzato, e perché cercavo metodi nuovi per guidare la posizione di lettura nel buffer e la generazione degli onset dei grani. Le due chiavi nate con le mappe caotiche, `pointer.position` e `grain.iot`, agiscono proprio lì e sono descritte più avanti.
+
+<!-- TODO(giulio): c'è un legame con il tuo repository del 28 gennaio 2025 su Di Scipio 1990 (`composition_by_exploration_of_nonlinear_dynamic_systems`), di quasi undici mesi precedente a PGE? Se c'è, si aggiunge qui. -->
 
 ## I precedenti
 

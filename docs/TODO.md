@@ -38,13 +38,12 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - [ ] Frontespizio: il modello ha una riga «(indirizzo compositivo)». Serve anche qui? Se sì, si scrive in `metadata.yaml`, campo `indirizzo`.
 - [ ] Frontespizio: l'e-mail nel piè di pagina è `sprotocollo@consaq.it`, copiata dal modello. È un refuso?
-- [ ] Perché ha voluto le mappe caotiche.
 - [ ] Che cosa cambia nel comporre con PGE-ui.
 - [ ] Se `stream6` è nato da uno studio preciso.
 - [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
-- [ ] Capitolo 7, due domande nel testo: perché le mappe caotiche (sezione 7.1) e che cosa si sente nelle tre coppie (sezione 7.7). Sono le stesse voci di questa lista: la risposta va nel punto segnato.
+- [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## Pronto a partire
@@ -74,6 +73,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 25 dicembre: Giulio ha detto perché ha voluto le mappe caotiche. È nel capitolo 7, in fondo alla sezione 7.1.
 - [x] 25 dicembre: blocco 5, #11. Il capitolo 7 in otto sezioni, con sei figure, e i ritocchi ai capitoli 2, 5, 6, 8 e 9. `verifica_mappe.py` controlla anche le tre coppie a `r` fermo e genera i listati del capitolo. Due punti del piano completati (sezione 6.1).
 - [x] 25 dicembre: blocco 8, granulation-studies 103. Studi `caos_logistica` e `caos_logistica_rimescolata`, a `r` 3,5, 3,57 e 3,9, con il motore a `ace4ce8`. L'ascolto è di Giulio.
 - [x] 25 dicembre: blocco 2, #8. Nove voci nuove nel `.bib`, controllate sui PDF; `DiScipio1991cim` finisce a p. 350 e non 349; `Rizzuti2006` e `DiScipio1999dafx` restano senza pagine, perché i PDF non sono numerati. Quattro punti del piano corretti (sezioni 6.1 e 8).
