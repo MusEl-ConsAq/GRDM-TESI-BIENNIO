@@ -1,0 +1,102 @@
+% Figura dell'ecosistema: sette repository, un lavoro solo.
+% Le frecce vanno da chi è letto a chi legge: un cambiamento viaggia nel loro verso.
+% I commit sulle frecce sono quelli dei sottomoduli al 25 dicembre 2026; li controlla
+% esempi/ecosistema/verifica_ecosistema.py.
+% Compilare con XeLaTeX (font Liberation, come il documento):
+%   xelatex -output-directory=/tmp/ecosistema ecosistema.tex && cp /tmp/ecosistema/ecosistema.pdf ../../docs/images/
+\documentclass[10pt,border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}[Scale=MatchLowercase]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\definecolor{ink}{gray}{0.08}
+
+\tikzset{
+  every node/.style={font=\small, text=ink},
+  box/.style={rectangle, rounded corners=2pt, draw=ink, line width=0.5pt,
+              fill=white, align=center, inner sep=3pt,
+              minimum width=4.2cm, minimum height=1.5cm},
+  motore/.style={box, line width=1.1pt, fill=black!14, minimum width=5.4cm,
+                 minimum height=1.7cm},
+  etichetta/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+  % i quattro modi di dipendere, distinti dal tratto e non dal colore
+  fermo/.style={-{Stealth[length=6.5pt]}, line width=1.6pt, draw=ink},
+  vivo/.style={-{Stealth[length=7pt, width=7pt]}, line width=0.6pt, draw=ink,
+               double=white, double distance=1.8pt},
+  copia/.style={-{Stealth[length=5.5pt]}, line width=0.9pt, draw=ink, dash pattern=on 5pt off 3pt},
+  origine/.style={-{Stealth[length=5.5pt]}, line width=1.1pt, draw=ink, dash pattern=on 0.8pt off 2.2pt},
+  script/.style={-{Stealth[length=4.5pt]}, line width=0.5pt, draw=black!60}
+}
+% nome in grassetto e che cosa fa, su due righe (un gruppo non può contenere il \\ di TikZ)
+\newcommand{\repo}[3]{\textbf{#1}\\[1pt]\footnotesize #2\\[-1pt]\footnotesize #3}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% --- il riquadro: i sette repository ----------------------------------------
+\draw[line width=0.5pt, draw=black!55, rounded corners=4pt, fill=black!3]
+      (-2.45,-9.05) rectangle (13.95,1.55);
+\node[anchor=west, font=\footnotesize\bfseries] at (-2.25,1.2)
+      {Sette repository, un lavoro solo};
+
+% --- gli strumenti per scrivere ---------------------------------------------
+\node[box] (glls) at (0,   -0.1) {\repo{gl-ls}{controlla gli studi}{mentre si scrivono}};
+\node[box] (pgels) at (5.6,-0.1) {\repo{PGE-ls}{controlla lo YAML del motore}{mentre si scrive}};
+\node[box] (pgeui) at (11.2,-0.1) {\repo{PGE-ui}{l'editor grafico, dove}{il brano è stato scritto}};
+
+% --- il motore --------------------------------------------------------------
+\node[motore] (pge) at (5.6,-3.9) {\repo{PythonGranularEngine}{il motore: dallo YAML}{ai grani, dai grani al suono}};
+
+% --- chi lo usa per fare musica o per raccontarlo ---------------------------
+\node[box] (gs) at (0,   -7.8) {\repo{granulation-studies}{gli studi}{e il diario d'ascolto}};
+\node[box] (mn) at (5.6, -7.8) {\repo{mare-nostrum}{il brano}{e il suo laboratorio}};
+\node[box] (cim) at (11.2,-7.8) {\repo{\footnotesize cim2026-granular-engine-paper}{il paper per il CIM}{e i suoi esempi}};
+
+% --- la tesi, fuori dal riquadro --------------------------------------------
+\node[box, minimum width=8.2cm, minimum height=1.1cm] (tesi) at (7.5,-10.6)
+      {\textbf{questa tesi}\\[1pt]\footnotesize ricontrolla con gli script ciò che dice del motore e del brano};
+
+% --- sottomodulo fermo a un commit --------------------------------------------
+\draw[fermo] ([yshift=-0.4cm]pge.west) -| ([xshift=1.1cm]gs.north);
+\draw[fermo] ([xshift=-0.6cm]pge.south) -- ([xshift=-0.6cm]mn.north);
+\draw[fermo] ([yshift=-0.4cm]pge.east) -| (cim.north);
+\node[etichetta] at (1.1,-5.75) {\texttt{ace4ce8}\\12 novembre};
+\node[etichetta] at (5.0,-5.75) {\texttt{1188dbc}\\13 ottobre};
+\node[etichetta] at (11.2,-5.75) {\texttt{38459d1}\\27 settembre};
+
+% --- lettura dal vivo, con test ---------------------------------------------
+\draw[vivo] (pge.north) -- (pgels.south);
+\draw[vivo] ([yshift=0.4cm]pge.east) -| (pgeui.south);
+\node[etichetta] at (5.6,-1.95) {con una copia di riserva};
+
+% --- copia a mano -----------------------------------------------------------
+\draw[copia] ([yshift=0.4cm]pge.west) -| ([xshift=1.1cm]glls.south);
+\draw[copia] ([xshift=-1.1cm]gs.north) -- ([xshift=-1.1cm]glls.south);
+
+% --- origine senza storia comune, e ciò che torna indietro ------------------
+\draw[origine] ([yshift=0.2cm]gs.east) -- ([yshift=0.2cm]mn.west);
+\draw[origine] ([yshift=-0.2cm]mn.west) -- ([yshift=-0.2cm]gs.east);
+\node[etichetta, fill=none] at (2.8,-7.2) {copia del\\4 settembre};
+\node[etichetta, fill=none] at (2.8,-8.4) {16 issue\\di ritorno};
+
+% --- la tesi legge ----------------------------------------------------------
+\draw[script] ([xshift=2.45cm]pge.south) -- ([xshift=0.55cm]tesi.north);
+\draw[script] (mn.south) -- ([xshift=-1.9cm]tesi.north);
+
+% --- legenda ----------------------------------------------------------------
+\begin{scope}[shift={(-2.3,-12.6)}, every node/.append style={font=\scriptsize, anchor=west}]
+  \node[font=\scriptsize\itshape] at (-0.12,0.65) {La freccia va da chi è letto a chi legge: un cambiamento viaggia nel suo verso.};
+  \draw[fermo]   (0,0) -- (1.2,0);       \node at (1.3,0) {sottomodulo: fermo a un commit finché non lo si sposta};
+  \draw[vivo]    (0,-0.6) -- (1.2,-0.6); \node at (1.3,-0.6) {lettura dal vivo: i test interrogano il motore};
+  \draw[copia]   (8.6,0) -- (9.8,0);     \node at (9.9,0) {copia a mano: cambia solo se la si riscrive};
+  \draw[origine] (8.6,-0.6) -- (9.8,-0.6); \node at (9.9,-0.6) {origine senza storia comune};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
