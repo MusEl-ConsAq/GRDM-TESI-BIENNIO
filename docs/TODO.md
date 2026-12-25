@@ -47,16 +47,15 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Pronto a partire
 
-- [ ] Blocco 1, #7: rinumerazione dei capitoli. Sblocca il 3 e il 7.
 - [ ] Blocco 2, #8: bibliografia sul caos.
+- [ ] Blocco 3, #9: il motore nuovo nei capitoli 3, 4 e 10.
 - [ ] Blocco 4, #10: verifiche delle mappe caotiche e sequenza rimescolata. Esempi e figure ci sono già.
+- [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
 
 ## In attesa
 
-- [ ] Blocco 3, #9: il motore nuovo nei capitoli 3, 4 e 10. Dopo il blocco 1.
-- [ ] Blocco 5, #11: il capitolo 7. Dopo i blocchi 1, 2 e 4.
+- [ ] Blocco 5, #11: il capitolo 7. Dopo i blocchi 2 e 4. Il file `07-MAPPE-CAOTICHE.md` c'è già, con il titolo proposto dal piano e un capoverso di apertura.
 - [ ] Blocco 6, #12: la figura dell'ecosistema e il capitolo 10. Dopo il blocco 3.
-- [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui. Dopo il blocco 1.
 - [ ] Blocco 8, granulation-studies 103: studio d'ascolto. Dopo il blocco 4 e l'ok di Giulio.
 - [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
@@ -66,6 +65,8 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
+- Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
+- Ogni volta che si aggiunge o si sposta un capitolo o una sezione: `python3 esempi/struttura/verifica_rimandi.py`, e poi leggere l'elenco.
 
 ## Fatto
 
@@ -73,6 +74,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - [x] 24 dicembre: frontespizio come il modello, con i dati di Giulio, unito (pull request 5).
 - [x] 24 dicembre: piano approvato, undici issue esecutive aperte.
 - [x] 24 dicembre: tre esempi con la mappa logistica e le figure di tutte le mappe del catalogo.
+- [x] 24 dicembre: blocco 1, #7. Capitoli rinumerati, rimandi spostati e letti, «tesina» diventa «tesi».
 - [x] Deciso: un capitolo nuovo per le mappe caotiche (D6), con quegli esempi e quelle figure (D2).
 - [x] Deciso: più file per stream e granulazione dentro il grano restano sviluppi futuri (D4). Piani d'azione e prompt sono nelle issue 317 e 318 di PythonGranularEngine.
 - [x] Deciso: esperienze di PGE-ui e granulation-studies nel capitolo sull'uso compositivo (D8).

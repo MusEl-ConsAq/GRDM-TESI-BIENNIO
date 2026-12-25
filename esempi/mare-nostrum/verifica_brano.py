@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verifica le cifre del capitolo 10 sul brano *mare-nostrum*.
+"""Verifica le cifre del capitolo 11 sul brano *mare-nostrum*.
 
 Uso:  python esempi/mare-nostrum/verifica_brano.py [../mare-nostrum/configs/mare-nostrum.yml]
 
@@ -25,7 +25,7 @@ test del brano). Ogni sezione controlla una parte del capitolo:
   6. i grani di ogni stream, sul motore vero, e le densita' che ne vengono;
   7. la realizzazione dipende dall'identificativo, e con `rng_group` no;
   8. la tabella del capitolo coincide con i dati;
-  9. il modello di costo del capitolo 7 applicato al brano;
+  9. il modello di costo del capitolo 8 applicato al brano;
  10. la regola «un file per stream» del repository del brano.
 """
 import contextlib
@@ -58,7 +58,7 @@ sys.path.insert(0, str(AQUI))
 
 from disposizione import (codice, leggi, stream_del_master, tratti_vuoti, valori)  # noqa: E402
 
-CAPITOLO = REPO / "docs" / "sezioni" / "10-USO-COMPOSITIVO.md"
+CAPITOLO = REPO / "docs" / "sezioni" / "11-USO-COMPOSITIVO.md"
 
 # I grani che il motore produce con il seme dichiarato, uno stream alla volta
 # (la colonna «Grani» della tabella del capitolo).
@@ -537,7 +537,7 @@ def costo():
     fine_brano = max(fine(s) for s in ss)
     secondi = 34e-6 * TOTALE_BRANO + 1.4e-3 * fine_brano
     assert 300 < secondi < 360  # «poco piu' di cinque minuti»
-    ok(f"modello di costo del capitolo 7 (34 us per grano, 1,4 ms per secondo di uscita): "
+    ok(f"modello di costo del capitolo 8 (34 us per grano, 1,4 ms per secondo di uscita): "
        f"{secondi / 60:.1f} minuti a un processo solo")
 
 

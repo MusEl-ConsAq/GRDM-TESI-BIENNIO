@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disegna la disposizione degli stream di mare-nostrum (capitolo 10).
+"""Disegna la disposizione degli stream di mare-nostrum (capitolo 11).
 
 Uso:  python esempi/mare-nostrum/disposizione.py [../mare-nostrum/configs/mare-nostrum.yml]
 
