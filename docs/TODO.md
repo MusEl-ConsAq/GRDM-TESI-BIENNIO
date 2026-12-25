@@ -41,15 +41,12 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
+- [ ] Capitolo 10, una domanda nel testo: perché repository separati e non uno solo? La risposta va nel punto segnato.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
-
-## Pronto a partire
-
-- [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
-- [ ] Blocco 9, #14: congelamento. Dopo il blocco 6, con la release di PGE e il brano definitivo.
+- [ ] Blocco 9, #14: congelamento. Con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
 - [ ] Blocco 11, #16: rilettura. Per ultimo.
 
@@ -58,20 +55,23 @@ Non scriverne nella tesi come se fossero cose finite.
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
 - Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4, 7 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
 - PythonGranularEngine, issue 319: corretta il 25 dicembre (`b12a30b`). Un'espressione costante fuori limite, come `(1/0)`, ora è un errore al caricamento. La tesi descrive ancora `ace4ce8`, che la taglia: quando passa alla release nuova (blocco 9) cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`. Fino ad allora `verifica_linguaggio.py` si ferma su `main` di PGE: si lancia con `PGE_DIR` su un clone a `ace4ce8`. Gli script dei capitoli 2, 5, 6 e 7 passano su tutti e due.
-- Capitolo 10, blocco 6: PGE ha ora anche il registro di ciò che legge PGE-ls (`tests/test_downstream_surface_pge_ls.py`), e il capitolo nomina soltanto quello di PGE-ui.
+- Capitolo 10, seconda metà, e figura dell'ecosistema: `verifica_ecosistema.py --github`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura ci sono i commit), se si unisce la pull request 80 di PGE-ls o se si chiude la issue 51 di gl-ls: allora si riscrivono la fine del caso delle mappe caotiche o quella del caso della densità. Con la release nuova (blocco 9) cambiano anche i commit della figura.
+- Blocco 10: la figura `docs/images/ecosistema.pdf` è pronta e non è ancora nel testo. Due commenti segnano i punti, nell'introduzione e nel capitolo 10. L'introduzione dice ancora che il capitolo 10 racconta «il metodo di sviluppo [...] e il language server PGE-ls».
 - Capitolo 7: Di Scipio 1990 è citato con il titolo della sezione, perché il PDF è una ricomposizione senza i numeri di pagina degli atti. Se si trova l'originale, si mette la pagina.
 - Capitolo 7: se una mappa caotica entra in *mare-nostrum*, cambia la prima frase della sezione 7.8. Dopo l'ascolto delle tre coppie cambia la fine della 7.7.
 - Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
-- PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
-- gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
+- PGE-ls, pull request 80 (mappe caotiche): ancora aperta il 25 dicembre.
+- gl-ls, issue 51 (tetto della densità): ancora aperta il 25 dicembre.
+- granulation-studies, issue 100 (i sei test sul vecchio tetto): il codice è a posto da ottobre, la issue è ancora aperta.
 - Capitolo 11: ogni volta che si tocca una citazione dal diario o la storia del master, `verifica_storia.py`. Le citazioni nuove vanno aggiunte al suo elenco.
 - Capitolo 11, blocco 9: se il brano cambia, si ricontrolla anche «Che cosa è passato nel brano» (quattordici stream su sedici) e il primo gruppo confrontato con il 21 agosto.
 - Conclusioni, blocco 10: la riga 11 dice che il laboratorio ha una sola sessione di ascolto documentata. Vale per il diario del brano: quello di granulation-studies ora è nel capitolo 11. La riga 27 presenta PGE-ui come se il brano non fosse stato scritto lì.
-- Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
+- Introduzione, riga 53: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
 - Ogni volta che si aggiunge o si sposta un capitolo o una sezione: `python3 esempi/struttura/verifica_rimandi.py`, e poi leggere l'elenco.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 6, #12. La figura dell'ecosistema e la seconda metà del capitolo 10, che ora si chiama «Metodo ed ecosistema». `verifica_ecosistema.py` riesegue le diagnosi citate e controlla commit, date e stato delle pull request. Quattro punti del piano corretti (sezione 6.3).
 - [x] 25 dicembre: risposte di Giulio sul capitolo 11. Che cosa cambia con PGE-ui (G3), che cosa si è sentito il 29 e il 30 luglio (G4) e l'origine di `stream6` e `stream24` (G9): non lo sa o non lo ricorda, e la tesi non ne parla. In `silenzi.wav` c'è la sua voce che dice a bassa voce «silenzi»; `corpus.wav`, sul suo computer, è un collegamento a `refs/voice.wav` di PGE, la voce degli esempi.
 - [x] 25 dicembre: blocco 7, #13. Nel capitolo 11 la sezione «Prima del brano» sugli ascolti di luglio, il lessico riportato a granulation-studies e la storia del brano in PGE-ui. `verifica_storia.py` controlla le citazioni e i commit. Un punto del piano corretto: il brano comincia il 21 agosto, e `stream6` c'era già (sezioni 6.2 e 9).
 - [x] 25 dicembre: Giulio ha detto perché ha voluto le mappe caotiche. È nel capitolo 7, in fondo alla sezione 7.1.
