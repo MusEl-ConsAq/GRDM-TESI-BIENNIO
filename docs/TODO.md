@@ -43,6 +43,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Se `stream6` è nato da uno studio preciso.
 - [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito.
 - [ ] Il brano riascoltato con il seme 1441.
+- [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## Pronto a partire
@@ -53,7 +54,6 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## In attesa
 
-- [ ] Blocco 8, granulation-studies 103: studio d'ascolto. Il blocco 4 è fatto: serve l'ok di Giulio. Il confronto fra mappa e sequenza rimescolata si fa con `r` fermo.
 - [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
 - [ ] Blocco 11, #16: rilettura. Per ultimo.
@@ -73,6 +73,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 8, granulation-studies 103. Studi `caos_logistica` e `caos_logistica_rimescolata`, a `r` 3,5, 3,57 e 3,9, con il motore a `ace4ce8`. L'ascolto è di Giulio.
 - [x] 25 dicembre: blocco 2, #8. Nove voci nuove nel `.bib`, controllate sui PDF; `DiScipio1991cim` finisce a p. 350 e non 349; `Rizzuti2006` e `DiScipio1999dafx` restano senza pagine, perché i PDF non sono numerati. Quattro punti del piano corretti (sezioni 6.1 e 8).
 - [x] 25 dicembre: blocco 4, #10. `verifica_mappe.py` e `rimescola.py` in `esempi/mappe-caotiche/`; tre punti del piano corretti (sezioni 6.1 e 7).
 - [x] 25 dicembre: blocco 3, #9. I capitoli 3, 4 e la prima metà del 10 descrivono `ace4ce8`; gli otto script passano; nella figura delle dipendenze ci sono `maps` ed `expressions`.
