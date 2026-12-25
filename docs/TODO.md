@@ -1,6 +1,6 @@
 # Stato del lavoro sulla tesi
 
-Aggiornato il 24 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
+Aggiornato il 25 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
 
 La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta nel [piano](plans/2026-12-24-001-review-tesi-plan.md). Se i due non coincidono, vale la lista.
 
@@ -8,7 +8,7 @@ La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta 
 
 | Repository | La tesi oggi descrive | Ultimo commit visto su `origin/main` | Definitivo |
 |---|---|---|---|
-| PythonGranularEngine | 9.1.0, `1188dbc` | `ace4ce8`, 12 novembre, con le mappe caotiche | da fissare: release nuova |
+| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `ace4ce8`, 12 novembre, con le mappe caotiche | da fissare: release nuova |
 | mare-nostrum | `a26b0f8` | `a26b0f8`, 25 ottobre | da fissare: Giulio ci lavora |
 
 Se l'ultimo commit è cambiato, qualcosa di quello che segue può essere superato: controllare prima di scrivere.
@@ -48,14 +48,13 @@ Non scriverne nella tesi come se fossero cose finite.
 ## Pronto a partire
 
 - [ ] Blocco 2, #8: bibliografia sul caos.
-- [ ] Blocco 3, #9: il motore nuovo nei capitoli 3, 4 e 10.
 - [ ] Blocco 4, #10: verifiche delle mappe caotiche e sequenza rimescolata. Esempi e figure ci sono già.
 - [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
+- [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
 - [ ] Blocco 5, #11: il capitolo 7. Dopo i blocchi 2 e 4. Il file `07-MAPPE-CAOTICHE.md` c'è già, con il titolo proposto dal piano e un capoverso di apertura.
-- [ ] Blocco 6, #12: la figura dell'ecosistema e il capitolo 10. Dopo il blocco 3.
 - [ ] Blocco 8, granulation-studies 103: studio d'ascolto. Dopo il blocco 4 e l'ok di Giulio.
 - [ ] Blocco 9, #14: congelamento. Dopo i blocchi 3, 5, 6 e 7, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
@@ -63,6 +62,10 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Da ricontrollare quando si arriva lì
 
+- `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
+- Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
+- PythonGranularEngine, issue 319 (un'espressione costante fuori limite, come `(1/0)`, si taglia invece di dare un errore): se viene corretta prima della consegna cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`.
+- Capitolo 10, blocco 6: PGE ha ora anche il registro di ciò che legge PGE-ls (`tests/test_downstream_surface_pge_ls.py`), e il capitolo nomina soltanto quello di PGE-ui.
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
 - Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
@@ -70,6 +73,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 3, #9. I capitoli 3, 4 e la prima metà del 10 descrivono `ace4ce8`; gli otto script passano; nella figura delle dipendenze ci sono `maps` ed `expressions`.
 - [x] 24 dicembre: piano della review, unito (pull request 4).
 - [x] 24 dicembre: frontespizio come il modello, con i dati di Giulio, unito (pull request 5).
 - [x] 24 dicembre: piano approvato, undici issue esecutive aperte.

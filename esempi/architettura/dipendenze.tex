@@ -46,12 +46,15 @@
 \end{scope}
 \node[etichetta] at (gen.north west) {descrivono che cosa suonare};
 
-\node[pkg] (env) at (-1.5,-8.7) {\texttt{envelopes}};
-\node[pkg] (sha) at ( 1.5,-8.7) {\texttt{shared}};
+\node[pkg] (map) at (-2.6,-8.2) {\texttt{maps}};
+\node[pkg] (esp) at ( 2.6,-8.2) {\texttt{expressions}};
+
+\node[pkg] (env) at (-1.5,-10.5) {\texttt{envelopes}};
+\node[pkg] (sha) at ( 1.5,-10.5) {\texttt{shared}};
 \begin{scope}[on background layer]
   \node[gruppo, fit=(env)(sha)] (base) {};
 \end{scope}
-\node[etichetta] at (base.north west) {base};
+\node[etichetta, anchor=east, yshift=-2pt, xshift=-3pt] at (base.west) {base};
 
 % --- dipendenze (chi importa chi) -------------------------------------------
 \draw[dip] (cli) -- (api);
@@ -62,6 +65,11 @@
 \draw[dip] (exp.south west) -- (ren.north east);
 \draw[dip] (eng.south) -- (eng.south |- gen.north);
 \draw[dip] (ren.south) -- (ren.south |- gen.north);
+\draw[dip] (map.north |- gen.south) -- (map.north);
+\draw[dip] (esp.north |- gen.south) -- (esp.north);
+\draw[dip] (map.east) -- (esp.west);
+\draw[dip] (map.south) -- (map.south |- base.north);
+\draw[dip] (esp.south) -- (esp.south |- base.north);
 \draw[dip] (gen.south) -- (gen.south |- base.north);
 
 % --- l'import che non esiste ------------------------------------------------
