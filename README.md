@@ -239,7 +239,7 @@ Il capitolo ha fissato il vocabolario. PGE granula un file con un puntatore che 
 
 Questo capitolo descrive come Python Granular Engine (d'ora in avanti PGE) è costruito e perché è costruito così. Il linguaggio YAML (capitolo 4), il grano e lo stream (capitolo 5), le voci (capitolo 6) e i renderer (capitolo 8) hanno capitoli propri; qui interessano le parti del programma, la responsabilità di ciascuna e i contratti che le tengono insieme. Il disegno ruota attorno a una sola scelta: il motore non produce suono, produce una *lista di grani*, e tutto il resto è lavoro che precede o che segue quella lista. Le altre scelte ne sono conseguenze. Chi produce la lista non sa come la si trasforma in audio, e chi la consuma non sa come è stata prodotta. Aggiungere un consumatore, una strategia o una finestra non richiede di toccare chi produce. E poiché ogni scelta casuale viene presa in produzione e soltanto lì, la stessa specifica dà la stessa lista.
 
-La versione descritta è la 9.1.0 [@DeMattia2026Pge], con le modifiche non ancora rilasciate fino al commit `1188dbc` del 13 ottobre 2026, fra cui la chiave `file:` del capitolo 4. I brani di codice citati sono identici nella 9.1.0 e in quel commit. Il pacchetto `pge` si divide in nove sotto-pacchetti e conta circa 26 400 righe di Python in `src/`, con 164 file di test. Dipende da NumPy, `soundfile`, matplotlib (importato soltanto quando serve) e PyYAML; Csound o SuperCollider servono ai rispettivi renderer. L'integrazione continua lo prova dalla versione 3.9 alla 3.14 di Python.
+Il motore descritto è quello del commit `ace4ce8`, del 12 novembre 2026. L'ultima versione rilasciata è la 9.1.0 [@DeMattia2026Pge]; il commit è successivo e ha in più la chiave `file:` del capitolo 4 e le mappe caotiche del capitolo 7. <!-- TODO(giulio): quale numero, quale data e quale DOI ha la release nuova di PGE? Il blocco 9 li mette qui al posto del commit. --> I brani di codice sono quelli di `ace4ce8`; in questo capitolo soltanto due sono diversi nella 9.1.0, la chiusura di `generate_grains()` (sezione 3.1) e `Parameter.get_value` (sezione 3.3). Il pacchetto `pge` si divide in undici sotto-pacchetti e conta circa 30 300 righe di Python in `src/`, con 195 file di test. Dipende da NumPy, `soundfile`, matplotlib (importato soltanto quando serve) e PyYAML; Csound o SuperCollider servono ai rispettivi renderer. L'integrazione continua lo prova dalla versione 3.9 alla 3.14 di Python.
 
 ## La pipeline: dal file YAML al suono
 
@@ -272,7 +272,7 @@ generated = engine.render(
 
 Fra le due non c'è nessuna chiamata che generi i grani: la generazione non è un passo che il programma ordina, è l'effetto della prima lettura della lista (sottosezione 3.1.1).
 
-**Costruzione.** Il `Generator` (`engine/generator.py`) è l'orchestratore. Il metodo `load_yaml()` legge il file, valuta le espressioni scritte nei valori (per esempio `(pi)` o `(10/3)`) e ne ricava il seme. Il metodo `create_elements()` applica la regola solo/mute e costruisce uno `Stream` per ogni stream rimasto. Lo `Stream` (`core/stream.py`) è l'unità compositiva: alla costruzione legge i propri parametri dallo YAML, li convalida e li affida a collaboratori specializzati (sezione 3.3). Alla fine della fase ogni stream è configurato e convalidato, e non ha ancora un solo grano. Intanto il `Generator` registra i campioni e le finestre degli stream in una tabella dei simboli, `FtableManager`, di cui si dice nella sezione 3.2.
+**Costruzione.** Il `Generator` (`engine/generator.py`) è l'orchestratore. Il metodo `load_yaml()` legge il file, valuta le espressioni scritte nei valori (per esempio `(pi)` o `(10/3)`) e ne ricava il seme. Un'espressione che nomina una mappa caotica attraversa invece la lettura intatta, perché il suo valore cambia da un grano all'altro: `engine/expression_shelter.py` la toglie prima della valutazione e la rimette al suo posto dopo. Il metodo `create_elements()` applica la regola solo/mute e costruisce uno `Stream` per ogni stream rimasto. Lo `Stream` (`core/stream.py`) è l'unità compositiva: alla costruzione legge i propri parametri dallo YAML, li convalida e li affida a collaboratori specializzati (sezione 3.3). Alla fine della fase ogni stream è configurato e convalidato, e non ha ancora un solo grano. Intanto il `Generator` registra i campioni e le finestre degli stream in una tabella dei simboli, `FtableManager`, di cui si dice nella sezione 3.2.
 
 **Generazione.** Alla prima lettura di `stream.voices`, `generate_grains()` produce la lista: un cursore del tempo per voce, un grano per voce attiva a ogni passo, infine la strategia di *clip* per i grani che sporgerebbero oltre la fine dello stream (capitoli 5 e 6).
 
@@ -297,10 +297,11 @@ def voices(self) -> List[List[Grain]]:
     return self._voices
 ```
 
-Chiunque legga `stream.voices`, sia un renderer, la MAP o un esportatore, innesca la generazione la prima volta e riceve la lista conservata le volte successive. Il metodo `generate_grains()` chiude con due assegnazioni, e assegna al campo e non alla proprietà, perché il getter di `.voices` richiamerebbe `generate_grains()` all'infinito:
+Chiunque legga `stream.voices`, sia un renderer, la MAP o un esportatore, innesca la generazione la prima volta e riceve la lista conservata le volte successive. Il metodo `generate_grains()` chiude assegnando la lista e il segnale, e assegna al campo e non alla proprietà, perché il getter di `.voices` richiamerebbe `generate_grains()` all'infinito:
 
 ```python
-self._voices = clip_strategy.apply(all_voice_grains, self)
+self._voices = self._clip_strategy.apply(all_voice_grains, self)
+...
 self.generated = True
 ```
 
@@ -322,7 +323,7 @@ Uno stream pulito non genera mai i propri grani, perché nessuno ne ha letto la 
 
 Non è però un'ottimizzazione del totale, e il capitolo 8 lo dice con le misure. La costruzione degli oggetti `Grain` pesa da un ottavo a un terzo del tempo di un rendering; il resto è la somma dei grani nel buffer. Se tutti gli stream sono da rifare, il lavoro è quello di una generazione eager, solo spostato in avanti. La lazy evaluation serve a non pagare il lavoro che la cache ha reso inutile e a tenere economica la costruzione degli stream.
 
-Le due condizioni del prezzo sono rispettate. Ogni componente stocastico pesca da un generatore proprio, derivato dal seme (sezione 3.7), e quindi il risultato non dipende dal momento in cui si genera: lo script verifica che generare gli stream in ordine inverso, o metterne uno in mute, lascia identici i grani degli altri. La validazione dello YAML è eager, e i suoi difetti (una strategia inesistente, un parametro fuori dominio) si segnalano alla costruzione e non al primo accesso. Resta un caso non chiuso: uno `Stream` costruito fuori dal `Generator` si costruisce senza errori e fallisce soltanto al primo accesso a `.voices`, con un `AttributeError` su `window_table_map` (sezione 3.8).
+Le due condizioni del prezzo sono rispettate. Ogni componente stocastico pesca da un generatore proprio, derivato dal seme (sezione 3.7), e quindi il risultato non dipende dal momento in cui si genera: lo script verifica che generare gli stream in ordine inverso, o metterne uno in mute, lascia identici i grani degli altri. La validazione dello YAML è eager, e i suoi difetti (una strategia inesistente, un parametro fuori dominio) si segnalano alla costruzione e non al primo accesso. Di un'espressione calcolata a ogni grano la costruzione può controllare soltanto la scrittura: il valore non esiste ancora, e se esce dai limiti si taglia grano per grano. Resta poi un caso: uno `Stream` costruito fuori dal `Generator` si costruisce senza errori e fallisce soltanto al primo accesso a `.voices`. L'errore è del motore, un `EngineRuntimeError` che nomina i due riferimenti mancanti, `sample_table_num` e `window_table_map`, e dice chi li assegna (sezione 3.8).
 
 ## Il grano e la tabella dei simboli
 
@@ -389,18 +390,20 @@ def get_value(self, time: float) -> float:
     base_val = self._evaluate_input(self._value, time)
     current_range = self._calculate_range(time, base_val)
     if not self._probability_gate.should_apply(time):
-        return self._clamp(base_val, time)
+        return self._remember(self._clamp(base_val, time))
     final_val = self._variation_strategy.apply(
         base_val,
         current_range,
         self._distribution
     )
-    return self._clamp(final_val, time)
+    return self._remember(self._clamp(final_val, time))
 ```
 
-I passi sono cinque. Il valore centrale si ricava da un numero o da un inviluppo; la banda di variazione si calcola nello stesso istante; il gate di probabilità decide se *questo* grano devia; se devia, una strategia di variazione estrae un valore dentro la banda con la forma di distribuzione scelta; un limite di sicurezza riporta il risultato nel dominio del parametro. È la maschera di tendenza di Truax [@Truax1988] resa come oggetto: un valore centrale che varia nel tempo e una banda intorno ad esso. Il caso entra in due punti per parametro, il gate e la distribuzione, e ciascuno riceve alla costruzione un generatore proprio (sezione 3.7).
+I passi sono cinque. Il valore centrale si ricava da un numero, da un inviluppo o da un'espressione; la banda di variazione si calcola nello stesso istante; il gate di probabilità decide se *questo* grano devia; se devia, una strategia di variazione estrae un valore dentro la banda con la forma di distribuzione scelta; un limite di sicurezza riporta il risultato nel dominio del parametro. È la maschera di tendenza di Truax [@Truax1988] resa come oggetto: un valore centrale che varia nel tempo e una banda intorno ad esso. Il caso entra in due punti per parametro, il gate e la distribuzione, e ciascuno riceve alla costruzione un generatore proprio (sezione 3.7).
 
-Puntatore, altezza, densità e finestra non sono parametri semplici ma comportamenti, e hanno un controller ciascuno (`controllers/`). I quattro si costruiscono con la stessa firma, `(params, config)`, a partire dal proprio blocco YAML (`pointer`, `pitch`, `grain`) o, per la densità, dall'intero stream. Le voci hanno un `VoiceManager`, descritto nel capitolo 6. Il parametro e il controller sono i due modi in cui un blocco YAML diventa un oggetto che sa rispondere alla domanda «quanto vale al tempo *t*?».
+L'espressione è il terzo tipo di valore, accanto al numero e all'inviluppo, e `get_value` la valuta nello stesso punto (`resolve_param`). L'inviluppo però è una funzione del tempo, mentre un'espressione che legge una mappa caotica dipende da dove la mappa è arrivata. Nel caso predefinito la mappa fa un passo per grano e per voce, e lo fa in un punto solo, in testa al giro della voce in `generate_grains()`; i parametri che la leggono in quel grano trovano tutti lo stesso stato, qualunque sia l'ordine in cui la leggono. Di un'espressione così non esiste una curva finché non esistono i grani. Per questo `_remember` tiene l'ultimo valore dato, e da quei valori la MAP disegna la curva a grani fatti (capitolo 7).
+
+Puntatore, altezza, densità, finestra e voci non sono parametri semplici ma comportamenti, e hanno un controller ciascuno (`controllers/`). I cinque si costruiscono con la stessa firma, `(params, config)`, a partire dal proprio blocco YAML (`pointer`, `pitch`, `grain`, `voices`) o, per la densità, dall'intero stream. Quello delle voci, `VoicesController`, legge il blocco `voices:` e costruisce il `VoiceManager` descritto nel capitolo 6. Il parametro e il controller sono i due modi in cui un blocco YAML diventa un oggetto che sa rispondere alla domanda «quanto vale al tempo *t*?».
 
 Tutti i collaboratori convergono in `Stream._create_grain`, che compone il grano. Ogni campo viene da un collaboratore diverso: l'altezza dal controller dell'altezza, la posizione dal puntatore, il volume e il pan dai rispettivi `Parameter`, la finestra dal controller della finestra, e a ciascuno si sommano gli scarti della voce. Il metodo si conclude così:
 
@@ -419,13 +422,15 @@ return Grain(
 
 ## Organizzazione dei moduli
 
-Il codice si divide in nove sotto-pacchetti, più `api.py` e `cli.py` alla radice. La tabella riassume il ruolo dei sotto-pacchetti.
+Il codice si divide in undici sotto-pacchetti, più `api.py` e `cli.py` alla radice. La tabella riassume il ruolo dei sotto-pacchetti.
 
 | Pacchetto | Ruolo |
 |-----------|-------|
-| `engine` | Il `Generator`: lettura dello YAML, importazione degli stream, regola solo/mute |
+| `engine` | Il `Generator`: lettura dello YAML, importazione degli stream, espressioni calcolate alla lettura, regola solo/mute |
 | `core` | I tre oggetti centrali: `Stream`, `Grain`, `StreamConfig` |
 | `parameters` | Schema, limiti e costruzione dei parametri; la classe `Parameter` |
+| `maps` | Le mappe caotiche: il catalogo dei tipi, il blocco `maps:` di uno stream e lo stato di ogni mappa |
+| `expressions` | L'interprete delle espressioni calcolate a ogni grano e l'elenco dei campi in cui valgono |
 | `envelopes` | Gli inviluppi che fanno variare un parametro nel tempo: interpolazioni, segmenti, distribuzione dei punti |
 | `controllers` | Densità, altezza, puntatore, finestra e gestione delle voci |
 | `strategies` | Le strategie intercambiabili: distribuzione di altezza, onset, puntatore e pan sulle voci, variazione stocastica, clip del grano |
@@ -433,13 +438,13 @@ Il codice si divide in nove sotto-pacchetti, più `api.py` e `cli.py` alla radic
 | `export` | Esportazione verso Reaper, Sonic Visualiser e file JSON dei grani |
 | `shared` | Ciò che serve a tutti: errori, logger, gestione del seme, utilità |
 
-Il pacchetto `rendering` è di gran lunga il più ampio, con 32 moduli e circa un terzo delle righe, perché ospita i tre renderer e tutto ciò che sta intorno: la tabella dei campioni, la scrittura degli score, la cache incrementale e il visualizzatore.
+Il pacchetto `rendering` è di gran lunga il più ampio, con 32 moduli e circa il 29% delle righe, perché ospita i tre renderer e tutto ciò che sta intorno: la tabella dei campioni, la scrittura degli score, la cache incrementale e il visualizzatore.
 
-I pacchetti non sono strati, e non lo si afferma per comodità: lo script `dipendenze.py`, nella stessa cartella, costruisce il grafo degli import leggendo i sorgenti come alberi sintattici. Tra i 97 file Python del commit descritto non c'è nessun ciclo di import, contando 276 archi anche quando l'import sta dentro una funzione. Tra i pacchetti, invece, cinque coppie si importano a vicenda: `core` con `controllers`, con `parameters` e con `strategies`, `parameters` con `strategies`, `envelopes` con `shared`. Il motivo è che un pacchetto raccoglie cose dello stesso genere e non dello stesso livello. `core` contiene sia il dato più basso (`Grain` e `StreamConfig`, importati dai controller) sia l'orchestratore più alto (`Stream`, che importa i controller). Al livello dei moduli un ordine esiste; al livello dei pacchetti no.
+I pacchetti non sono strati, e non lo si afferma per comodità: lo script `dipendenze.py`, nella stessa cartella, costruisce il grafo degli import leggendo i sorgenti come alberi sintattici. Tra i 107 file Python del commit descritto non c'è nessun ciclo di import, contando 315 archi anche quando l'import sta dentro una funzione. Tra i pacchetti, invece, cinque coppie si importano a vicenda: `core` con `controllers`, con `parameters` e con `strategies`, `parameters` con `strategies`, `envelopes` con `shared`. Il motivo è che un pacchetto raccoglie cose dello stesso genere e non dello stesso livello. `core` contiene sia il dato più basso (`Grain` e `StreamConfig`, importati dai controller) sia l'orchestratore più alto (`Stream`, che importa i controller). Al livello dei moduli un ordine esiste; al livello dei pacchetti no.
 
-![Il verso delle dipendenze tra i sotto-pacchetti, come le calcola `dipendenze.py`. Si omettono gli archi che saltano uno strato. Nel riquadro centrale i pacchetti dipendono l'uno dall'altro senza un ordine fra pacchetti; né essi né la base importano i pacchetti sopra.](docs/images/dipendenze.pdf){width=70%}
+![Il verso delle dipendenze tra i sotto-pacchetti, come le calcola `dipendenze.py`. Si omettono gli archi che saltano uno strato. Nel riquadro centrale i pacchetti dipendono l'uno dall'altro senza un ordine fra pacchetti; né essi né quelli più in basso importano `rendering` o ciò che gli sta sopra.](docs/images/dipendenze.pdf){width=70%}
 
-Ciò che regge a ogni livello è un confine solo. Nessuno dei sei pacchetti in basso nella figura (`core`, `controllers`, `parameters`, `strategies`, `envelopes`, `shared`) importa `rendering`, `engine`, `export`, `api` o `cli`. I renderer conoscono il grano; il grano non conosce i renderer. Lo script lo verifica elencando chi importa ciascun pacchetto di quelli in alto.
+Ciò che regge a ogni livello è un confine solo. Nessuno degli otto pacchetti in basso nella figura (`core`, `controllers`, `parameters`, `strategies`, `maps`, `expressions`, `envelopes`, `shared`) importa `rendering`, `engine`, `export`, `api` o `cli`. I renderer conoscono il grano; il grano non conosce i renderer. Lo script lo verifica elencando chi importa ciascun pacchetto di quelli in alto.
 
 Nella forma più stretta il confine è imposto da un test. La sintassi di Csound non deve comparire sotto il livello dei renderer, e `tests/rendering/test_csound_emitter.py` legge otto moduli come alberi sintattici, fra cui `Grain`, `FtableManager`, il catalogo delle finestre e `ScoreWriter`. Ne estrae i letterali stringa, escluse le docstring, e fallisce se uno apre una riga di score:
 
@@ -486,7 +491,7 @@ Il punto più delicato è che anche la libreria, nei fatti, scrive a schermo: al
 
 ## Estensibilità
 
-L'architettura è pensata perché le estensioni siano *additive* rispetto al nucleo: si scrive un file e lo si registra, senza modificare `core`, `controllers` e `parameters`. Il principio è quello detto *aperto/chiuso*: un modulo deve essere aperto all'estensione e chiuso alla modifica [@Meyer1988]. I nomi dei meccanismi sono quelli dei pattern classici [@Gamma1994], e il codice li usa nelle docstring: *facade* per il `RenderingEngine`, *strategy* per le modalità e le strategie, *factory* per la scelta del renderer. L'estensione si realizza in quattro luoghi, e va detto subito che in uno di essi, i renderer, la modifica sfiora il perimetro.
+L'architettura è pensata perché le estensioni siano *additive* rispetto al nucleo: si scrive un file e lo si registra, senza modificare `core`, `controllers` e `parameters`. Il principio è quello detto *aperto/chiuso*: un modulo deve essere aperto all'estensione e chiuso alla modifica [@Meyer1988]. I nomi dei meccanismi sono quelli dei pattern classici [@Gamma1994], e il codice li usa nelle docstring: *facade* per il `RenderingEngine`, *strategy* per le modalità e le strategie, *factory* per la scelta del renderer. L'estensione si realizza in cinque luoghi (i renderer, i parametri, le finestre, le mappe caotiche, le strategie), e va detto subito che in uno di essi, i renderer, la modifica sfiora il perimetro.
 
 ### Un renderer nuovo
 
@@ -525,11 +530,13 @@ _VALID_TYPES = {'numpy', 'csound', 'supercollider'}
 
 I messaggi d'errore e la CLI interrogano `available_types()` e non ne tengono una copia. L'elenco non si aggiorna però da solo. Per aggiungere un renderer la documentazione di PGE (`docs/how-to/add-renderer.md`) prescrive un file nuovo e tre modifiche: l'elenco e un ramo di costruzione nella fabbrica, un ramo in `api.build_renderer` e i flag in `cli._build_renderer`. Il disegno è additivo per il nucleo e non per il perimetro.
 
-### Parametri e finestre
+### Parametri, finestre e mappe caotiche
 
-Aggiungere un parametro dello stream si è visto nella sezione 3.3: una riga di limiti e una specifica. Per le finestre del grano vale lo stesso criterio della sintassi di Csound (sezione 3.4). Il catalogo descrive una finestra *nei suoi termini* (forma, coefficienti, parametri, simmetria) senza nominare routine Csound né funzioni NumPy, e due traduttori ne ricavano la materializzazione: uno per Csound, che produce una tabella con una routine GEN, e uno per NumPy, che produce un array. SuperCollider riceve gli array del traduttore NumPy e li carica come buffer. Le forme sono meno delle finestre: Hamming, Hann, Blackman e Blackman-Harris sono quattro insiemi di coefficienti della stessa forma parametrica, la somma di coseni, e aggiungerne una quinta è una riga nel catalogo e nessuna nei traduttori.
+Aggiungere un parametro dello stream si è visto nella sezione 3.3: una riga di limiti e una specifica. Perché il parametro accetti anche un'espressione, il suo percorso va aggiunto all'elenco `EXPRESSION_FIELDS`. Per le finestre del grano vale lo stesso criterio della sintassi di Csound (sezione 3.4). Il catalogo descrive una finestra *nei suoi termini* (forma, coefficienti, parametri, simmetria) senza nominare routine Csound né funzioni NumPy, e due traduttori ne ricavano la materializzazione: uno per Csound, che produce una tabella con una routine GEN, e uno per NumPy, che produce un array. SuperCollider riceve gli array del traduttore NumPy e li carica come buffer. Le forme sono meno delle finestre: Hamming, Hann, Blackman e Blackman-Harris sono quattro insiemi di coefficienti della stessa forma parametrica, la somma di coseni, e aggiungerne una quinta è una riga nel catalogo e nessuna nei traduttori.
 
 La ragione è un difetto reale delle versioni precedenti. Il catalogo diceva *come Csound produce* una finestra e il renderer NumPy la reimplementava da zero, con i nomi in comune e le forme no: `triangle` passava la validazione dello YAML ed esplodeva a metà rendering solo con NumPy. Oggi una finestra entra nel catalogo soltanto se ogni traduttore sa produrla, un test lo richiede, e la copertura è dichiarata e non scoperta durante il rendering.
+
+Anche i tipi di mappa caotica stanno in un catalogo (`maps/catalog.py`). Una voce contiene il passo, cioè una funzione dello stato e di `r`, lo stato iniziale, l'intervallo di `r` e quello dei valori; il modo in cui la mappa avanza, la sua curva nella MAP e l'esportazione valgono per ogni tipo senza altre modifiche (`docs/how-to/add-map.md`). Per una mappa che serve a un brano solo il motore non si tocca: con `type: custom` l'equazione si scrive nello YAML.
 
 ### Le strategie e il registro
 
@@ -580,6 +587,8 @@ La derivazione usa SHA-256 e non la funzione `hash()` di Python, perché `hash()
 
 Il risultato si verifica con lo script `lazy_e_riproducibilita.py`. Per un brano di tre stream con il seme dichiarato, i grani sono gli stessi in tre processi con `PYTHONHASHSEED` diverso (la stessa impronta SHA-256 su 662 grani), non cambiano se gli stream si generano in ordine inverso né se un altro stream è in mute, e cambiano con un altro seme. Sono le condizioni da cui dipendono la generazione lazy (sezione 3.1) e la cache per stream: lo stem di uno stream non dipende da quali altri stream sono puliti in quel rendering.
 
+Una mappa caotica non dipende dal seme. È una regola deterministica, e con lo stesso `r` e lo stesso stato iniziale percorre gli stessi valori in due stream diversi e con qualunque seme, come verifica lo stesso script sulla mappa logistica. La garanzia ha un limite quando si cambia macchina. Le mappe fatte di somme e prodotti, dice la documentazione di PGE, sono identiche bit per bit ovunque; `sine` e `circle` calcolano invece un seno, che due piattaforme possono arrotondare in modo diverso, e la mappa amplifica lo scarto. Con `sine` a $r = 4$ una differenza di $10^{-12}$ supera 0,5 dopo 34 passi: da lì in poi i grani possono essere altri.
+
 La casualità sta tutta nella generazione: i renderer sono funzioni pure della lista dei grani e non estraggono numeri casuali. Ne seguono due conseguenze. Il parallelismo del renderer NumPy distribuisce soltanto la somma dei grani nel buffer, un'operazione senza stato (le sue garanzie sono nel capitolo 8). E il confronto fra renderer è un controllo: due renderer che ricevono lo stesso YAML con lo stesso seme ricevono la stessa lista, e se i loro file differiscono la differenza sta nel DSP (interpolazione, quantizzazione, precisione delle tabelle) e mai in una scelta casuale (capitolo 8).
 
 Il progetto è sviluppato con test in modo sistematico: test unitari (`make tests`) e test di integrazione sull'intera catena, `make e2e-tests`, per ciascuno dei tre renderer. Ne parla il capitolo 10.
@@ -588,9 +597,9 @@ Il progetto è sviluppato con test in modo sistematico: test unitari (`make test
 
 Quattro punti dell'architettura non sono risolti, e conviene dirlo perché ciascuno è il rovescio di una scelta descritta sopra. I primi due sono registrati nella documentazione di PGE; gli altri due emergono dalla lettura del codice fatta per questa tesi.
 
-Il primo è la taglia di `Stream`. Con oltre 1 100 righe è il secondo modulo del pacchetto per lunghezza, e coordina una ventina di moduli. La documentazione di PGE (`docs/explanation/stream-decomposition.md`) registra la decisione di *non* scomporlo nei cinque mestieri che vi si riconoscono (validazione, normalizzazione delle unità, collegamento dei collaboratori, generazione, vista di lettura). La ragione è il criterio con cui si decide un confine di modulo: vale la pena quando è stretto, con pochi ingressi e uscite restituite invece che scritte. Quattro mestieri su cinque hanno un solo chiamante e, per la generazione e per il collegamento dei collaboratori, un modulo separato avrebbe avuto in ingresso lo `Stream` intero: il codice si sarebbe spostato senza che cambiasse l'accoppiamento. La sola cucitura decisa, il blocco `voices:` che passerà al suo controller, non è ancora eseguita. Il costo del resto è accettato: ogni chiave nuova del blocco `grain:` continuerà ad atterrare in quel file.
+Il primo è la taglia di `Stream`. Con 1 432 righe è il secondo modulo del pacchetto per lunghezza, e ne importa ventiquattro. La documentazione di PGE (`docs/explanation/stream-decomposition.md`) registra la decisione di *non* scomporlo nei cinque mestieri che vi si riconoscono (validazione, normalizzazione delle unità, collegamento dei collaboratori, generazione, vista di lettura). La ragione è il criterio con cui si decide un confine di modulo: vale la pena quando è stretto, con pochi ingressi e uscite restituite invece che scritte. Quattro mestieri su cinque hanno un solo chiamante e, per la generazione e per il collegamento dei collaboratori, un modulo separato avrebbe avuto in ingresso lo `Stream` intero: il codice si sarebbe spostato senza che cambiasse l'accoppiamento. La sola cucitura decisa è stata eseguita: il blocco `voices:` è passato a `VoicesController` (sezione 3.3). Il file si era così accorciato da 1 220 a 936 righe, e le mappe caotiche lo hanno portato alla misura di oggi. Il costo del resto è accettato: ogni chiave nuova del blocco `grain:` continuerà ad atterrare in quel file.
 
-Il secondo è un accoppiamento nel tempo. Il `Generator` assegna a ogni stream `sample_table_num` e `window_table_map` *dopo* la costruzione, e il costruttore non dichiara il secondo. Uno `Stream` costruito da solo è perciò un oggetto a metà: si costruisce senza errori e fallisce al primo accesso a `.voices`, per la ragione detta nella sezione 3.1. La generazione lazy sposta l'errore dal costruttore al primo accesso.
+Il secondo è un accoppiamento nel tempo. Il `Generator` assegna a ogni stream `sample_table_num` e `window_table_map` *dopo* la costruzione. Il costruttore li dichiara entrambi, vuoti, e `generate_grains()` controlla che ci siano prima di produrre il primo grano (`Stream._check_generator_references`). Uno `Stream` costruito da solo resta un oggetto a metà: si costruisce senza errori e fallisce al primo accesso a `.voices`, con l'errore detto nella sezione 3.1. La generazione lazy sposta l'errore dal costruttore al primo accesso.
 
 Il terzo è un residuo storico. Il `Generator` importa `FtableManager` e `ScoreWriter` dal pacchetto `rendering` e custodisce uno `ScoreWriter` Csound, con il metodo `generate_score_file`. Il confine della sezione 3.4 è dunque completo per `Grain` e per `Stream` e non per il `Generator`, che conserva la memoria di quando il motore produceva soltanto uno score.
 
@@ -599,7 +608,7 @@ Il quarto è il numero di canali. Il grano ha un pan in gradi, che non impone il
 
 # Il linguaggio di descrizione degli stream
 
-Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingresso della pipeline, e il motore lo traduce in una lista di grani. Questo ne descrive la grammatica. Dice che forma ha un documento, che forme può assumere un valore e quali due proprietà valgono per il documento intero, il seme e l'importazione di stream da altri file. Il vocabolario, cioè che cosa governa ciascuna chiave, è l'argomento dei capitoli 5 e 6. Il capitolo segue la costruzione: lo stream e i suoi valori predefiniti (sezione 4.1); le forme di un valore, in ordine di ricchezza, cioè l'espressione (4.2), l'envelope (4.3) e la banda di variazione (4.4); poi il seme (4.5) e lo stream come file (4.6). L'ultima sezione raccoglie ciò che il linguaggio lascia passare senza avvertire.
+Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingresso della pipeline, e il motore lo traduce in una lista di grani. Questo ne descrive la grammatica. Dice che forma ha un documento, che forme può assumere un valore e quali due proprietà valgono per il documento intero, il seme e l'importazione di stream da altri file. Il vocabolario, cioè che cosa governa ciascuna chiave, è l'argomento dei capitoli 5 e 6. Il capitolo segue la costruzione: lo stream e i suoi valori predefiniti (sezione 4.1); le forme di un valore, in ordine di ricchezza, cioè l'espressione, che si calcola alla lettura del file oppure a ogni grano (4.2), l'envelope (4.3) e la banda di variazione (4.4); poi il seme (4.5) e lo stream come file (4.6). L'ultima sezione raccoglie ciò che il linguaggio lascia passare senza avvertire.
 
 Non è un manuale: la sintassi completa è nel riferimento del progetto (`docs/reference/yaml.md`). Gli esempi vengono dal paper presentato al XXV CIM [@DeMattia2026Cim] e si rieseguono dalla cartella `esempi/`; le affermazioni sul comportamento del motore sono controllate, una per una, dallo script `esempi/linguaggio/verifica_linguaggio.py`.
 
@@ -685,10 +694,10 @@ pitch:
   ratio: (2**(7/12))        # il rapporto di sette semitoni
 ```
 
-Il motore la valuta alla lettura del file, prima che il resto del programma veda il dato, e il risultato è un numero fisso: l'espressione non è modulabile nel tempo, e a questo serve l'envelope. La valutazione è una sostituzione di testo applicata a ogni valore stringa del documento (`Generator._eval_math_expressions`):
+Il motore la valuta alla lettura del file, prima che il resto del programma veda il dato, e il risultato è un numero fisso: per far variare un valore nel tempo serve l'envelope. La valutazione è una sostituzione di testo applicata alle stringhe del documento (`Generator._eval_math_expressions`):
 
 ```python
-pattern = r'\(([a-zA-Z0-9+\-*/.() ]+)\)'
+pattern = r'\(([a-zA-Z0-9+\-*/.(), ]+)\)'
 ...
 safe_dict = {
     'abs': abs,
@@ -704,7 +713,20 @@ safe_dict = {
 result = eval(expr, {"__builtins__": {}}, safe_dict)
 ```
 
-Un frammento fra parentesi fatto soltanto di cifre, lettere, operatori, punto e spazi si calcola con `eval` in un ambiente senza i `builtins` di Python e con i soli nomi di `safe_dict`; il risultato prende il posto del frammento, e se l'intera stringa diventa un numero il valore è un numero. Il meccanismo ha tre limiti. Il pattern non contiene la virgola, quindi `min`, `max` e `pow`, che vogliono due argomenti, sono nella lista ma non si possono chiamare: restano `abs`, `int`, `float`, le costanti `pi` ed `e` e gli operatori `+ - * / // **`, non il resto della divisione. Un'espressione che non si calcola, poi, non è un errore: il motore stampa un avviso e lascia la stringa com'è. Infine la sostituzione non distingue un valore numerico da un nome, e un file chiamato `voice (1).wav` diventa `voice 1.wav`.
+Un frammento fra parentesi fatto soltanto di cifre, lettere, operatori, punto, virgola e spazi si calcola con `eval` in un ambiente senza i `builtins` di Python e con i soli nomi di `safe_dict`; il risultato prende il posto del frammento, e se l'intera stringa diventa un numero il valore è un numero. Si possono usare gli operatori `+ - * / // **`, le costanti `pi` ed `e` e le sei funzioni della lista: `(max(3, 7))` vale 7, `(pow(2, 3))` vale 8.
+
+Il meccanismo ha tre limiti. Il primo è che un'espressione che non si calcola non è, qui, un errore: di `(1/0)` il motore stampa un avviso e lascia la stringa com'è, e anche `(7%2)` resta una stringa, senza avviso, perché il resto della divisione non è fra i caratteri del pattern. A fermare lo stream è di norma il campo che la riceve e voleva un numero. La divisione per zero fa eccezione nei campi che ammettono un'espressione calcolata a ogni grano, dove passa, come si dice fra poco. Il secondo è che la sostituzione non distingue un valore numerico da un nome, e un file chiamato `voice (1).wav` diventa `voice 1.wav`. Il terzo è che si valuta soltanto ciò che sta fra parentesi, e di `(10/2)/10` si calcolerebbe la prima metà. Questo caso il motore lo riconosce e si ferma al caricamento, con un errore che nomina il campo e propone la grafia intera, `((10/2)/10)`.
+
+Le espressioni sono di due specie. Quelle viste finora si calcolano una volta sola, alla lettura. Quelle che nominano una mappa caotica dichiarata nello stream, oppure il tempo `t`, si calcolano a ogni grano.
+
+```yaml
+maps:
+  m1: {type: logistic, r: 3.5}
+grain:
+  duration: (0.02 + 0.08*m1)
+```
+
+Qui le durate dei grani percorrono in ciclo quattro valori: 86, 60, 90 e 51 millisecondi. Con la stessa grafia è un altro linguaggio: ha un interprete proprio (`expressions/expression.py`), che non usa `eval` e conosce altre funzioni, fra cui `sin`, `sqrt` e `clip`. Queste espressioni valgono sul valore base di quindici campi, elencati nel riferimento (fra gli altri `volume`, `pan`, `grain.duration`, `density` e le unità di `pitch`), e non sulle bande della sezione 4.4. In quei campi passa all'interprete anche un'espressione senza mappe che la lettura non sa calcolare: `volume: (sin(1))` vale 0,84 dB. Vi passa anche `(1/0)`, che per l'interprete è un infinito, e un valore infinito si taglia ai limiti del parametro: il volume va a 12 dB e l'altezza sale di tre ottave, mentre la densità, che non ha un tetto, scende al suo minimo di 0,01 grani al secondo. Che cos'è una mappa caotica, come avanza e che cosa può governare lo dice il capitolo 7.
 
 ## Envelope: forme, interpolazioni e time mode
 
@@ -872,7 +894,7 @@ return min(max(self._rng.gauss(mu, sigma), lo), hi)
 
 `SIGMA_DIVISOR` vale 6, dunque la deviazione standard è un sesto della larghezza e i bordi della banda cadono a tre sigma dalla media. La piccola coda che li supererebbe, circa lo 0,27% dei valori, è appiattita sull'estremo. Nessun valore esce dalla banda dichiarata.
 
-Centro e larghezza sono due valori come tutti gli altri, e ciascuno può essere un numero o un envelope. Quando lo sono entrambi la banda è un'area che si apre e si chiude nel tempo: è la maschera di tendenza, nella forma in cui la descrive Truax [@Truax1988, p. 17], scritta in testo.
+Centro e larghezza sono due valori come tutti gli altri, e ciascuno può essere un numero o un envelope; il centro può essere anche un'espressione calcolata a ogni grano (sezione 4.2). Quando sono entrambi envelope la banda è un'area che si apre e si chiude nel tempo: è la maschera di tendenza, nella forma in cui la descrive Truax [@Truax1988, p. 17], scritta in testo.
 
 ```yaml
 grain:
@@ -916,7 +938,7 @@ Il seme governa la generazione e non il rendering. I tre renderer ricevono la st
 
 ## Stream come file
 
-Questa sezione descrive il ramo principale del motore: `file:` è successivo alla versione 9.1.0 descritta nel capitolo 3, e non è ancora in una versione rilasciata.
+La chiave `file:`, come le mappe caotiche, è successiva alla versione 9.1.0 e non è ancora in una versione rilasciata. <!-- TODO(giulio): in quale release escono `file:` e le mappe caotiche? Quando c'è, questa frase la nomina o si toglie. -->
 
 Una voce della lista `streams` può essere un riferimento a un altro documento YAML, invece di uno stream scritto per intero. Il documento importato è un file a sé, tipicamente quello di un laboratorio, che si apre e si rende anche da solo. Il documento del brano, il *master*, ne decide soltanto il piazzamento.
 
@@ -968,8 +990,13 @@ L'importazione è la prima cosa che il motore fa dopo aver letto il master, e le
 raw_data = self._read_document(self.yaml_path)
 raw_data, importati = resolve_stream_files(
     raw_data, self.yaml_path, self._read_document)
-self.data = self._eval_math_expressions(raw_data)
+riparato = shelter_expressions(raw_data)
+self._reject_half_evaluated(riparato, importati)
+self.data = unshelter_expressions(
+    self._eval_math_expressions(riparato))
 ```
+
+Le righe dopo l'importazione sono il meccanismo della sezione 4.2: si mettono al riparo le espressioni da calcolare a ogni grano, si rifiutano quelle scritte per metà fuori dalle parentesi, si valutano le altre.
 
 Da lì in poi il motore vede una lista di stream come se fossero stati scritti nel master. La cache degli stem lo tratta di conseguenza: il suo fingerprint è quello dello stream risolto, quindi spostare uno stream dal master a un file non lo rende da rifare, e modificare il file importato rifà quello stream e nessun altro.
 
@@ -988,10 +1015,12 @@ Il linguaggio è permissivo: la notazione differenziale rende comoda la scrittur
 | una chiave che non conosce (`desnity`, `grain: {duraton: 0.2}`, un `bpm` in testa al file) | la ignora, senza avviso |
 | `time_mode: normalised` | lo legge come `absolute`, senza avviso |
 | `time_mode` nel dizionario di `density` | lo ignora, senza avviso |
-| un'espressione che non si calcola | stampa un avviso e lascia la stringa |
-| `distribution_mode: gausian`, `range_anchor: max`, `density: -5` | si ferma con un errore |
+| un'espressione che non si calcola | stampa un avviso e lascia la stringa; l'errore arriva di norma dal campo che la riceve |
+| `(1/0)` in un campo che ammette un'espressione calcolata a ogni grano, per esempio `volume` | stampa l'avviso e taglia il valore al limite: il volume va a 12 dB |
+| `volume: (100*m1)`, dove `m1` è una mappa caotica | taglia il volume a 12 dB, grano per grano |
+| `distribution_mode: gausian`, `range_anchor: max`, `density: -5`, `volume: (10/2)/10`, una chiave sconosciuta dentro `pitch:` o dentro una mappa caotica | si ferma con un errore |
 
-Il confine fra i due comportamenti passa per ciascuna chiave: un valore sbagliato di `distribution_mode` o `range_anchor` è un errore, uno di `time_mode` no, e un numero fuori dai limiti del parametro è un errore alla costruzione dello stream, prima di ogni grano (sezione 3.1). Il motore non conosce, quando legge, l'insieme delle chiavi valide, e chi scrive a mano ha due guardie fuori da lui: il completamento delle chiavi del language server (capitolo 10) e la MAP, che a rendering fatto mostra ciò che è uscito davvero (capitolo 9). Una chiave scritta male si riconosce nella MAP perché l'effetto atteso non c'è.
+Il confine fra i due comportamenti passa per ciascuna chiave: un valore sbagliato di `distribution_mode` o `range_anchor` è un errore, uno di `time_mode` no, e un numero fuori dai limiti del parametro è un errore alla costruzione dello stream, prima di ogni grano (sezione 3.1). Fa eccezione l'espressione calcolata a ogni grano, che alla costruzione non ha ancora un valore: `volume: 100` è un errore, `volume: (100*m1)` no. Il motore non conosce, quando legge, l'insieme delle chiavi valide, salvo in pochi posti (il blocco `pitch:`, le mappe caotiche, ciò che sta accanto a `file:`, le strategie delle voci), e chi scrive a mano ha due guardie fuori da lui: il completamento delle chiavi del language server (capitolo 10) e la MAP, che a rendering fatto mostra ciò che è uscito davvero (capitolo 9). Una chiave scritta male si riconosce nella MAP perché l'effetto atteso non c'è.
 
 
 # Il grano e lo stream
@@ -2011,9 +2040,9 @@ Le quattro uscite mostrano all'opera la scelta del capitolo 3: il motore costrui
 
 # Metodo di sviluppo
 
-PGE è uno strumento per comporre, ma è anche un progetto software che dura da dieci mesi, con una storia da ricostruire. Il primo commit risale al 17 dicembre 2025 e l'ultimo, al momento della scrittura, al 13 ottobre 2026: 1 321 commit, trenta versioni rilasciate dalla 1.0.0 del 23 marzo alla 9.1.0 del 27 settembre. Il pacchetto conta circa 26 400 righe di Python, e la suite di test circa 86 800, con 164 file di test e circa 8 450 test eseguiti per default. Un rapporto di oltre tre righe di test per ogni riga di codice non è un vanto: è la conseguenza di un metodo, e questo capitolo lo descrive.
+PGE è uno strumento per comporre, ma è anche un progetto software che dura da quasi undici mesi, con una storia da ricostruire. Il primo commit risale al 17 dicembre 2025 e quello descritto in questa tesi, `ace4ce8`, al 12 novembre 2026: 1 392 commit, trenta versioni rilasciate dalla 1.0.0 del 23 marzo alla 9.1.0 del 27 settembre. <!-- TODO(giulio): numero e data della release nuova? Con quella le versioni diventano almeno trentuno, e i conteggi di questo capitolo si rifanno. --> Il pacchetto conta circa 30 300 righe di Python, e la suite di test circa 95 500, con 195 file di test e 9 578 test eseguiti per default. Un rapporto di oltre tre righe di test per ogni riga di codice non è un vanto: è la conseguenza di un metodo, e questo capitolo lo descrive.
 
-Una nota sul modo di lavorare precede il resto. Lo sviluppo è avvenuto in dialogo con un modello linguistico, Claude Code, che opera nel repository sotto la direzione dell'autore. Lo dichiara la storia stessa: 682 dei 1 321 commit portano Claude come autore. Il dialogo è reso possibile da una scelta del capitolo 3, la specifica in testo versionato, ed è regolato da un file di istruzioni (`CLAUDE.md`) che fissa il processo: la lingua, i test da superare prima di ogni commit, le analisi d'impatto, la forma delle pull request. Molte delle regole descritte qui nascono perciò da un bisogno preciso. Un collaboratore che non ricorda la sessione precedente ha bisogno che il metodo stia scritto nel repository, e un metodo scritto è anche un metodo verificabile da una macchina.
+Una nota sul modo di lavorare precede il resto. Lo sviluppo è avvenuto in dialogo con un modello linguistico, Claude Code, che opera nel repository sotto la direzione dell'autore. Lo dichiara la storia stessa: 746 dei 1 392 commit portano Claude come autore. Il dialogo è reso possibile da una scelta del capitolo 3, la specifica in testo versionato, ed è regolato da un file di istruzioni (`CLAUDE.md`) che fissa il processo: la lingua, i test da superare prima di ogni commit, le analisi d'impatto, la forma delle pull request. Molte delle regole descritte qui nascono perciò da un bisogno preciso. Un collaboratore che non ricorda la sessione precedente ha bisogno che il metodo stia scritto nel repository, e un metodo scritto è anche un metodo verificabile da una macchina.
 
 ## Sviluppo guidato dai test
 
@@ -2041,15 +2070,15 @@ Tre lavori girano a ogni modifica. Il primo esegue la suite unitaria su sei vers
 
 ### Quattro quadranti
 
-La documentazione del motore segue la tassonomia Diátaxis [@procida2017diataxis]: quattro tipi di testo con funzioni diverse, che non vanno mescolati. Il repository ne usa tre. I testi di *riferimento* (`reference/`, tre documenti: la sintassi YAML, la riga di comando, gli errori) descrivono ciò che è stabile e si consultano. I testi *esplicativi* (`explanation/`, undici documenti) spiegano un'idea e le sue ragioni. Quelli di *procedura* (`how-to/`, undici) accompagnano un compito, per esempio aggiungere una finestra, una strategia di voce o un renderer. Mancano i tutorial.
+La documentazione del motore segue la tassonomia Diátaxis [@procida2017diataxis]: quattro tipi di testo con funzioni diverse, che non vanno mescolati. Il repository ne usa tre. I testi di *riferimento* (`reference/`, tre documenti: la sintassi YAML, la riga di comando, gli errori) descrivono ciò che è stabile e si consultano. I testi *esplicativi* (`explanation/`, dodici documenti) spiegano un'idea e le sue ragioni. Quelli di *procedura* (`how-to/`, dodici) accompagnano un compito, per esempio aggiungere una finestra, una strategia di voce o un renderer. Mancano i tutorial.
 
 La struttura è imposta. Ogni documento ha un'intestazione con il proprio tipo, lo stato (`stable`, `draft`, `deprecated`), l'elenco dei file di codice di cui parla e l'identificativo dell'ultimo commit in cui è stato verificato. Ogni tipo ha sezioni obbligatorie, nell'ordine: un documento esplicativo ha *Problema, Modello, Trade-off, Implicazioni codice, Vedi anche*. Chi legge i capitoli di questa tesi sul rendering o sul multi-voce riconosce quella struttura, perché ne sono la fonte. Un controllo automatico (`make docs-lint`) verifica che l'intestazione sia completa, che i file citati esistano, che l'identificativo del commit sia risolvibile nella storia, che i rimandi tra documenti puntino a documenti reali e che nessun documento sia orfano. È il modo in cui la documentazione smette di essere un'affermazione e diventa un oggetto verificabile. Se un file di codice citato sparisce, il controllo fallisce, e il documento non può più restare silenziosamente fermo a una realtà passata. L'indice è generato, non scritto a mano; il controllo di integrazione verifica che sia aggiornato, e un gancio pre-commit lo rigenera.
 
 ### Piani, changelog, versioni
 
-I lavori di una certa taglia cominciano con un piano in `docs/plans/`. Quando il lavoro finisce, il piano passa a `docs/plans/done/` e resta come archivio; se introduce una funzione stabile, la sua parte duratura si estrae nel documento di riferimento o esplicativo giusto. Ventidue piani chiusi documentano le decisioni dalle prime scelte sul formato audio al rendering parallelo, dalla riorganizzazione della documentazione alla direzione di lettura dichiarata. Un piano dice che cosa si è deciso *prima* di scrivere il codice, e un documento esplicativo dice che cosa è rimasto vero *dopo*.
+I lavori di una certa taglia cominciano con un piano in `docs/plans/`. Quando il lavoro finisce, il piano passa a `docs/plans/done/` e resta come archivio; se introduce una funzione stabile, la sua parte duratura si estrae nel documento di riferimento o esplicativo giusto. Ventiquattro piani chiusi documentano le decisioni dalle prime scelte sul formato audio al rendering parallelo, dalla riorganizzazione della documentazione alla direzione di lettura dichiarata. Un piano dice che cosa si è deciso *prima* di scrivere il codice, e un documento esplicativo dice che cosa è rimasto vero *dopo*.
 
-Le modifiche si registrano in un changelog nel formato Keep a Changelog [@lacan2017changelog], con una sezione per versione e le voci raggruppate per categoria. Le versioni seguono il versionamento semantico [@prestonwerner2013semver]: il numero maggiore cambia per modifiche incompatibili, il minore per funzioni retrocompatibili, la patch per correzioni. Le versioni principali portano anche un nome: *Range Anchor* (6.0.0), *Deviation Probability* (7.0.0), *Declared Reverse* (7.3.0), *Timeline Origin* (8.0.0), *Third Backend* (9.0.0, l'arrivo di SuperCollider), *Quiet Stdout* (9.1.0). La procedura di rilascio è un comando che controlla di essere su `main`, esegue tutti i test compresi quelli di integrazione, chiede il numero e il nome, crea un'etichetta annotata e mostra le modifiche dall'ultima. Non pubblica l'etichetta senza conferma. La versione descritta in questa tesi è archiviata con un identificativo permanente [@DeMattia2026Pge].
+Le modifiche si registrano in un changelog nel formato Keep a Changelog [@lacan2017changelog], con una sezione per versione e le voci raggruppate per categoria. Le versioni seguono il versionamento semantico [@prestonwerner2013semver]: il numero maggiore cambia per modifiche incompatibili, il minore per funzioni retrocompatibili, la patch per correzioni. Le versioni principali portano anche un nome: *Range Anchor* (6.0.0), *Deviation Probability* (7.0.0), *Declared Reverse* (7.3.0), *Timeline Origin* (8.0.0), *Third Backend* (9.0.0, l'arrivo di SuperCollider), *Quiet Stdout* (9.1.0). <!-- TODO(giulio): la release nuova ha un nome da aggiungere qui? --> La procedura di rilascio è un comando che controlla di essere su `main`, esegue tutti i test compresi quelli di integrazione, chiede il numero e il nome, crea un'etichetta annotata e mostra le modifiche dall'ultima. Non pubblica l'etichetta senza conferma. La 9.1.0, l'ultima prima del commit descritto in questa tesi, è archiviata con un identificativo permanente [@DeMattia2026Pge]. <!-- TODO(giulio): la release nuova avrà un DOI su Zenodo? Se sì, qui e nella bibliografia si cita quella. -->
 
 ### Le pull request
 
@@ -2061,7 +2090,7 @@ Lo stesso spirito si estende oltre il repository. Il motore è incluso come sott
 
 ## Il language server PGE-ls
 
-Un linguaggio dichiarativo si scrive meglio con un editor che lo capisce. PGE-ls è un *language server* per lo YAML di PGE, secondo il Language Server Protocol [@microsoft2016lsp]: un processo che l'editor interroga e che risponde con completamenti, descrizioni e diagnosi. Si attiva sui file `PGE_*.yaml` e fornisce completamento delle chiavi e dei valori, descrizioni al passaggio del cursore, diagnosi degli errori, modelli per gli inviluppi e la navigazione verso i file audio citati. Ha client per VSCode (un'estensione) e per Neovim, ed è un repository a sé, con 77 commit e circa 11 000 righe di Python.
+Un linguaggio dichiarativo si scrive meglio con un editor che lo capisce. PGE-ls è un *language server* per lo YAML di PGE, secondo il Language Server Protocol [@microsoft2016lsp]: un processo che l'editor interroga e che risponde con completamenti, descrizioni e diagnosi. Si attiva sui file `PGE_*.yaml` e fornisce completamento delle chiavi e dei valori, descrizioni al passaggio del cursore, diagnosi degli errori, modelli per gli inviluppi e la navigazione verso i file audio citati. Ha client per VSCode (un'estensione), per Neovim e per Pulsar, ed è un repository a sé, con 188 commit e circa 15 900 righe di Python.
 
 L'architettura è semplice. Un server (con la libreria `pygls`) riceve il testo del documento a ogni richiesta e lo passa a tre fornitori senza stato (completamento, descrizione, diagnosi). Tutti si appoggiano a un analizzatore YAML *tollerante*, che non solleva mai eccezioni su un documento incompleto, perché un testo in scrittura è quasi sempre incompleto. La conoscenza dello schema (che parametri esistono, in che intervallo, quali si escludono a vicenda) viene da un unico ponte verso il motore. Il ponte funziona in due modi: importa lo schema dal motore vivo, in sviluppo, oppure legge una copia congelata in un file JSON, in distribuzione, dove il pacchetto dell'estensione non può contare sul motore.
 
