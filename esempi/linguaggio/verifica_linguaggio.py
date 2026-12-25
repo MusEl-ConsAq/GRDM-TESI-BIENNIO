@@ -188,6 +188,20 @@ def espressioni():
     assert {g.volume for g in gr} == {12.0} and AVVISO in uscita
     ok("dove un'espressione per grano è ammessa `(sin(1))` vale 0,841 senza avvisi, `(7%2)` è un errore, "
        "`(1/0)` avvisa e porta il volume al massimo, 12 dB")
+    from pge.expressions.fields import EXPRESSION_FIELDS
+    assert len(EXPRESSION_FIELDS) == 15
+    for campo in EXPRESSION_FIELDS:
+        blocco, _, chiave = campo.rpartition(".")
+        chiavi = {chiave: "(1/0)"}
+        if campo == "pitch.value":
+            chiavi["edo"] = 31
+        gr, uscita = esito(**({blocco: chiavi} if blocco else chiavi))
+        assert isinstance(gr, list) and AVVISO in uscita, (campo, gr)
+        if blocco == "pitch":
+            assert {g.pitch_ratio for g in gr} == {8.0}, campo
+    assert [g.onset for g in esito(density="(1/0)", duration=150)[0]] == [0.0, 100.0]
+    ok("`(1/0)` non ferma nessuno dei quindici campi: l'altezza sale di tre ottave, la densità scende a 0,01 "
+       "grani al secondo")
     for chiavi in ({"pointer": {"start": "(sin(1))"}}, {"volume_range": "(sin(1))"}, {"duration": "(sin(1))"}):
         err, uscita = esito(**chiavi)
         assert isinstance(err, Exception) and AVVISO in uscita, chiavi
@@ -201,8 +215,6 @@ def espressioni():
     assert all(abs(g.volume + g.onset) < 1e-9 for g in esito(volume="(-t)")[0])
     err, _ = esito(maps={"m1": {"type": "logistic", "r": 3.5, "erre": 1}})
     assert type(err).__name__ == "MapConfigError"
-    from pge.expressions.fields import EXPRESSION_FIELDS
-    assert len(EXPRESSION_FIELDS) == 15
     ok("l'espressione che legge una mappa si calcola a ogni grano (86, 60, 90 e 51 ms in ciclo); fuori dai "
        "limiti si taglia grano per grano, mentre `volume: 100` è un errore; `t` è il tempo dello stream; i campi sono quindici; una chiave "
        "sconosciuta in `maps:` è un errore")
@@ -321,14 +333,24 @@ def lascia_passare():
                 brano(stream(), seed=1, bpm=60), brano(stream(time_mode="normalised"), seed=1)):
         assert len(grani(carica(doc))) == base
     for doc in (brano(stream(distribution_mode="gausian")), brano(stream(range_anchor="max")),
-                brano(stream(density=-5))):
+                brano(stream(density=-5)), brano(stream(pitch={"semitones": 1, "duraton": 2}))):
         try:
             carica(doc)
         except EngineError:
             continue
         raise AssertionError(doc)
+    for asse, strategia in (("pan", {"strategy": "range", "spread": 10}), ("pitch", {"strategy": "step", "step": 2}),
+                            ("pointer", {"strategy": "linear", "step": 0.1}),
+                            ("onset_offset", {"strategy": "linear", "step": 0.1})):
+        grani(carica(brano(stream(voices={"num_voices": 2, asse: strategia}))))
+        try:
+            carica(brano(stream(voices={"num_voices": 2, asse: {**strategia, "duraton": 1}})))
+        except TypeError:
+            continue
+        raise AssertionError(asse)
     ok("chiavi sconosciute e `time_mode: normalised` ignorati senza avviso; "
-       "`distribution_mode`, `range_anchor` e i limiti dei parametri sbagliati sono errori")
+       "`distribution_mode`, `range_anchor` e i limiti dei parametri sbagliati sono errori, e lo è una chiave "
+       "sconosciuta in `pitch:` o nella strategia di una voce")
 
 
 # 9. Seme e rng_group -----------------------------------------------------------------------
