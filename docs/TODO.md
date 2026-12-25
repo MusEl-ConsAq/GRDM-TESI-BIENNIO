@@ -38,9 +38,10 @@ Non scriverne nella tesi come se fossero cose finite.
 
 - [ ] Frontespizio: il modello ha una riga «(indirizzo compositivo)». Serve anche qui? Se sì, si scrive in `metadata.yaml`, campo `indirizzo`.
 - [ ] Frontespizio: l'e-mail nel piè di pagina è `sprotocollo@consaq.it`, copiata dal modello. È un refuso?
-- [ ] Che cosa cambia nel comporre con PGE-ui.
-- [ ] Se `stream6` è nato da uno studio preciso.
-- [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito.
+- [ ] Che cosa cambia nel comporre con PGE-ui, e due conferme sul 22 ottobre: se i nove stream in coda erano prove dei campioni, e che cosa ha fatto anticipare il coro e tagliare `stream6` (G3). La domanda è nel capitolo 11, sezione «Il processo e la riproducibilità».
+- [ ] Se `stream6` è nato da uno studio preciso, e se i grani di `stream24` (circa 5 campioni) riprendono quelli del 29 luglio (G9). Capitolo 11, «Che cosa è passato nel brano».
+- [ ] Ascolti del 29 e 30 luglio: che cosa si è sentito; se il diario si può citare alla lettera (G4). Capitolo 11, «Che cosa si è sentito».
+- [ ] Che cosa contengono `corpus.wav` e `silenzi.wav`, i file degli studi di luglio. Se sono già pianti, cambia l'apertura della sezione «Prima del brano».
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
@@ -48,12 +49,11 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Pronto a partire
 
-- [ ] Blocco 7, #13: gli studi d'ascolto e PGE-ui.
 - [ ] Blocco 6, #12: la figura dell'ecosistema e la seconda metà del capitolo 10.
 
 ## In attesa
 
-- [ ] Blocco 9, #14: congelamento. Dopo i blocchi 6 e 7, con la release di PGE e il brano definitivo.
+- [ ] Blocco 9, #14: congelamento. Dopo il blocco 6, con la release di PGE e il brano definitivo.
 - [ ] Blocco 10, #15: la cornice. Dopo il 9.
 - [ ] Blocco 11, #16: rilettura. Per ultimo.
 
@@ -68,11 +68,15 @@ Non scriverne nella tesi come se fossero cose finite.
 - Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
 - PGE-ls, pull request 80 (mappe caotiche): aperta il 24 dicembre.
 - gl-ls, issue 51 (tetto della densità): aperta il 24 dicembre.
+- Capitolo 11: ogni volta che si tocca una citazione dal diario o la storia del master, `verifica_storia.py`. Le citazioni nuove vanno aggiunte al suo elenco.
+- Capitolo 11, blocco 9: se il brano cambia, si ricontrolla anche «Che cosa è passato nel brano» (quattordici stream su sedici) e il primo gruppo confrontato con il 21 agosto.
+- Conclusioni, blocco 10: la riga 11 dice che il laboratorio ha una sola sessione di ascolto documentata. Vale per il diario del brano: quello di granulation-studies ora è nel capitolo 11. La riga 27 presenta PGE-ui come se il brano non fosse stato scritto lì.
 - Introduzione, riga 51: la struttura della tesi passa dal capitolo 6 all'8. La frase sul capitolo 7 si aggiunge con il blocco 10, #15.
 - Ogni volta che si aggiunge o si sposta un capitolo o una sezione: `python3 esempi/struttura/verifica_rimandi.py`, e poi leggere l'elenco.
 
 ## Fatto
 
+- [x] 25 dicembre: blocco 7, #13. Nel capitolo 11 la sezione «Prima del brano» sugli ascolti di luglio, il lessico riportato a granulation-studies e la storia del brano in PGE-ui. `verifica_storia.py` controlla le citazioni e i commit. Un punto del piano corretto: il brano comincia il 21 agosto, e `stream6` c'era già (sezioni 6.2 e 9).
 - [x] 25 dicembre: Giulio ha detto perché ha voluto le mappe caotiche. È nel capitolo 7, in fondo alla sezione 7.1.
 - [x] 25 dicembre: blocco 5, #11. Il capitolo 7 in otto sezioni, con sei figure, e i ritocchi ai capitoli 2, 5, 6, 8 e 9. `verifica_mappe.py` controlla anche le tre coppie a `r` fermo e genera i listati del capitolo. Due punti del piano completati (sezione 6.1).
 - [x] 25 dicembre: blocco 8, granulation-studies 103. Studi `caos_logistica` e `caos_logistica_rimescolata`, a `r` 3,5, 3,57 e 3,9, con il motore a `ace4ce8`. L'ascolto è di Giulio.
