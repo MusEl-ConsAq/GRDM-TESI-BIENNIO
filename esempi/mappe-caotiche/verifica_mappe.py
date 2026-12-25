@@ -16,13 +16,16 @@ parte del capitolo, sul motore vero, e stampa i numeri che controlla:
   7. l'indipendenza dal seme;
   8. cio' che si esclude, e cio' che resta fuori;
   9. i tre esempi: caos_onset, caos_posizione, caos_durata;
- 10. la sequenza rimescolata.
+ 10. la sequenza rimescolata;
+ 11. le tre coppie a `r` fermo di granulation-studies, e il limite dell'autocorrelazione;
+ 12. i listati YAML del capitolo: ognuno si carica e da' dei grani.
 
 L'autocorrelazione e' sempre la correlazione di Pearson fra ogni valore e il successivo.
 `sine` e `circle` non entrano nei confronti esatti: su un'altra macchina i passi possono
 essere diversi.
 """
 import random
+import re
 import tempfile
 from pathlib import Path
 
@@ -317,9 +320,12 @@ def esclusioni():
     ok("pointer.position: 0,5 in una finestra fra 0,4 e 0,9 s e' 0,65 s; 1,25 rientra a 0,25 e -0,25 a 0,75")
 
     for chiavi in ({"grain": {"duration": 0.05, "duration_range": "(0.01*m1)"}}, {"volume_range": "(3*m1)"},
-                   {"pointer": {"speed_ratio": "(m1)"}}):
+                   {"pointer": {"speed_ratio": "(m1)"}},
+                   {"pointer": {"loop_start": "(m1)", "loop_dur": 0.1}}):
         assert rifiuta(maps=m, **chiavi) == "ExpressionError", chiavi
-    ok("una mappa dentro una banda `_range` o su speed_ratio: ExpressionError")
+    ok("una mappa dentro una banda `_range`, su speed_ratio o sui bordi del loop: ExpressionError")
+    assert rifiuta(maps=m, grain={"duration": "(0.02 + 0.08*m1)", "duration_range": 0.01}) is None
+    ok("una banda `_range` sopra un'espressione e' ammessa")
 
 
 # 9. I tre esempi -----------------------------------------------------------------------------
@@ -335,11 +341,26 @@ def esempi():
     assert vicino(r, -0.66, 2) and vicino(r_caso, 0.17, 2)
     ok(f"caos_onset: caso {len(caso.voices[0])} grani (autocorrelazione {r_caso:+.2f}); mappa "
        f"{len(mappa.voices[0])} grani, attese {v.min():.1f}-{v.max():.1f} ms, autocorrelazione {r:+.2f}")
+    # il ritardo: con r che si muove l'alternanza si apre dopo il valore di r in cui c'e' a r fermo
+    r_t = 2.9 + 1.1 * (onset(mappa)[1:-1] - mappa.onset) / 12      # r al grano da cui parte la seconda attesa
+    salto = np.abs(np.diff(v))
+    a_32, primo = salto[np.abs(r_t - 3.2).argmin()], r_t[np.argmax(salto > 10)]
+    assert a_32 < 1 and vicino(primo, 3.36, 2)
+    ok(f"caos_onset: a r = 3,2 due attese successive differiscono di {a_32:.2f} ms; "
+       f"piu' di 10 ms la prima volta a r = {primo:.3f}")
 
     s, = esempio("caos_posizione")
     p = np.array([g.pointer_pos for g in s.voices[0]]) / FILE
     assert len(p) == 239 and vicino(p.min(), 0.19, 2) and vicino(p.max(), 0.95, 2)
     ok(f"caos_posizione: {len(p)} grani, posizione fra {p.min():.4f} e {p.max():.4f} della finestra")
+    # quasi un ciclo di cinque: quanto dista ogni lettura da quella di cinque grani dopo (20 grani al secondo)
+    cinque = np.abs(p[5:] - p[:-5])
+    vicini = cinque < 0.06
+    assert vicini[1:21].all() and not vicini[0]
+    tratti = [m.span() for m in re.finditer("1{5,}", "".join("01"[int(k)] for k in vicini[:60]))]
+    assert len(tratti) == 3
+    ok(f"caos_posizione: nel primo secondo, tolto il primo grano, al massimo {cinque[1:21].max():.3f} dalla lettura di "
+       "cinque grani dopo; tratti cosi' nei primi 3 s: " + ", ".join(f"{a / 20:.2f}-{b / 20:.2f} s" for a, b in tratti))
 
     s, = esempio("caos_durata")
     g = s.voices[0]
@@ -353,6 +374,11 @@ def esempi():
     assert np.allclose(correlazioni, 1)
     ok(f"caos_durata: {len(g)} grani, attesa e durata fra {d.min():.1f} e {d.max():.1f} ms, volume fra "
        f"{vol.min():.1f} e {vol.max():.1f} dB; correlazione fra i tre {correlazioni.min():.3f}")
+    s = genera(stream(duration=60.0, density=20, volume="(m1)", grain={"duration": "(0.020 + 0.100*m2)"},
+                      maps={**logistica(3.9), "m2": {"type": "tent", "r": 3.9}}))[0]
+    due = float(np.corrcoef(valori(s), [x.duration for x in s.voices[0]])[0, 1])
+    assert abs(due) < 0.1
+    ok(f"due mappe di tipo diverso su due parametri: correlazione {due:+.3f}")
 
 
 # 10. La sequenza rimescolata -----------------------------------------------------------------
@@ -388,6 +414,46 @@ def rimescolata():
         ok("rimescola.py rifiuta caos_durata (la mappa guida anche durata e volume) e caos_posizione (non ha grain.iot)")
 
 
+# 11. Le tre coppie, e il limite dell'autocorrelazione ------------------------------------------
+def coppie():
+    # Gli stream di granulation-studies, studies/caos_logistica: qui su voice.wav, che non cambia le attese
+    with tempfile.TemporaryDirectory() as d:
+        prova, uscita = Path(d, "coppia.yml"), Path(d, "rimescolata.yml")
+        for r, grani, prima, dopo in ((3.5, 147, -0.95, -0.03), (3.57, 147, -0.91, -0.03), (3.9, 159, -0.51, 0.01)):
+            prova.write_text(yaml.safe_dump({"seed": 1441, "streams": [stream(
+                "coppia", duration=20.0, maps=logistica(r), grain={"iot": IOT, "duration": 0.05},
+                pointer={"speed_ratio": 0, "start": 0.5})]}), encoding="utf-8")
+            confronta(prova, uscita, "coppia", seme=1441, grani=grani, prima=prima, dopo=dopo)
+        a, b = (1000 * attese(carica(p).streams[0]) for p in (prova, uscita))
+    mille = [autocorrelazione(random.Random(k).sample(list(a), len(a))) for k in range(1000)]
+    assert vicino(max(mille, key=abs), -0.29, 2)
+    dopo_a, dopo_b = a[1:][a[:-1] > 180], b[1:][b[:-1] > 180]
+    # il limite vero: il valore che segue 180 ms, e la logistica scende da li' in poi
+    limite = 20 + 180 * iterata(3.9, 1, 160 / 180)
+    assert len(dopo_a) == 42 and dopo_a.max() <= limite < 90 and vicino(dopo_b.max(), 195, 0)
+    ok(f"r = 3,9, 20 s: dopo {len(dopo_a)} attese oltre 180 ms la seguente arriva al massimo a {dopo_a.max():.1f} ms "
+       f"(limite {limite:.1f}); nella rimescolata a {dopo_b.max():.1f}")
+    v = con_iot(4.0, duration=600.0)
+    x = (v - 20) / 180
+    assert len(v) == 5406 and vicino(autocorrelazione(v), -0.01, 2) and np.allclose(x[1:], 4 * x[:-1] * (1 - x[:-1]))
+    ok(f"r = 4, {len(v)} attese: autocorrelazione {autocorrelazione(v):+.3f}, ma ognuna si calcola dalla precedente")
+
+
+# 12. I listati del capitolo ----------------------------------------------------------------------
+def listati():
+    capitolo = AQUI.parents[1] / "docs" / "sezioni" / "07-MAPPE-CAOTICHE.md"
+    blocchi = re.findall(r"^```yaml\n(.*?)^```", capitolo.read_text(encoding="utf-8"), re.M | re.S)
+    assert blocchi, "nessun listato YAML nel capitolo"
+    grani = [len(genera(stream(**{"duration": 12.0, **yaml.safe_load(b)}))[0].voices[0]) for b in blocchi]
+    assert min(grani) > 10
+    ok(f"i {len(blocchi)} listati del capitolo si caricano, e in 12 s danno {', '.join(map(str, grani))} grani")
+    s = genera(stream(duration=12.0, maps={"m1": {"type": "sine", "r": 3.8}},
+                      grain={"iot": "(0.110 + 0.090*m1)", "duration": 0.05}))[0]
+    v = 1000 * attese(s)
+    assert 20 <= v.min() < 25 and 195 < v.max() <= 200
+    ok(f"il seno con (0.110 + 0.090*m1), r = 3,8: attese {v.min():.1f}-{v.max():.1f} ms, nella fascia 20-200")
+
+
 def confronta(ingresso, uscita, nome, seme, grani, prima, dopo):
     """La versione rimescolata, resa dal motore, contro l'originale."""
     rimescola(ingresso, uscita, seme)
@@ -408,6 +474,6 @@ def confronta(ingresso, uscita, nome, seme, grani, prima, dopo):
 
 if __name__ == "__main__":
     for prova in (problema, catalogo, intervallo_usato, quattro_attese, tre_modi, voci, seme, esclusioni,
-                  esempi, rimescolata):
+                  esempi, rimescolata, coppie, listati):
         prova()
     print("\ntutte le verifiche passano")
