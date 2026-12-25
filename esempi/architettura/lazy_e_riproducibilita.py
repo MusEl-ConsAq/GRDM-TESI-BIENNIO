@@ -14,7 +14,10 @@ controlla, con `assert`, che
      con PYTHONHASHSEED diverso;
   5. un secondo rendering con la cache a regime non genera nessun grano;
   6. il costo della lazy evaluation: uno `Stream` costruito fuori dal `Generator` si
-     costruisce senza errori e fallisce soltanto al primo accesso a `.voices`.
+     costruisce senza errori e fallisce soltanto al primo accesso a `.voices`, con un
+     errore del motore che nomina i due riferimenti mancanti;
+  7. una mappa caotica non dipende dal seme né dallo stream, e le mappe che passano da
+     `sin` amplificano una differenza minima fino a perdere la sequenza.
 """
 import hashlib, os, subprocess, sys, tempfile
 from dataclasses import astuple
@@ -123,16 +126,41 @@ def main():
         print("5. primo rendering con la cache: tre stream generati; secondo: nessun grano generato")
 
         from pge.core.stream import Stream
+        from pge.shared.exceptions import EngineRuntimeError
         solo = Stream({"stream_id": "x", "sample": "voice.wav", "duration": 1, "density": 20},
                       seed=1, samples_dir=REFS + "/")
+        assert solo.sample_table_num is None and solo.window_table_map is None
         try:
             solo.voices
-        except AttributeError as errore:
-            assert "window_table_map" in str(errore)
+        except EngineRuntimeError as errore:
+            assert "sample_table_num" in str(errore) and "window_table_map" in str(errore)
             print(f"6. Stream fuori dal Generator: si costruisce ({solo}); "
-                  f"il primo accesso a .voices solleva AttributeError: {errore}")
+                  f"il primo accesso a .voices solleva EngineRuntimeError: {errore}")
         else:
             raise AssertionError("lo Stream senza Generator avrebbe dovuto fallire")
+
+        def con_mappa(seme):
+            percorso = os.path.join(tmp, "mappa.yml")
+            with open(percorso, "w") as f:
+                yaml.safe_dump({"seed": seme, "streams": [
+                    {"stream_id": nome, "sample": "voice.wav", "duration": 4, "density": 20,
+                     "maps": {"m1": {"type": "logistic", "r": 3.9}},
+                     "grain": {"duration": "(0.02 + 0.08*m1)"}} for nome in ("x", "y")]}, f)
+            return [grani(s) for s in api.load_generator(percorso, samples_dir=REFS).streams]
+        x, y = con_mappa(1441)
+        assert [g[1] for g in x[0]] == [g[1] for g in y[0]] and len({g[1] for g in x[0]}) == len(x[0])
+        assert con_mappa(7) == [x, y]
+
+        from pge.maps.catalog import MAP_KINDS, SIN_BASED_TYPES
+        assert set(SIN_BASED_TYPES) == {"sine", "circle"}
+        passo, r = MAP_KINDS["sine"].step, 4.0
+        u = MAP_KINDS["sine"].x0
+        v, passi = u + 1e-12, 0
+        while abs(u - v) < 0.5:
+            u, v, passi = passo(u, r), passo(v, r), passi + 1
+            assert passi < 200
+        print(f"7. la mappa logistica dà le stesse durate in due stream e con due semi; con `sine` a r = {r:g} "
+              f"una differenza di 1e-12 supera 0,5 dopo {passi} passi")
 
 
 if __name__ == "__main__":

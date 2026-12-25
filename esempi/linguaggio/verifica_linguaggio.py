@@ -10,7 +10,8 @@ capitolo, sul motore vero:
      del rendering;
   2. `null` e `0` per `onset` e `duration`;
   3. `solo` e `mute` contano la presenza della chiave, non il suo valore;
-  4. le espressioni matematiche e i loro limiti;
+  4. le espressioni matematiche: quelle calcolate alla lettura, quelle calcolate a ogni
+     grano, e i loro limiti;
   5. la banda dei `_range`: forma, ancora, unità relativa, banda che varia nel tempo;
   6. l'inviluppo: forme, interpolazioni, bordi, tempo normalizzato, integrale;
   7. l'esempio del puntatore (capitolo 4, figura sul `speed_ratio`);
@@ -153,11 +154,58 @@ def espressioni():
         assert abs(ev("(2**(7/12))") - 1.4983070768766815) < 1e-12
         assert ev("(abs(-3))") == 3 and ev("(int(7.9))") == 7 and ev("(7//2)") == 3
         assert ev([0, "(1/2)"]) == [0, 0.5] and ev({"a": "(1/4)"}) == {"a": 0.25}
-        for non_valutata in ("(max(3, 7))", "(min(3,7))", "(pow(2, 3))", "(7%2)", "(sin(1))", "(1/0)"):
+        assert ev("(max(3, 7))") == 7 and ev("(min(3,7))") == 3 and ev("(pow(2, 3))") == 8
+        assert ev("((10/2)/10)") == 0.5
+        for non_valutata in ("(7%2)", "(sin(1))", "(1/0)"):
             assert ev(non_valutata) == non_valutata
         assert ev("voice (1).wav") == "voice 1.wav" and ev("a(2+3)b") == "a5b"
-    ok("espressioni: operatori, abs/int/float, costanti; `max`, `min`, `pow` con due argomenti non si "
-       "valutano (la virgola non è nel pattern); `%` e `sin` neppure; vale per ogni stringa, nomi di file compresi")
+    ok("espressioni alla lettura: operatori, abs/int/float, max/min/pow, costanti; `%`, `sin` e la divisione "
+       "per zero non si valutano; vale per ogni stringa, nomi di file compresi")
+
+    def esito(**chiavi):
+        """Il primo grano e lo stdout, oppure l'errore, di uno stream con quelle chiavi."""
+        percorso = os.path.join(TMP, "espr.yml")
+        Path(percorso).write_text(yaml.safe_dump(brano(stream(**chiavi), seed=1)))
+        uscita = io.StringIO()
+        with contextlib.redirect_stdout(uscita), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                return grani(api.load_generator(percorso, samples_dir=REFS)), uscita.getvalue()
+            except Exception as err:
+                return err, uscita.getvalue()
+
+    AVVISO = "impossibile valutare"
+    for a_meta, intera in (("(10/2)/10", "((10/2)/10)"), ("2*(3+4)", "(2*(3+4))")):
+        err, _ = esito(volume=a_meta)
+        assert type(err).__name__ == "ExpressionError" and intera in err.user_message(), err
+    assert esito(volume="-(90/2)")[0][0].volume == -45.0
+    ok("un'espressione scritta per metà fuori dalle parentesi è un errore al caricamento, "
+       "che propone la grafia intera; `-(90/2)` resta un numero")
+
+    gr, uscita = esito(volume="(sin(1))")
+    assert abs(gr[0].volume - np.sin(1)) < 1e-12 and AVVISO not in uscita
+    assert type(esito(volume="(7%2)")[0]).__name__ == "ExpressionError"
+    gr, uscita = esito(volume="(1/0)")
+    assert {g.volume for g in gr} == {12.0} and AVVISO in uscita
+    ok("dove un'espressione per grano è ammessa `(sin(1))` vale 0,841 senza avvisi, `(7%2)` è un errore, "
+       "`(1/0)` avvisa e porta il volume al massimo, 12 dB")
+    for chiavi in ({"pointer": {"start": "(sin(1))"}}, {"volume_range": "(sin(1))"}, {"duration": "(sin(1))"}):
+        err, uscita = esito(**chiavi)
+        assert isinstance(err, Exception) and AVVISO in uscita, chiavi
+    ok("altrove `(sin(1))` lascia l'avviso e la stringa, e lo stream si ferma con un errore")
+
+    mappa = {"m1": {"type": "logistic", "r": 3.5}}
+    durate = [round(g.duration, 3) for g in esito(maps=mappa, grain={"duration": "(0.02 + 0.08*m1)"})[0]]
+    assert set(durate) == {0.086, 0.060, 0.090, 0.051} and durate[:4] == durate[4:8]
+    assert {g.volume for g in esito(maps=mappa, volume="(100*m1)")[0]} == {12.0}
+    assert isinstance(esito(volume=100)[0], EngineError)
+    assert all(abs(g.volume + g.onset) < 1e-9 for g in esito(volume="(-t)")[0])
+    err, _ = esito(maps={"m1": {"type": "logistic", "r": 3.5, "erre": 1}})
+    assert type(err).__name__ == "MapConfigError"
+    from pge.expressions.fields import EXPRESSION_FIELDS
+    assert len(EXPRESSION_FIELDS) == 15
+    ok("l'espressione che legge una mappa si calcola a ogni grano (86, 60, 90 e 51 ms in ciclo); fuori dai "
+       "limiti si taglia grano per grano, mentre `volume: 100` è un errore; `t` è il tempo dello stream; i campi sono quindici; una chiave "
+       "sconosciuta in `maps:` è un errore")
 
 
 # 5. La banda -------------------------------------------------------------------------------
