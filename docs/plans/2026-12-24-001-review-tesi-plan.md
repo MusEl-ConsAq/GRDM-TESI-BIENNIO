@@ -303,6 +303,8 @@ Regole per questa sezione:
 | `399de71` | 22 ott, 00:13 | 15 | 655 s |
 | `5fe3f6c` | 22 ott, 21:41 | 16 | 591 s |
 
+La storia comincia prima di questa tabella (corretto il 25 dicembre): PGE-ui ha salvato il brano già il 21 agosto, con nove stream e 322 s (`d477eb9`), e di nuovo l'11 settembre (`7b5d5d4`). I nove stream in più del salvataggio delle 00:08 sono in coda, otto con i valori predefiniti di PGE-ui.
+
 Altri fatti documentati:
 - `stream6-2` ha il nome che PGE-ui dà alla coda di uno stream tagliato (PGE-ui#187).
 - Quella stessa sessione ha scritto quattro stream dentro il master e ha fatto fallire i test del brano (mare-nostrum#24). `45683ee` li ha riportati nei loro file. È un attrito reale fra editor e regola del repository, e va raccontato.
@@ -422,7 +424,7 @@ Chi esegue i blocchi lascia un `<!-- TODO(giulio): … -->` con la domanda preci
 | G6 | I TODO rimasti: titolo, licenze delle registrazioni e testimonianza (`10:33`), la forma (`10:137`), ascolto guidato (`10:159`), decodifica e pan come azimut (`11:98`) | 11, 12 | — |
 | G7 | Se il titolo cambia, ora che la tesi riunisce l'ecosistema | frontespizio, `metadata.yaml` | relatore, matricola, corso e anno accademico ci sono già |
 | G8 | La release di PGE, il commit definitivo del brano | blocco 9 | D1, D3 |
-| G9 | Se `stream6` è nato da uno studio preciso | 11 | la storia dei file: entra nel repository già fatto, l'8 ottobre (`584e387`) |
+| G9 | Se `stream6` è nato da uno studio preciso | 11 | la storia dei file: c'è già nella prima versione del brano, salvata da PGE-ui il 21 agosto (`configs/prova.yml` in PGE, `a865913`; identica in mare-nostrum dal 4 settembre, `d477eb9`) |
 
 ## 10. Blocchi di lavoro
 
