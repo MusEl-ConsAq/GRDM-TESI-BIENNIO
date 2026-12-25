@@ -307,8 +307,12 @@ def riprese_in_secondi():
 
 
 def listati():
-    """I due listati YAML del capitolo: l'estratto del master e il file di `stream24`."""
-    blocchi = re.findall(r"^```yaml\n(.*?)^```", CAPITOLO.read_text(encoding="utf-8"), re.M | re.S)
+    """I due listati YAML della sezione sul brano: l'estratto del master e il file di `stream24`.
+
+    Il listato che viene prima, nella sezione sugli ascolti, lo controlla `verifica_storia.py`.
+    """
+    brano = CAPITOLO.read_text(encoding="utf-8").split("\n## Il brano\n", 1)[1]
+    blocchi = re.findall(r"^```yaml\n(.*?)^```", brano, re.M | re.S)
     assert len(blocchi) == 2
     master, estratto = leggi(MASTER), yaml.safe_load(blocchi[0])
     assert all(master[k] == estratto[k] for k in ("duration", "bpm", "seed"))
