@@ -6,8 +6,8 @@ L'ordine è quello del paper: dove il grano legge, cioè il puntatore; quando è
 
 | Campo del grano | Da che cosa dipende |
 |-----------------|---------------------------------------------------|
-| `pointer_pos` | il blocco `pointer` |
-| `onset` | `density` o `fill_factor`, e `distribution` |
+| `pointer_pos` | il blocco `pointer`: una velocità, oppure una posizione dichiarata (`pointer.position`) |
+| `onset` | `density` o `fill_factor`, e `distribution`; oppure `grain.iot` |
 | `duration` | `grain.duration` |
 | `envelope_table` | `grain.envelope` |
 | `pitch_ratio` | il blocco `pitch`; il suo segno porta il verso di lettura, che dipende da `grain.read_direction` e `grain.reverse` |
@@ -28,6 +28,8 @@ return (window_start + rel) % self._sample_dur_sec
 ```
 
 Il primo è la posizione lineare: `start` più l'integrale di `speed_ratio`, come ha mostrato il capitolo 4. `start` è un valore fisso, e un inviluppo è un errore che il motore nomina; se manca vale 0, oppure `loop_start`, quando c'è un loop. `speed_ratio` vale 1 per la velocità naturale, 0 per fermare la testina, un numero negativo per percorrere il file all'indietro, e sta fra $-100$ e 100. Il secondo passo applica il loop, se c'è. Il terzo somma alla posizione la deviazione di ciascun grano, scalata sulla lunghezza della finestra attiva (`dev_normalized * window_length`), lo scarto della voce (capitolo 6) e, per un grano letto all'indietro, la sua durata, di cui si dirà nella sezione sul verso. Il quarto è l'operazione modulare: riporta la posizione dentro la finestra e poi dentro il file, perciò la testina che arriva in fondo ricomincia dall'inizio.
+
+La posizione si può anche dichiarare invece di ricavarla da una velocità. `pointer.position`, da 0 a 1 della finestra attiva, prende il posto di `start` e `speed_ratio` e cambia soltanto il primo passo; gli altri restano. È nata per le mappe caotiche, che scelgono il punto di lettura grano per grano (capitolo 7).
 
 ### Il loop
 
@@ -106,6 +108,8 @@ else:
 ```
 
 L'espressione è una combinazione convessa. A $d = 0$ ogni intervallo vale $\mathrm{IOT}_{\mathrm{avg}}$: la griglia è metronomica, l'emissione sincrona, e il ramo non consuma numeri casuali. A $d = 1$ l'intervallo è estratto da una distribuzione uniforme fra 0 e il doppio del valore medio: l'emissione è asincrona, ma non è un processo di Poisson, i cui intervalli sarebbero esponenziali: qui sono limitati fra 0 e il doppio della media. I valori intermedi sono il regime quasi-sincrono. Il parametro accetta un inviluppo, quindi lo stream può passare dall'uno all'altro regime nel tempo.
+
+C'è un terzo modo di dire quando nasce un grano. `grain.iot` dichiara direttamente l'attesa fino al successivo, come numero, inviluppo o espressione, ed esclude `density`, `fill_factor` e `distribution`. Il rapporto fra le due grandezze si rovescia: la densità è la conseguenza delle attese. Il capitolo 7 mostra a che cosa serve quando l'attesa la decide una mappa caotica.
 
 La griglia è un cursore che avanza lungo lo stream (`Stream.generate_grains`). A ogni passo il motore emette un grano al tempo del cursore e lo sposta dell'intervallo calcolato in quell'istante, con la durata di quel grano:
 
@@ -314,6 +318,8 @@ I parametri di un grano non sono tutti decisi dal compositore uno per uno: sareb
 
 $$v_n = c(\tau_n) + \xi_n\,\rho(\tau_n), \qquad \xi_n \sim \mathcal{U}\!\left(-\tfrac{1}{2}, \tfrac{1}{2}\right)$$
 
+I valori $\xi_n$ sono indipendenti: quello di un grano non dice niente su quello del grano dopo. Lo stesso vale per le attese della griglia asincrona. Il capitolo 7 parte da qui.
+
 I parametri che hanno una banda sono cinque, e la tabella del jitter più avanti ne elenca le chiavi. Il sistema aggiunge un terzo livello: la probabilità, variabile nel tempo, che la deviazione si applichi. Un *gate* probabilistico, una porta che si apre o si chiude, decide grano per grano se il grano segue la traiettoria o subisce la deviazione:
 
 $$v_n = c(\tau_n) + g_n\,\xi_n\,\rho(\tau_n), \qquad g_n \sim \mathrm{Bernoulli}\!\big(p(\tau_n)\big)$$
@@ -332,7 +338,7 @@ Il gate è una classe con un solo metodo, `should_apply(time)`, e ne esistono qu
 return self._rng.uniform(0, 100) < self._probability
 ```
 
-Nelle fonti consultate non si trova un precedente diretto del gate come asse dichiarabile e componibile nel tempo. Il più vicino è nell'ICMS, dove alcune trasformazioni del grano (lettura retrograda, inversione di fase, ripetizione) si applicano a circa metà dei grani per decisione di un generatore casuale [@DiScipioTisato1993cim]: la probabilità è però fissa e non dichiarata, e governa interruttori discreti, non l'applicazione di una maschera a un parametro continuo. Per forma è più vicina l'*intermittency* di EmissionControl2, un gate per grano dichiarabile e modulabile con continuità [@Roads2021]; ma decide se il grano viene emesso e agisce quindi sulla densità. Nel linguaggio qui descritto il grano resta, e il gate decide se applicargli la deviazione.
+Nelle fonti consultate non si trova un precedente diretto del gate come asse dichiarabile e componibile nel tempo. Il più vicino è nell'ICMS, dove alcune trasformazioni del grano (lettura retrograda, inversione di fase, ripetizione) si applicano a circa metà dei grani per decisione di un generatore casuale [@DiScipioTisato1993cim]: la probabilità è però fissa e non dichiarata, e governa interruttori discreti, non l'applicazione di una maschera a un parametro continuo. (Lo stesso articolo muove il puntatore con equazioni caotiche, ed è per questo fra i precedenti del capitolo 7.) Per forma è più vicina l'*intermittency* di EmissionControl2, un gate per grano dichiarabile e modulabile con continuità [@Roads2021]; ma decide se il grano viene emesso e agisce quindi sulla densità. Nel linguaggio qui descritto il grano resta, e il gate decide se applicargli la deviazione.
 
 L'indipendenza dei due assi si vede in due stream che condividono la stessa traiettoria, una lettura ferma, e la stessa ampiezza massima di deviazione (esempio `deviation`). Nel primo cresce l'ampiezza della deviazione, nel secondo la probabilità; la differenza sta in due righe.
 
