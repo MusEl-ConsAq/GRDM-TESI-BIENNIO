@@ -225,7 +225,7 @@ Cambiano solo i rimandi.
 
 Titolo proposto: «La memoria fra i grani: le mappe caotiche». Il testo dice sempre «mappa caotica» o «mappa logistica», mai «mappa» da sola, perché nella tesi la MAP è un'altra cosa: la prima volta lo si dichiara. Scaletta:
 
-**7.1 Il problema.** In PGE, fino alla 9.1.0, fra un grano e il successivo non c'era memoria. Misure di `docs/explanation/mappe-caotiche.md` (righe 36-57), con un campione di 4 secondi e densità 20: la posizione di lettura sta su una retta con scarto 0; le deviazioni successive hanno autocorrelazione −0,04, le attese successive +0,016. *[Qui serve la motivazione di Giulio: sezione 9, G1.]*
+**7.1 Il problema.** In PGE, fino alla 9.1.0, fra un grano e il successivo non c'era memoria. Misure di `docs/explanation/mappe-caotiche.md` (righe 36-57), con un campione di 4 secondi e densità 20: la posizione di lettura sta su una retta con scarto 0; le deviazioni successive hanno autocorrelazione −0,04, le attese successive +0,016. Il documento non dice durata, seme e banda, e quei due numeri cambiano a ogni realizzazione (su 30 secondi, fra circa −0,1 e +0,1): nel capitolo si usano quelli di `verifica_mappe.py`, −0,008 e −0,006 su 11 989 grani (600 secondi, seme 1441, `offset_range: 0.1`, `distribution: 1`). *[Qui serve la motivazione di Giulio: sezione 9, G1.]*
 
 **7.2 I precedenti.** In quest'ordine, ognuno per una sola ragione:
 1. May 1976, che cosa fa la mappa logistica: punto fisso, cicli di 2, 4, 8, caos dopo 3,57.
@@ -250,7 +250,7 @@ La posizione di PGE va detta con precisione. Il paper presentato al CIM descrive
 | `circle` | 0-1 | 0…1 |
 | `custom` | libero | dall'equazione scritta |
 
-Il minimo e il massimo sono la forma dell'espressione, `min + (max − min)*m1`, e non due chiavi. L'esempio della documentazione: con `r: 3.8` una durata scritta 20-200 ms ne usa 53-191. Va spiegato perché: la mappa non riempie tutto l'intervallo.
+Il minimo e il massimo sono la forma dell'espressione, `min + (max − min)*m1`, e non due chiavi. L'esempio della documentazione: con `r: 3.8` una durata scritta 20-200 ms ne usa 53-191. Vale per uno stream di 12 secondi: i bordi della mappa sono 52,49 e 191,00 ms, e su 60 secondi il minimo è già 52. Va spiegato perché: la mappa non riempie tutto l'intervallo.
 
 **7.4 Tre modi di avanzare.** `clock: grain` (un passo per grano, stato per voce), `clock: N` in passi al secondo o come inviluppo (funzione del tempo), `iterate: n` (a ogni grano si riparte da `x0` e si itera `n` volte: il modo di Di Scipio; con `r` fermo il valore è fermo). Con `clock: grain` e `grain.iot` sulla stessa mappa si chiude un anello: la mappa decide l'attesa, e l'attesa decide quando la mappa avanza. La differenza con Di Scipio va detta: lui itera a ogni campione, PGE a ogni grano.
 
@@ -258,7 +258,7 @@ Il minimo e il massimo sono la forma dell'espressione, `min + (max − min)*m1`,
 
 **7.6 Vederla.** Le tre MAP (sezione 7).
 
-**7.7 Caos o caso?** L'obiezione di Truax (ICMC 1990) e il controllo: la stessa sequenza di valori in ordine sorteggiato. Se non si sente differenza, la mappa non porta niente. Il motore sa già scrivere la versione rimescolata, senza modifiche: è un inviluppo a gradini su `grain.iot`. Prova (appendice B): stesse attese, autocorrelazione −0,51 per la mappa e −0,13 per la rimescolata. *[L'esito dell'ascolto è di Giulio: G2.]*
+**7.7 Caos o caso?** L'obiezione di Truax (ICMC 1990) e il controllo: la stessa sequenza di valori in ordine sorteggiato. Se non si sente differenza, la mappa non porta niente. Il motore sa già scrivere la versione rimescolata, senza modifiche: è un inviluppo a gradini su `grain.iot`. Prova (appendice B): stesse attese, autocorrelazione −0,51 per la mappa e −0,13 per la rimescolata. Il −0,13 è di un sorteggio solo: su mille la media è −0,01, fra −0,31 e +0,34. In `caos_onset` `r` si muove, e il sorteggio cancella anche il percorso dall'ordine al caos: per giudicare la sola memoria serve `r` fermo. *[L'esito dell'ascolto è di Giulio: G2.]*
 
 **7.8 Che cosa resta fuori.** Una mappa dentro le bande `_range`, mappe condivise fra stream, voci accoppiate, flussi continui, la lettura dentro il grano. In più: `x0` non dipende dal seme, quindi due stream con la stessa mappa percorrono la stessa sequenza; `sine` e `circle` non sono riproducibili bit per bit fra macchine diverse (precedente: gli arrotondamenti in Bidlack 1992).
 
@@ -369,7 +369,7 @@ Tre cartelle nuove in `esempi/`, con `voice.wav` e seme 1441. Li ho provati con 
 | `caos_posizione` | la figura 2 di Di Scipio e Tisato, `r` da 3,747 a 3,789, sul puntatore | 239 grani, posizione fra 0,19 e 0,95 della finestra |
 | `caos_durata` | attesa, durata e volume sulla stessa mappa: covarianza | 140 grani, attesa e durata fra 26,8 e 118,3 ms |
 
-Gli YAML, le tre MAP e le figure del catalogo **sono fatti** (24 dicembre). Le figure sono `mappe_biforcazione.pdf`, `mappe_passi.pdf` e `mappa_logistica_r.pdf`. Al blocco 4 restano `verifica_mappe.py` e `rimescola.py`.
+Gli YAML, le tre MAP e le figure del catalogo **sono fatti** (24 dicembre). Le figure sono `mappe_biforcazione.pdf`, `mappe_passi.pdf` e `mappa_logistica_r.pdf`. `verifica_mappe.py` e `rimescola.py` sono fatti (blocco 4, 25 dicembre). L'autocorrelazione è la correlazione di Pearson fra ogni valore e il successivo.
 
 `caos_onset` è l'immagine più chiara: il pannello inferiore mostra la mappa che si sdoppia. `render.py` prende da solo ogni `esempi/*/*.yml`.
 
@@ -381,8 +381,8 @@ Gli YAML, le tre MAP e le figure del catalogo **sono fatti** (24 dicembre). Le f
 | `verifica_linguaggio.py`, righe 156-160 | togliere `max`, `min`, `pow` dalle espressioni non valutate e verificarne il valore; aggiungere l'errore su `(10/2)/10` | 3 |
 | `lazy_e_riproducibilita.py`, righe 125-135 | attendere `EngineRuntimeError` e i due nomi nel messaggio | 3 |
 | `verifica_brano.py`, riga 61 | il percorso `10-USO-COMPOSITIVO.md` diventa `11-` | 1 |
-| `esempi/mappe/verifica_mappe.py` | **nuovo**: ogni numero del capitolo 7 | 4 |
-| `esempi/mappe/rimescola.py` | **nuovo**: scrive la versione rimescolata di uno stream con `grain.iot` | 4 |
+| `esempi/mappe-caotiche/verifica_mappe.py` | **fatto**: ogni numero del capitolo 7 | 4 |
+| `esempi/mappe-caotiche/rimescola.py` | **fatto**: scrive la versione rimescolata di uno stream con `grain.iot` | 4 |
 
 ## 8. Bibliografia
 
