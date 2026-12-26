@@ -68,6 +68,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 26 dicembre: materiale di studio, pagina su May 1976 riscritta come lezione in otto sezioni, con il titolo della sezione e tutti i comandi sempre in alto. Non tocca il testo della tesi. Le altre undici pagine hanno ancora la forma di prima.
 - [x] 26 dicembre: granulation-studies, pull request 105. Il laboratorio si accorge se il file è cambiato su disco, come in *mare-nostrum* (issue 90); chiuse anche la 97 e la 100. Il motore degli studi resta ad `ace4ce8`, e il testo non cambia.
 - [x] 26 dicembre: gl-ls, issue 51, corretta con la pull request 69. La fine del caso della densità, nel capitolo 10, lo racconta.
 - [x] 26 dicembre: Giulio ha detto perché i repository sono separati: il motore non deve dipendere dalla parte grafica né dall'ambiente degli studi. È nel capitolo 10, in fondo a «Sette repository, un lavoro solo». Da ricontrollare con la release (blocco 9): le quattro librerie del motore e le versioni di `pygls`.
