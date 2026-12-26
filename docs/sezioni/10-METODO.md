@@ -135,7 +135,7 @@ La sera del 17 settembre le issue a valle sono di nuovo tre, in quaranta secondi
 
 Nel brano e negli studi non succede niente, finché il commit del sottomodulo resta fermo. Quando si sposta falliscono sei test, gli stessi in tutti e due, perché si aspettano 4 000. Succede al brano il 28 settembre e agli studi in ottobre, e il commit che sposta il motore corregge anche i test. Quello del brano avverte: «Il brano cambia suono».
 
-gl-ls ha il numero scritto a mano, e c'è ancora. Finché granulation-studies usava il motore vecchio i due erano d'accordo. Dal 21 ottobre, quando l'aggiornamento degli studi entra nel ramo principale, non lo sono più. Questo studio si rende, a 10 000 grani al secondo, e gl-ls lo segna come errore:
+gl-ls ha il numero scritto a mano, e lì il 4 000 resta. Finché granulation-studies usava il motore vecchio i due erano d'accordo. Dal 21 ottobre, quando l'aggiornamento degli studi entra nel ramo principale, non lo sono più. Questo studio si rende, a 10 000 grani al secondo, e gl-ls (al commit `202d5b4`) lo segna come errore:
 
 ```yaml
 study_id: prova
@@ -157,6 +157,6 @@ stack: {}
 
 La stessa densità, scritta in uno stream del motore, per PGE-ls va bene; `density: 0` è di nuovo un errore, «fuori range ≥ 0.01».
 
-La CI di gl-ls è verde. Il test che se ne accorgerebbe c'è, e quando trova gli studi e il loro motore fallisce scrivendo `gl-ls (0.01, 4000), engine (0.01, None)`, ma nella CI si salta. Il 13 novembre una pull request che correggeva un altro limite ha notato la differenza e l'ha lasciata dov'era, perché non era il suo argomento. A ricordarla resta la issue 51 di gl-ls, scritta il 17 settembre e ancora aperta il 25 dicembre.
+Intanto la CI di gl-ls è verde. Il test che se ne accorgerebbe c'è, e quando trova gli studi e il loro motore fallisce scrivendo `gl-ls (0.01, 4000), engine (0.01, None)`, ma nella CI si salta. Il 13 novembre una pull request che correggeva un altro limite ha notato la differenza e l'ha lasciata dov'era, perché non era il suo argomento. A ricordarla resta la issue 51 di gl-ls, scritta il 17 settembre. Si chiude il 26 dicembre, durante la revisione di questo capitolo: il massimo sparisce dalla copia, e lo studio qui sopra passa senza errori.
 
-Negli studi e nel brano il 4 000 era scritto in un test, e nessuno ha potuto spostare il motore senza correggerlo. In gl-ls era scritto in una copia, e dopo più di tre mesi l'editor segnala ancora come errore di chi scrive un limite che il motore non ha più. Nessun controllo lo dice. Lo dice una issue, come per le mappe caotiche che mancano a PGE-ls, e la regola arriva fin lì: correggere resta un lavoro da fare.
+Negli studi e nel brano il 4 000 era scritto in un test, e nessuno ha potuto spostare il motore senza correggerlo. In gl-ls era scritto in una copia, e per più di tre mesi l'editor ha segnalato come errore di chi scrive un limite che il motore non aveva più. Nessun controllo lo diceva. Lo diceva una issue, come per le mappe caotiche che mancano ancora a PGE-ls. La regola arriva fin lì, e una issue può restare aperta a lungo: correggere è un altro lavoro.

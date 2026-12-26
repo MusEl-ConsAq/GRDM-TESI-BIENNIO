@@ -54,13 +54,12 @@ Non scriverne nella tesi come se fossero cose finite.
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
 - Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4, 7 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
 - PythonGranularEngine, issue 319: corretta il 25 dicembre (`b12a30b`). Un'espressione costante fuori limite, come `(1/0)`, ora è un errore al caricamento. La tesi descrive ancora `ace4ce8`, che la taglia: quando passa alla release nuova (blocco 9) cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`. Fino ad allora `verifica_linguaggio.py` si ferma su `main` di PGE: si lancia con `PGE_DIR` su un clone a `ace4ce8`. Gli script dei capitoli 2, 5, 6 e 7 passano su tutti e due.
-- Capitolo 10, seconda metà, e figura dell'ecosistema: `verifica_ecosistema.py --github`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura ci sono i commit), se si unisce la pull request 80 di PGE-ls o se si chiude la issue 51 di gl-ls: allora si riscrivono la fine del caso delle mappe caotiche o quella del caso della densità. Con la release nuova (blocco 9) cambiano anche i commit della figura.
+- Capitolo 10, seconda metà, e figura dell'ecosistema: `verifica_ecosistema.py --github`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura ci sono i commit) o se si unisce la pull request 80 di PGE-ls: allora si riscrivono la fine del caso delle mappe caotiche e l'ultimo capoverso di quello della densità. Con la release nuova (blocco 9) cambiano anche i commit della figura.
 - Blocco 10: la figura `docs/images/ecosistema.pdf` è pronta e non è ancora nel testo. Due commenti segnano i punti, nell'introduzione e nel capitolo 10. L'introduzione dice ancora che il capitolo 10 racconta «il metodo di sviluppo [...] e il language server PGE-ls».
 - Capitolo 7: Di Scipio 1990 è citato con il titolo della sezione, perché il PDF è una ricomposizione senza i numeri di pagina degli atti. Se si trova l'originale, si mette la pagina.
 - Capitolo 7: se una mappa caotica entra in *mare-nostrum*, cambia la prima frase della sezione 7.8. Dopo l'ascolto delle tre coppie cambia la fine della 7.7.
 - Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
 - PGE-ls, pull request 80 (mappe caotiche): ancora aperta il 25 dicembre.
-- gl-ls, issue 51 (tetto della densità): ancora aperta il 25 dicembre.
 - granulation-studies, issue 100 (i sei test sul vecchio tetto): il codice è a posto da ottobre, la issue è ancora aperta.
 - Capitolo 11: ogni volta che si tocca una citazione dal diario o la storia del master, `verifica_storia.py`. Le citazioni nuove vanno aggiunte al suo elenco.
 - Capitolo 11, blocco 9: se il brano cambia, si ricontrolla anche «Che cosa è passato nel brano» (quattordici stream su sedici) e il primo gruppo confrontato con il 21 agosto.
@@ -70,6 +69,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 26 dicembre: gl-ls, issue 51, corretta con la pull request 69. La fine del caso della densità, nel capitolo 10, lo racconta.
 - [x] 26 dicembre: Giulio ha detto perché i repository sono separati: il motore non deve dipendere dalla parte grafica né dall'ambiente degli studi. È nel capitolo 10, in fondo a «Sette repository, un lavoro solo». Da ricontrollare con la release (blocco 9): le quattro librerie del motore e le versioni di `pygls`.
 - [x] 25 dicembre: blocco 6, #12. La figura dell'ecosistema e la seconda metà del capitolo 10, che ora si chiama «Metodo ed ecosistema». `verifica_ecosistema.py` riesegue le diagnosi citate e controlla commit, date e stato delle pull request. Quattro punti del piano corretti (sezione 6.3).
 - [x] 25 dicembre: risposte di Giulio sul capitolo 11. Che cosa cambia con PGE-ui (G3), che cosa si è sentito il 29 e il 30 luglio (G4) e l'origine di `stream6` e `stream24` (G9): non lo sa o non lo ricorda, e la tesi non ne parla. In `silenzi.wav` c'è la sua voce che dice a bassa voce «silenzi»; `corpus.wav`, sul suo computer, è un collegamento a `refs/voice.wav` di PGE, la voce degli esempi.
