@@ -1,6 +1,6 @@
 # Stato del lavoro sulla tesi
 
-Aggiornato il 25 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
+Aggiornato il 26 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
 
 La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta nel [piano](plans/2026-12-24-001-review-tesi-plan.md). Se i due non coincidono, vale la lista.
 
@@ -41,7 +41,6 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
-- [ ] Capitolo 10, una domanda nel testo: perché repository separati e non uno solo? La risposta va nel punto segnato.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## In attesa
@@ -71,6 +70,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 26 dicembre: Giulio ha detto perché i repository sono separati: il motore non deve dipendere dalla parte grafica né dall'ambiente degli studi. È nel capitolo 10, in fondo a «Sette repository, un lavoro solo». Da ricontrollare con la release (blocco 9): le quattro librerie del motore e le versioni di `pygls`.
 - [x] 25 dicembre: blocco 6, #12. La figura dell'ecosistema e la seconda metà del capitolo 10, che ora si chiama «Metodo ed ecosistema». `verifica_ecosistema.py` riesegue le diagnosi citate e controlla commit, date e stato delle pull request. Quattro punti del piano corretti (sezione 6.3).
 - [x] 25 dicembre: risposte di Giulio sul capitolo 11. Che cosa cambia con PGE-ui (G3), che cosa si è sentito il 29 e il 30 luglio (G4) e l'origine di `stream6` e `stream24` (G9): non lo sa o non lo ricorda, e la tesi non ne parla. In `silenzi.wav` c'è la sua voce che dice a bassa voce «silenzi»; `corpus.wav`, sul suo computer, è un collegamento a `refs/voice.wav` di PGE, la voce degli esempi.
 - [x] 25 dicembre: blocco 7, #13. Nel capitolo 11 la sezione «Prima del brano» sugli ascolti di luglio, il lessico riportato a granulation-studies e la storia del brano in PGE-ui. `verifica_storia.py` controlla le citazioni e i commit. Un punto del piano corretto: il brano comincia il 21 agosto, e `stream6` c'era già (sezioni 6.2 e 9).
