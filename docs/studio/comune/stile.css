@@ -57,6 +57,24 @@ code { background: var(--out); padding: 1px 5px; border-radius: 4px; }
 .chip:hover { color: var(--ink); border-color: var(--axis); }
 .chip[aria-pressed="true"] { color: var(--ink); border-color: var(--series); box-shadow: inset 0 0 0 1px var(--series); }
 
+/* prima riga della barra: in che sezione sei (G.sezioni la tiene aggiornata) */
+.bsez { display: flex; align-items: baseline; gap: 10px; padding-top: 8px; min-width: 0; }
+.bsez .n { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bsez .t { font-weight: 600; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsez nav { margin-left: auto; display: flex; gap: 14px; font-size: 13px; white-space: nowrap; }
+.bsez nav a[aria-disabled="true"] { color: var(--muted); text-decoration: none; pointer-events: none; opacity: .5; }
+section[id] { scroll-margin-top: calc(var(--barra, 60px) + 16px); }
+/* un comando che nella sezione corrente non cambia il grafico: resta usabile */
+.spento { opacity: .4; } .spento:hover, .spento:focus-within { opacity: 1; }
+
+/* legenda ragionata di un grafico: segno a sinistra, che cosa vuol dire a destra */
+.leggi { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 0; font-size: 14px; }
+.leggi dt { color: var(--ink); font-weight: 500; display: flex; align-items: center; gap: 7px; align-self: start; }
+.leggi dd { margin: 0; color: var(--ink-2); max-width: 66ch; }
+@media (max-width: 560px) { .leggi { grid-template-columns: minmax(0, 1fr); gap: 1px; } .leggi dd { margin-bottom: 7px; } }
+.adesso { border-left: 3px solid var(--series2); padding: 2px 0 2px 12px; max-width: 72ch; }
+.filo { margin: 12px 0 6px; padding-left: 22px; max-width: 72ch; } .filo li { margin: 4px 0; }
+
 main { display: flex; flex-direction: column; gap: 44px; padding-block: 28px 56px; }
 section { display: flex; flex-direction: column; gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }

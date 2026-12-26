@@ -31,8 +31,9 @@ Materiale di studio per la tesi. Non entra nel PDF: la build legge solo `docs/se
 
 1. Il riassunto va in `riassunti/<autore><anno>.md`, le figure in `riassunti/figure/<autore><anno>/`.
 2. La pagina va in `pagine/` con lo stesso nome. Conviene copiarne una: i comandi si collegano con `data-k`, i grafici si fanno con `G` (`comune/grafici.js`), le equazioni stanno in `Mappe` (`comune/mappe.js`), il suono in `Suono` (`comune/suono.js`), unità, descrittori e selezione in `Corpus` (`comune/corpus.js`).
-3. Le equazioni nuove si aggiungono a `verifica.js` con un numero preso dall'articolo.
-4. Si aggiunge una voce in `index.html` e una riga qui.
+3. Se la pagina è lunga, la barra può dire in che sezione sei: `G.sezioni()` vuole un `id` su ogni `<section>` e gli elementi `sez-n`, `sez-t`, `sez-su` e `sez-giu` nella barra. L'esempio è `pagine/may1976.html`, dove restano in alto anche tutti i comandi.
+4. Le equazioni nuove si aggiungono a `verifica.js` con un numero preso dall'articolo.
+5. Si aggiunge una voce in `index.html` e una riga qui.
 
 Gli script sono classici, senza moduli: i moduli non si caricano aprendo un file con un doppio clic.
 
