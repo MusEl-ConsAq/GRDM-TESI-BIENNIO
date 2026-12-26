@@ -87,7 +87,7 @@ Due unità già consecutive nell'archivio hanno distanza zero. Se una frase inte
 | **Globale** (cammino minimo) | l'algoritmo di Viterbi trova la successione con la somma minima di (1) o (2) e (3) | non funziona in tempo reale |
 | **A vincoli** | si parte da una soluzione e la si corregge finché rispetta le regole | è iterativo; permette regole musicali, come «non ripetere» |
 
-> **Passaggio: locale e globale a confronto.** Ho costruito un piccolo corpus sintetico (320 unità da 100 ms, due descrittori) e un bersaglio di 80 passi. Valori medi per passo:
+> **Passaggio: locale e globale a confronto.** Ho costruito un piccolo corpus sintetico (320 unità da 100 ms, due descrittori) e un bersaglio di 80 passi, diverso da quello della pagina interattiva: i numeri là sono altri, l'andamento è lo stesso. Valori medi per passo:
 >
 > | Scelta | distanza dal bersaglio | salto alle giunte | giunte già naturali |
 > |---|---|---|---|
@@ -169,6 +169,7 @@ maps:
 grain:
   duration: 0.1
   iot: 0.1
+  envelope: rectangle
 pointer:
   position: (floor(320*m1)/320)
 ```

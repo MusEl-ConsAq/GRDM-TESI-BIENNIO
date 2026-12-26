@@ -187,7 +187,7 @@ pointer:
   position: ((5 + t/3)*m1/20)
 ```
 
-È una versione semplificata: durata e ritardo sono fissi, senza *tendency mask*. La mappa `cubic` di PGE corrisponde a DISCUBIC con `r` uguale ad $a - 1$, a parte un segno che si alterna a ogni passo.
+È una versione semplificata: durata e ritardo sono fissi, senza *tendency mask*. La mappa `cubic` di PGE corrisponde a DISCUBIC con `r` uguale ad $a - 1$, a parte un segno che si alterna a ogni passo e la scala: $x = \sqrt{(a-1)/a}\; y$, dove $y$ è il valore di `cubic`.
 
 **Otto unità.** Ho messo le otto sinusoidi di *zeitwerk* in un file, 0,2 s ciascuna, e ho usato `position: (floor(8*m1)/8)` con un grano ogni 0,1 s per 30 secondi. Le unità sono numerate da 0 a 7:
 

@@ -10,7 +10,7 @@ Materiale di studio per la tesi. Non entra nel PDF: la build legge solo `docs/se
 | `pagine/` | una pagina interattiva per articolo, con grafici e suono |
 | `banchi/` | i banchi di prova delle mappe di PGE, con lo YAML da copiare |
 | `comune/` | quello che le pagine condividono: stile, grafici, equazioni, suono, caratteri |
-| `verifica.js` | controlla equazioni e suono: `node docs/studio/verifica.js` |
+| `verifica.js` | controlla equazioni, suono e numeri scritti nelle pagine: `node docs/studio/verifica.js`. Con un nome in fondo, per esempio `may1976`, controlla solo quella pagina |
 | `verifiche/` | un file per pagina, con i controlli dei numeri scritti nel testo; li lancia `verifica.js` |
 
 | Articolo | Riassunto | Pagina |
@@ -54,6 +54,15 @@ L'esempio è `pagine/may1976.html`. Chi legge non sa ancora che cosa sta guardan
 
 ## Da dove vengono i banchi
 
-I quattro banchi sono nati come artifact e sono conservati, nella versione di progetto, in `docs/plans/mappe-caotiche-pagine/` di PythonGranularEngine. Questa copia usa le parti comuni, e lo YAML che mostra è quello del motore (`main`, commit `ace4ce8`). In 23 configurazioni ho confrontato i grani della pagina con quelli di PGE: coincidono in 21. Le altre due usano il seno e la tenda nel caos, dove dopo un centinaio di passi gli arrotondamenti separano i due calcoli.
+I quattro banchi sono nati come artifact e sono conservati, nella versione di progetto, in `docs/plans/mappe-caotiche-pagine/` di PythonGranularEngine. Questa copia usa le parti comuni, e lo YAML che mostra è quello del motore (`main`, commit `b12a30b`). Come PGE, i banchi tolgono i grani che finirebbero oltre la durata dello stream. I grani confrontati con quelli del motore:
+
+| Banco | Configurazioni uguali |
+|---|---|
+| Mappa logistica e grani | 20 su 20 |
+| Onset dalla mappa | 54 su 54 |
+| Clock e r nel tempo | 18 su 22 |
+| Banco del chirp | 63 su 73 |
+
+Quelle diverse sono tutte nel caos: i due calcoli arrotondano in modo diverso l'ultima cifra, e dopo qualche decina di passi si separano.
 
 I caratteri IBM Plex sono distribuiti con licenza SIL OFL (`comune/font/LICENSE.txt`), js-yaml con licenza MIT.

@@ -30,7 +30,7 @@ $$L\frac{di_3}{dt} = v_2 + R_0 i_3 \tag{1}$$
 | $G = 1/R$ | conduttanza; $R$ è la manopola | $R$ da 1,6 a 2,1 kΩ |
 | $g(v_1)$ | corrente nel resistore non lineare | vedi sotto |
 
-Senza $g$ sarebbe un normale circuito risonante che si spegne. Il resistore non lineare ha una curva fatta di segmenti. Al centro la pendenza è negativa (−0,764 e −0,4085 mA/V), quindi il componente dà energia invece di consumarla. All'esterno la pendenza è positiva, e impedisce alle oscillazioni di crescere senza fine.
+Senza $g$ sarebbe un normale circuito risonante che si spegne. Il resistore non lineare ha una curva fatta di segmenti. Al centro la pendenza è negativa (−0,764 e −0,4085 mA/V): la corrente va in senso contrario alla tensione, e il componente dà energia invece di consumarla. Conta il segno del prodotto fra le due, non la pendenza da sola: con i valori della pagina il componente dà energia fra circa −9 e +2,6 V, quindi anche in una parte dei tratti esterni. Più in là la consuma, e impedisce alle oscillazioni di crescere senza fine.
 
 ![La caratteristica del resistore non lineare](figure/mayerkress1993/resistore.png)
 
@@ -116,7 +116,7 @@ L'articolo è una ricognizione. Non c'è una prova d'ascolto, la mappa completa 
 
 1. **Tre posizioni del caos.** Nel percorso che stai studiando il caos può stare in tre posti: sceglie eventi (Bidlack, Di Scipio e Tisato), muove un parametro a velocità intermedia (Truax), genera la forma d'onda (questo articolo, Slater, Di Scipio 1999). Indicizzare un dizionario è del primo tipo.
 2. **Un attrattore può riempire il dizionario.** Registrando il circuito a molte resistenze si ottiene un corpus omogeneo, con un descrittore già noto: $R$. Una seconda mappa può sceglierne le unità. Il caos starebbe allora in tutti e due i livelli.
-3. **La proiezione vale anche per le unità.** Una mappa a due variabili dà due successioni. Usare $x$, $y$ o una loro combinazione come indice cambia l'ordine delle unità senza cambiare la mappa. In PGE è un'espressione: con `henon`, `(m1)` e `(m1.y)` sono le due proiezioni estreme.
+3. **La proiezione vale anche per le unità.** Una mappa a due variabili dà due successioni. Usare $x$, $y$ o una loro combinazione come indice cambia l'ordine delle unità senza cambiare la mappa. In PGE è un'espressione: con `henon` si scrive per esempio `(m1 + 2*m1.y)`. Bisogna mescolarle: `m1.y` da sola è 0,3 volte il valore precedente di `m1`, cioè la stessa successione, più piccola e in ritardo di un passo.
 4. **L'aggiunta di periodo.** È un modo ordinato di allungare un ciclo. In una successione di unità, un giro in più vuol dire una frase con un elemento in più prima di ricominciare.
 
 ## 9. Domande di ripasso
