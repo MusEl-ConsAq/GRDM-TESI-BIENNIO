@@ -234,7 +234,7 @@ Titolo proposto: «La memoria fra i grani: le mappe caotiche». Il testo dice se
 4. Di Scipio e Tisato 1993: quattro equazioni caotiche fra le sette leggi del puntatore. È il precedente più diretto di `pointer.position`.
 5. Rizzuti 2006: ampiezza, durata, attacco e frequenze del grano dalla mappa logistica, al posto dei numeri casuali. È un riassunto esteso di due pagine.
 6. Di Scipio 1999 e 2001: la funzione iterata genera i campioni. È un'altra posizione del caos, e da lì viene il modo `iterate`.
-7. Di Scipio 2002 (pp. 115-116): la sintesi granulare non ha una dinamica propria, la deve fornire chi scrive i controlli. È l'argomento che spiega perché in PGE le mappe stanno nel controllo.
+7. Di Scipio 2002 (p. 115): la sintesi granulare non ha una dinamica propria, la deve fornire chi scrive i controlli. È l'argomento che spiega perché in PGE le mappe stanno nel controllo.
 
 La posizione di PGE va detta con precisione. Il paper presentato al CIM descriveva un controllo solo statistico, e gli appunti del suo repository collocano PGE nella famiglia opposta a quella di Di Scipio (`wiki/concepts/granulare-deterministico-cim.md`, `0b32692`). Con le mappe il linguaggio contiene tutte e due. Quella pagina è una buona guida ai precedenti italiani, ma il suo confronto con PGE vale fino alla 9.1.0.
 
