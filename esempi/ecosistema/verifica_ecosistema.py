@@ -28,6 +28,7 @@ FIGURA = (QUI.parent / "architettura/ecosistema.tex").read_text(encoding="utf-8"
 
 MOTORE, PGE_LS, GL_LS = "ace4ce8", "bf30624", "202d5b4"
 GL_LS_PRIMA = "189687b"      # gl-ls prima delle mappe caotiche
+GL_LS_DOPO = "6c66cc9"       # gl-ls senza più il tetto della densità (issue 51)
 PGE_LS_PR80 = "cff512d"      # testa della pull request 80 di PGE-ls
 SOTTOMODULI = {"mare-nostrum": ("engine", "1188dbc"),
                "granulation-studies": ("engine", "ace4ce8"),
@@ -142,7 +143,8 @@ def main():
         print(f"gl-ls a {GL_LS}")
         gl = copia("gl-ls", GL_LS)
         assert piatto(gl_ls(gl, studio)) == piatto(errore)
-        ok("density 10000 segnata come errore")
+        assert gl_ls(copia("gl-ls", GL_LS_DOPO), studio) == ""
+        ok(f"density 10000: errore a {GL_LS}, accettata a {GL_LS_DOPO}")
         con_mappa = ("study_id: prova\nbase:\n  onset: 0\n  duration: 6\n  sample: corpus.wav\n  "
                      + (MAPPA % "logistic").replace("\n  ", "\n")
                      + "axes:\n  volume:\n    baseline: -6\n    values: [-12, -6]\n")
@@ -184,13 +186,14 @@ def github():
                              ("PGE-ui", 179, "29/09 00:00"),
                              ("granulation-studies", 102, "21/10 00:36"),
                              ("PythonGranularEngine", 303, "10/11 11:39"),
-                             ("PGE-ls", 79, "13/11 09:21")):
+                             ("PGE-ls", 79, "13/11 09:21"),
+                             ("gl-ls", 69, "26/12 02:13")):
         t = leggi("pr", repo, pr, "mergedAt")
         assert f"{t:%d/%m %H:%M}" == quando, (repo, pr, t)
-    ok("le dieci pull request unite")
+    ok("le undici pull request unite")
     assert leggi("pr", "PGE-ls", 80, "state") == "OPEN", "la 80 di PGE-ls non è più aperta"
-    assert leggi("issue", "gl-ls", 51, "state") == "OPEN", "la 51 di gl-ls non è più aperta"
-    ok("PGE-ls 80 e gl-ls 51 ancora aperte")
+    assert leggi("issue", "gl-ls", 51, "state") == "CLOSED"
+    ok("PGE-ls 80 ancora aperta, gl-ls 51 chiusa")
     titoli = json.loads(esegui("gh", "issue", "list", "-R", "DMGiulioRomano/granulation-studies",
                                "--state", "all", "--limit", "500", "--json", "title"))
     assert sum("Da mare-nostrum" in t["title"] for t in titoli) == 16
