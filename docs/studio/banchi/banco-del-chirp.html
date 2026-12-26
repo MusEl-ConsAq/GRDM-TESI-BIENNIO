@@ -6,169 +6,330 @@
 <title>Banco del chirp</title>
 <link rel="stylesheet" href="../comune/stile.css">
 <style>
-/* a sinistra il banco, a destra lo YAML di prova che resta in vista; su schermo stretto lo YAML scende in fondo */
+/* a sinistra il banco, a destra lo YAML che resta in vista sotto la barra; su schermo stretto lo YAML scende in fondo */
 .wrap { max-width: 1240px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 28px 56px; }
-@media (min-width: 1080px) { .cols { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .side { position: sticky; top: 66px; } }
+@media (min-width: 1080px) {
+  .cols { grid-template-columns: minmax(0, 1fr) 350px; align-items: start; }
+  .side { position: sticky; top: calc(var(--barra, 120px) + 16px); max-height: calc(100vh - var(--barra, 120px) - 32px); overflow-y: auto; }
+}
 main { padding-block: 0; min-width: 0; }
-.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.ctl output { min-width: 8ch; }
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: calc(var(--barra, 60px) + 16px); }
+.altri .ctl { gap: 6px; } .controls.altri { gap: 8px 16px; }
+main .ctl output { min-width: 7ch; }
 input[type=text], textarea { font-family: var(--mono); font-size: 13px; padding: 5px 8px; }
 .eq { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; }
 .eq label { font-family: var(--mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .eq input { width: 100%; min-width: 0; }
-.err { color: var(--bad); font-size: 13px; }
-.pline { font-family: var(--mono); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; max-width: none; overflow-wrap: anywhere; }
+.err { color: var(--bad); font-size: 13px; } .err:empty { display: none; }
+.pline { font-size: 13px; color: var(--ink-2); max-width: none; }
 .pname { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .pname span { color: var(--muted); font-size: 13px; }
-textarea#yaml { width: 100%; min-height: 330px; resize: vertical; line-height: 1.5; tab-size: 2; white-space: pre; overflow: auto; }
-.state { font-size: 13px; color: var(--muted); }
-.state.bad { color: var(--bad); }
-svg .lim { stroke: var(--ink-2); stroke-width: 1; }
+textarea#yaml { width: 100%; min-height: 292px; flex: 0 0 auto; resize: vertical; line-height: 1.5; tab-size: 2; white-space: pre; overflow: auto; }
+.state { font-size: 13px; color: var(--muted); } .state.bad { color: var(--bad); }
+#c-buffer { cursor: pointer; }
+svg .barra2 { fill: var(--series2); }
+svg .ora-l { stroke: var(--series2); stroke-width: 2.5; }
+svg .vuoto { fill: var(--surface); stroke: var(--series); stroke-width: 2; }
+.k-dot2 { width: 9px; height: 9px; border-radius: 50%; background: var(--series2); }
+.k-vuoto { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--series); }
+.k-tratto { width: 18px; height: 4px; border-radius: 2px; background: var(--series); }
+.k-verticale { width: 2px; height: 13px; margin: 0 8px; background: var(--ink-2); }
+.k-verticale2 { width: 3px; height: 13px; margin: 0 7px; background: var(--series2); }
+#catena td { white-space: normal; vertical-align: top; } #catena td.num { color: var(--ink-2); font-size: 13px; } #catena td.val { color: var(--series2); font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 720px) { .tbar .now { display: none; } }
+@media (max-width: 560px) {
+  #catena thead { display: none; } #catena tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+  #catena td { border: 0; padding: 0; } #catena td.val { order: 1; } #catena td.num, #catena td:last-child { order: 2; grid-column: 1 / -1; }
+}
+.riepilogo td { white-space: normal; vertical-align: top; }
+.elenco { margin: 0; padding-left: 20px; } .elenco li { margin: 4px 0; max-width: 72ch; }
 </style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · banchi di prova: <a href="mappa-logistica.html">Mappa logistica e grani</a> · <a href="onset-dalla-mappa.html">Onset dalla mappa</a> · <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a></p>
   <h1>Banco del chirp</h1>
-  <p class="lede">Un granulatore di prova. Il buffer è un glissando di sinusoide da 200 a 1000 Hz lungo 4 secondi, e ogni grano ha una finestra Hanning: così la posizione di lettura la senti come altezza. Attesa, durata e posizione di ogni grano vengono dalla mappa attraverso un'espressione che puoi riscrivere.</p>
+  <p class="lede">Un granulatore in miniatura, con tutta la catena in vista. Una regola ripetuta, la mappa, dà un numero a ogni grano. Un'espressione trasforma quel numero in un'attesa, in una durata e in un punto del suono da cui leggere. Il suono da leggere è costruito perché quel punto si riconosca a orecchio.</p>
+  <ol class="filo">
+    <li><a href="#buffer">Il buffer è un glissando</a>: la posizione di lettura si sente come altezza.</li>
+    <li><a href="#mappa">La mappa</a>: chi sceglie la posizione. Una regola che calcola il prossimo numero dal precedente.</li>
+    <li><a href="#espressione">Dal numero al parametro</a>: come lo stesso numero diventa millisecondi, oppure hertz.</li>
+    <li><a href="#passo">Quando la mappa fa un passo</a>: a ogni grano, a orologio, o ripartendo ogni volta da capo.</li>
+    <li><a href="#grani">I grani</a>: attese, durate e altezze messe insieme, da guardare e da ascoltare.</li>
+    <li><a href="#yaml-pge">Lo YAML</a>: le stesse scelte scritte per PGE, da copiare in uno stream.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e che cosa cambia nel motore vero.</li>
+  </ol>
+  <p class="fonte">Questa pagina non riassume un articolo. Il riferimento è PGE: <code>docs/reference/yaml.md</code> e <code>docs/explanation/mappe-caotiche.md</code> nel repo PythonGranularEngine.</p>
 </header>
 
-<div class="tbar">
-  <div class="wrap tbar-in">
+<div class="tbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="tbar-in">
     <button class="btn" id="play" type="button">Avvia</button>
-    <div class="tmain">
-      <label for="t">tempo</label>
-      <input type="range" id="t" min="0" max="12" step="0.01" value="0">
-      <output id="t-out" for="t">0.00 s</output>
-    </div>
+    <div class="tmain"><label for="t">tempo</label><input type="range" id="t" min="0" max="12" step="0.01" value="0"><output id="t-out" for="t"></output></div>
     <div class="now" id="now"></div>
     <label class="chk"><input type="checkbox" id="snd" checked> suono</label>
     <label class="chk"><input type="checkbox" id="loop" checked> a ciclo</label>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-</div>
+  <div class="controls altri" id="altri">
+    <div class="ctl" data-comando="tipo"><label class="lab" for="preset">mappa</label><select id="preset"></select></div>
+    <div class="ctl" data-comando="modo"><span class="lab">un passo</span><span class="seg" role="radiogroup" aria-label="Quando la mappa fa un passo">
+      <input type="radio" name="mode" id="mo-grain" value="grain" checked><label for="mo-grain">a ogni grano</label><input type="radio" name="mode" id="mo-clock" value="clock"><label for="mo-clock">a orologio</label><input type="radio" name="mode" id="mo-terr" value="terr"><label for="mo-terr">alla Di Scipio</label></span></div>
+    <div class="ctl" data-comando="r"><label class="lab" for="r0" id="r-lab">r</label><input type="range" id="r0" data-k="r0" step="0.001"><output id="r0-out" for="r0"></output></div>
+    <div class="ctl" data-comando="r" id="r-fine"><label class="lab" for="r1">a</label><input type="range" id="r1" data-k="r1" step="0.001"><output id="r1-out" for="r1"></output></div>
+    <label class="chk" data-comando="r"><input type="checkbox" id="r-fermo"> r fermo</label>
+    <div class="ctl" data-comando="clock" id="row-clock" hidden><label class="lab" for="c0" id="c-lab">clock</label><input type="range" id="c0" data-k="c0" min="0.5" max="40" step="0.5"><output id="c0-out" for="c0"></output></div>
+    <div class="ctl" data-comando="clock" id="c-fine" hidden><label class="lab" for="c1">a</label><input type="range" id="c1" data-k="c1" min="0.5" max="40" step="0.5"><output id="c1-out" for="c1"></output></div>
+    <label class="chk" data-comando="clock" id="c-ferma" hidden><input type="checkbox" id="c-fermo"> clock fermo</label>
+    <div class="ctl" data-comando="n" id="row-n" hidden><label class="lab" for="nit">passi n</label><input type="range" id="nit" data-k="nit" min="1" max="20" step="1"><output id="nit-out" for="nit"></output></div>
+    <div class="ctl" data-comando="n" id="row-x0" hidden><label class="lab" for="x0">partenza x0</label><input type="range" id="x0" data-k="x0" step="0.01"><output id="x0-out" for="x0"></output></div>
+  </div>
+</div></div>
 
 <div class="wrap cols">
-<main>
+<main class="numerate">
 
-  <section id="mappa">
-    <h2>La mappa</h2>
+<section id="buffer" data-usa="">
+  <h2>Il buffer è un glissando</h2>
+  <p>Un granulatore prende un suono già pronto, il <strong>buffer</strong>, e ne legge tanti pezzetti brevi, i <strong>grani</strong>. Con una registrazione qualsiasi è difficile dire a orecchio da che punto viene un grano, perché punti lontani possono assomigliarsi.</p>
+  <p>Qui il buffer è una sinusoide che sale da 200 a 1000 Hz in 4 secondi, sempre alla stessa velocità (in inglese <i>chirp</i>). Ogni frequenza compare una volta sola. Se un grano suona acuto, è stato letto verso la fine; se suona grave, verso l'inizio.</p>
+  <p class="formula">frequenza in Hz = 200 + 800 × <i>posizione</i></p>
+  <div class="card">
+    <h3>Dove si legge, che altezza si sente</h3>
+    <div class="chart" id="c-buffer" tabindex="0"></div>
+    <div class="controls"><button class="btn" type="button" id="un-grano">Senti un grano</button><div class="ctl"><label class="lab" for="prova-pos">letto alla posizione</label><input type="range" id="prova-pos" min="0" max="1" step="0.01" value="0.4"><output id="prova-out" for="prova-pos"></output></div></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>la posizione nel buffer, scritta come in PGE: 0 è l'inizio, 1 la fine, 0,5 la metà, cioè 2 secondi.</dd>
+      <dt>in verticale</dt><dd>la frequenza che c'è in quel punto.</dd>
+      <dt><i class="k-ser"></i>linea blu</dt><dd>tutto il buffer.</dd>
+      <dt><i class="k-ser2"></i>tratto arancione</dt><dd>il pezzo letto da un grano di 100 ms. Fai clic su un punto del grafico per spostarlo e ascoltarlo.</dd>
+    </dl>
+    <p class="adesso" id="nota-buffer"></p>
+    <h3>Il buffer intero</h3>
+    <div id="l-buffer"></div>
+  </div>
+  <p>Il volume di ogni grano sale da zero e torna a zero lungo una curva a campana, la finestra <code>hanning</code>. Senza, ai due bordi si sentirebbe un clic. Mentre il grano suona il glissando va avanti: in 100 ms sale di 20 Hz, e un grano lungo si sente un po' scivolare.</p>
+  <p>Una cosa da tenere presente quando ascolti: a passi uguali di posizione corrispondono hertz uguali, non intervalli uguali. Il primo quarto del buffer, da 200 a 400 Hz, è un'ottava. L'ultimo, da 800 a 1000, non arriva a quattro semitoni.</p>
+</section>
+
+<section id="mappa" data-usa="tipo modo r n">
+  <h2>La mappa</h2>
+  <p>Ora che la posizione si sente, serve qualcuno che la scelga, grano dopo grano. Tirando a caso, ogni grano ignorerebbe quello prima. Una <strong>mappa</strong> è invece una regola che calcola il nuovo numero dal vecchio: fra un grano e il seguente resta un legame.</p>
+  <p>La mappa logistica, quella da cui parte il banco, dice: nuovo x = r × x × (1 − x). Con r = 3,8 e x = 0,3 viene 0,798. Si rimette 0,798 al posto di x e viene 0,613, e così via. Il parametro <i>r</i> resta fuori dal giro, e decide il carattere della successione. Come nasce questa varietà lo spiega la pagina su <a href="../pagine/may1976.html">May 1976</a>.</p>
+  <div class="card">
+    <h3>L'equazione</h3>
+    <p class="sub">A destra della freccia i valori vecchi, a sinistra il nuovo. Scegli una mappa dalla barra, oppure riscrivi la formula.</p>
+    <div class="eq">
+      <label for="f-x">x ←</label><input type="text" id="f-x" spellcheck="false" autocomplete="off">
+      <label for="f-y">y ←</label><input type="text" id="f-y" spellcheck="false" autocomplete="off" placeholder="vuoto: la mappa ha una variabile sola">
+    </div>
+    <p class="err" id="err-map"></p>
+  </div>
+  <p>Nelle espressioni il numero prodotto dalla mappa si chiama <code>m1</code>. Hénon ne tiene due, x e y: il secondo si legge come <code>m1.y</code>.</p>
+  <div class="card">
+    <h3 id="t-fila"></h3>
+    <div class="chart" id="c-fila" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd id="fila-x"></dd>
+      <dt>in verticale</dt><dd>il valore della mappa, cioè <code>m1</code>. L'asse copre l'intervallo in cui la mappa vive: <span id="range-txt"></span>.</dd>
+      <dt><i class="k-dot"></i>punti blu</dt><dd id="fila-p"></dd>
+    </dl>
+    <p class="adesso" id="nota-fila"></p>
+  </div>
+  <p>Questo grafico vale per una sola <i>r</i>. Quello qui sotto le mette tutte accanto: ogni colonna è una <i>r</i> diversa, e i puntini della colonna sono i valori che la mappa visita con quella.</p>
+  <div class="card">
+    <h3>I valori visitati, per ogni r</h3>
+    <div class="chart" id="c-bif"><canvas id="cv-bif" role="img" aria-label="Valori visitati dalla mappa al variare di r"></canvas><svg class="over" id="ov-bif"></svg></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd><i>r</i>, non il tempo.</dd>
+      <dt>in verticale</dt><dd><code>m1</code>, sulla stessa scala del grafico di sopra.</dd>
+      <dt><i class="k-band"></i>fascia</dt><dd>il tratto di <i>r</i> attraversato nei 12 secondi. Se <i>r</i> è fermo si riduce a una riga.</dd>
+      <dt><i class="k-dot2"></i>punto arancione</dt><dd>il valore letto dall'ultimo grano nato, alla <i>r</i> di quel momento.</dd>
+    </dl>
+    <p class="adesso" id="nota-bif"></p>
+  </div>
+  <div class="prova"><strong>Prova così</strong><p>Ogni bottone rimette a posto tutto il banco, non solo il valore che nomina.</p><ol>
+    <li>Con <i>r</i> = 3,2 i valori sono due che si alternano, con 3,5 quattro, con 3,8 non si vede una ripetizione. <button class="chip" type="button" data-set='{"r":3.2}'>3,2</button> <button class="chip" type="button" data-set='{"r":3.5}'>3,5</button> <button class="chip" type="button" data-set='{"r":3.8}'>3,8</button></li>
+    <li>Il seno di Di Scipio vive fra −1 e 1, non fra 0 e 1. Nella prossima sezione questo cambia i numeri da scrivere. <button class="chip" type="button" data-set='{"base":"sine","r":3}'>imposta</button></li>
+  </ol></div>
+</section>
+
+<section id="espressione" data-usa="tipo modo r clock n">
+  <h2>Dal numero al parametro</h2>
+  <p>La mappa dà numeri senza unità, come 0,411. Un grano ha bisogno di altro: quanti millisecondi aspettare prima del grano dopo, quanti durarne, da che punto leggere. La conversione la fa un'<strong>espressione</strong>, una riga di conto in cui <code>m1</code> sta per il numero della mappa. Ogni parametro ha la sua, e tutte e tre leggono lo stesso numero.</p>
+  <div class="card">
+    <h3 id="t-catena"></h3>
+    <div class="tablebox"><table id="catena"><thead><tr><th>parametro</th><th>il conto</th><th>viene</th><th>e quindi</th></tr></thead><tbody></tbody></table></div>
+    <div class="controls"><button class="btn" type="button" id="avanti">Grano seguente</button><span class="sub">fa anche sentire il grano, se «suono» è acceso</span></div>
+  </div>
+  <p>La forma più usata ha un minimo e un massimo:</p>
+  <p class="formula"><code>(minimo + (massimo − minimo) * m1)</code></p>
+  <p>Quando la mappa è in fondo al suo intervallo il parametro vale il minimo, quando è in cima vale il massimo. In <code>(0.020 + 0.180*m1)</code> il minimo è 0,020 secondi e la distanza fino al massimo è 0,180: in tutto da 20 a 200 ms. I cursori qui sotto scrivono quei due numeri al posto tuo, e se cambi l'espressione a mano la seguono.</p>
+  <p>I grafici sotto ogni espressione dicono quali valori escono davvero nei 12 secondi. Vale per tutti e tre la stessa legenda.</p>
+  <dl class="leggi">
+    <dt>in orizzontale</dt><dd>i valori del parametro: millisecondi, o posizione nel buffer.</dd>
+    <dt><i class="k-band"></i>fascia</dt><dd>quello che hai scritto, dal minimo al massimo.</dd>
+    <dt><i class="k-bar"></i>barre blu</dt><dd>quello che i grani usano. Più la barra è alta, più grani cadono lì.</dd>
+    <dt><i class="k-verticale2"></i>riga arancione</dt><dd>il valore dell'ultimo grano nato, lo stesso della tabella.</dd>
+  </dl>
+
+  <div class="card" id="p-iot">
+    <div class="pname"><h3 class="mono">grain.iot</h3><span>l'attesa fino al grano seguente, da attacco ad attacco</span></div>
+    <input type="text" id="e-iot" spellcheck="false" autocomplete="off" aria-label="Espressione di grain.iot">
+    <p class="err" id="err-iot"></p>
     <div class="controls">
-      <div class="ctl"><label class="lab" for="preset">tipo</label>
-        <select id="preset"></select></div>
-      <div class="ctl"><span class="lab">avanza</span>
-        <span class="seg" role="radiogroup" aria-label="Come avanza la mappa">
-          <input type="radio" name="mode" id="mo-grain" value="grain" checked><label for="mo-grain">un passo per grano</label>
-          <input type="radio" name="mode" id="mo-clock" value="clock"><label for="mo-clock">a orologio</label>
-          <input type="radio" name="mode" id="mo-terr" value="terr"><label for="mo-terr">alla Di Scipio</label>
-        </span>
-      </div>
+      <div class="ctl"><label class="lab" for="iot-lo">minimo</label><input type="range" id="iot-lo" min="1" max="500" step="1"><output id="iot-lo-out" for="iot-lo"></output></div>
+      <div class="ctl"><label class="lab" for="iot-hi">massimo</label><input type="range" id="iot-hi" min="1" max="500" step="1"><output id="iot-hi-out" for="iot-hi"></output></div>
     </div>
-    <div class="card">
-      <h3>L'equazione</h3>
-      <p class="sub">È il passo della mappa: il nuovo x calcolato dal vecchio. Puoi riscriverla; nel modo alla Di Scipio è l'equazione che viene iterata n volte a ogni lettura.</p>
-      <div class="eq">
-        <label for="f-x">x ←</label><input type="text" id="f-x" spellcheck="false" autocomplete="off">
-        <label for="f-y">y ←</label><input type="text" id="f-y" spellcheck="false" autocomplete="off" placeholder="vuoto: la mappa ha una variabile sola">
-      </div>
-      <p class="err" id="err-map"></p>
-    </div>
+    <div class="chart" id="c-iot" tabindex="0"></div>
+    <p class="pline" id="l-iot"></p>
+  </div>
+  <div class="card" id="p-dur">
+    <div class="pname"><h3 class="mono">grain.duration</h3><span>quanto dura il grano</span></div>
+    <input type="text" id="e-dur" spellcheck="false" autocomplete="off" aria-label="Espressione di grain.duration">
+    <p class="err" id="err-dur"></p>
     <div class="controls">
-      <div class="ctl"><span class="grp">r</span><label class="lab" for="r0">all'inizio</label><input type="range" id="r0" step="0.001"><output id="r0-out" for="r0"></output></div>
-      <div class="ctl"><label class="lab" for="r1">alla fine</label><input type="range" id="r1" step="0.001"><output id="r1-out" for="r1"></output></div>
+      <div class="ctl"><label class="lab" for="dur-lo">minimo</label><input type="range" id="dur-lo" min="1" max="500" step="1"><output id="dur-lo-out" for="dur-lo"></output></div>
+      <div class="ctl"><label class="lab" for="dur-hi">massimo</label><input type="range" id="dur-hi" min="1" max="500" step="1"><output id="dur-hi-out" for="dur-hi"></output></div>
     </div>
-    <div class="controls" id="row-clock" hidden>
-      <div class="ctl"><span class="grp">clock</span><label class="lab" for="c0">all'inizio</label><input type="range" id="c0" min="0.5" max="40" step="0.5"><output id="c0-out" for="c0"></output></div>
-      <div class="ctl"><label class="lab" for="c1">alla fine</label><input type="range" id="c1" min="0.5" max="40" step="0.5"><output id="c1-out" for="c1"></output></div>
+    <div class="chart" id="c-dur" tabindex="0"></div>
+    <p class="pline" id="l-dur"></p>
+  </div>
+  <div class="card" id="p-pos">
+    <div class="pname"><h3 class="mono">pointer.position</h3><span>da dove comincia a leggere: 0 sono 200 Hz, 1 sono 1000 Hz</span></div>
+    <input type="text" id="e-pos" spellcheck="false" autocomplete="off" aria-label="Espressione di pointer.position">
+    <p class="err" id="err-pos"></p>
+    <div class="controls">
+      <div class="ctl"><label class="lab" for="pos-lo">minimo</label><input type="range" id="pos-lo" min="0" max="1" step="0.01"><output id="pos-lo-out" for="pos-lo"></output></div>
+      <div class="ctl"><label class="lab" for="pos-hi">massimo</label><input type="range" id="pos-hi" min="0" max="1" step="0.01"><output id="pos-hi-out" for="pos-hi"></output></div>
     </div>
-    <div class="controls" id="row-n" hidden>
-      <div class="ctl"><label class="lab" for="nit">iterate n</label><input type="range" id="nit" min="1" max="20" step="1"><output id="nit-out" for="nit"></output></div>
-      <div class="ctl"><label class="lab" for="x0">x0</label><input type="range" id="x0" step="0.01"><output id="x0-out" for="x0"></output></div>
-    </div>
-    <p class="note" id="nota-m"></p>
-    <div class="card">
-      <h3>Il valore che ogni grano legge</h3>
-      <p class="sub" id="s-map"></p>
-      <div class="chart" id="c-map" tabindex="0"></div>
-    </div>
-    <div class="card">
-      <h3>I valori che la mappa visita, per ogni r</h3>
-      <p class="sub">La fascia colorata è il tratto di r attraversato; il punto è dove si trova la mappa adesso. L'asse verticale dice in che intervallo vive <code>m1</code> per questa equazione: <span class="mono" id="range-txt"></span>.</p>
-      <div class="chart" id="c-bif"><canvas id="cv-bif" role="img" aria-label="Valori visitati dalla mappa al variare di r"></canvas><svg class="over" id="ov-bif"></svg></div>
-    </div>
-  </section>
+    <div class="chart" id="c-pos" tabindex="0"></div>
+    <p class="pline" id="l-pos"></p>
+  </div>
 
-  <section id="ponte">
-    <h2>Dalla mappa ai parametri: minimo e massimo</h2>
-    <p>La mappa produce numeri nel suo intervallo. Un parametro vuole numeri nella sua unità: secondi, o una posizione nel buffer. L'espressione è il ponte fra i due. Nella forma più semplice è <code>minimo + (massimo − minimo) * m1</code>: il <strong>minimo</strong> è il valore del parametro quando la mappa è in fondo al suo intervallo, il <strong>massimo</strong> quando è in cima.</p>
-    <p>I due cursori di ogni riquadro scrivono quei due numeri dentro l'espressione; se riscrivi l'espressione a mano, i cursori la seguono.</p>
-    <div class="key"><span><i class="k-band"></i>la fascia che hai scritto, dal minimo al massimo</span><span><i class="k-bar"></i>i valori che la mappa usa davvero</span></div>
+  <p>La fascia scritta e i valori usati di rado coincidono, perché la mappa non arriva sempre ai bordi del suo intervallo. Con la logistica a <i>r</i> = 3,8 e una fascia da 20 a 200 ms le attese stanno fra 53 e 191. A <i>r</i> = 3,2 la fascia è la stessa, ma le attese possibili sono due: 112 e 164 ms.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Due soli valori in una fascia larga. <button class="chip" type="button" data-set='{"r":3.2}'>r = 3,2</button></li>
+    <li>La stessa fascia da 20 a 200 ms con il seno, che vive fra −1 e 1. L'espressione diventa <code>(0.110 + 0.090*m1)</code>: il primo numero è il centro della fascia, il secondo metà della sua larghezza. <button class="chip" type="button" data-set='{"base":"sine","r":3}'>seno</button></li>
+    <li>Un'espressione può uscire da 0 e 1. La posizione <code>(1.5*m1)</code> rientra dall'inizio del buffer: 1,2 diventa 0,2. Con <code>fold</code> rimbalza sul bordo (1,2 diventa 0,8), con <code>clip</code> si ferma lì. <button class="chip" type="button" data-set='{"pos":"(1.5*m1)"}'>a capo</button> <button class="chip" type="button" data-set='{"pos":"(fold(1.5*m1, 0, 1))"}'>fold</button> <button class="chip" type="button" data-set='{"pos":"(clip(1.5*m1, 0, 1))"}'>clip</button></li>
+  </ol></div>
+</section>
 
-    <div class="card" id="p-iot">
-      <div class="pname"><h3 class="mono">grain.iot</h3><span>l'attesa fino al grano successivo</span></div>
-      <input type="text" id="e-iot" spellcheck="false" autocomplete="off" aria-label="Espressione di grain.iot">
-      <p class="err" id="err-iot"></p>
-      <div class="controls">
-        <div class="ctl"><label class="lab" for="iot-lo">minimo</label><input type="range" id="iot-lo" min="1" max="500" step="1"><output id="iot-lo-out" for="iot-lo"></output></div>
-        <div class="ctl"><label class="lab" for="iot-hi">massimo</label><input type="range" id="iot-hi" min="1" max="500" step="1"><output id="iot-hi-out" for="iot-hi"></output></div>
-      </div>
-      <div class="chart" id="c-iot" tabindex="0"></div>
-      <p class="pline" id="l-iot"></p>
-    </div>
+<section id="passo" data-usa="tipo modo r clock n">
+  <h2>Quando la mappa fa un passo</h2>
+  <p>Finora ogni grano aveva il suo numero, e sembrava ovvio. Ma la mappa sa solo fare un altro passo: quando farlo lo decidi tu, con i tre bottoni nella barra. La scelta cambia il suono quanto cambiare <i>r</i>.</p>
+  <dl class="leggi">
+    <dt>a ogni grano</dt><dd>nasce un grano, la mappa avanza di un passo. Qui l'attesa è letta dalla mappa, quindi c'è un anello: il numero decide quando nasce il prossimo grano, e il prossimo grano fa cambiare il numero.</dd>
+    <dt>a orologio</dt><dd>la mappa avanza a un ritmo suo, tot passi al secondo, qualunque cosa facciano i grani. Fra un passo e l'altro il valore resta fermo, e i grani che nascono in quel tratto leggono tutti lo stesso numero.</dd>
+    <dt>alla Di Scipio</dt><dd>nessuna memoria. Per ogni grano si riparte da <code>x0</code> e si applica l'equazione <i>n</i> volte, con la <i>r</i> di quell'istante. Se <i>r</i> sta ferma il risultato è sempre uguale: a farlo cambiare è il movimento di <i>r</i>.</dd>
+  </dl>
+  <p>Per questo <i>r</i> si può muovere. Togli la spunta da «r fermo» nella barra e i cursori diventano due: il valore all'inizio dei 12 secondi e quello alla fine, con una linea retta in mezzo. Lo stesso vale per il clock.</p>
+  <div class="card">
+    <h3>Il valore della mappa nel tempo, e chi lo legge</h3>
+    <div class="chart" id="c-map" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, in secondi.</dd>
+      <dt>in verticale</dt><dd>il valore della mappa, <code>m1</code>.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd id="s-map"></dd>
+      <dt><i class="k-dot"></i>punti blu</dt><dd>i grani: ognuno sta nell'istante in cui nasce, all'altezza del numero che legge.</dd>
+      <dt><i class="k-dot2"></i>punto arancione</dt><dd>l'ultimo grano nato prima della riga del tempo.</dd>
+    </dl>
+    <p class="adesso" id="nota-passo"></p>
+  </div>
+  <p>Il primo grano non trova la mappa all'inizio della corsa. Nei primi due modi si fanno prima 300 passi a vuoto, in modo che la successione sia già sui valori che poi visita: PGE lo chiama <code>transient</code>. Alla Di Scipio non c'è, perché ogni lettura parte apposta da <code>x0</code>.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>A orologio, 4 passi al secondo, con un grano ogni 40 ms: a ogni passo toccano sei o sette grani, e invece di una nuvola senti note ripetute di un quarto di secondo. <button class="chip" type="button" data-set='{"mode":"clock","c":4,"iot":[40,40],"dur":[60,60]}'>imposta</button></li>
+    <li>Gli stessi grani, con un passo a ogni grano. Le altezze cambiano 25 volte al secondo e la figura non si distingue più. <button class="chip" type="button" data-set='{"iot":[40,40],"dur":[60,60]}'>imposta</button></li>
+    <li>Il seno alla Di Scipio, con <i>r</i> da 3 a 4. Con <i>n</i> = 5 la linea cambia direzione 5 volte in 12 secondi, con 7 lo fa 29 volte, con 9 sono 169, e un grano ogni 40 ms ne prende solo qualche punto. <button class="chip" type="button" data-set='{"base":"sine","mode":"terr","r":[3,4],"n":5,"iot":[40,40],"dur":[60,60]}'>n = 5</button> <button class="chip" type="button" data-set='{"base":"sine","mode":"terr","r":[3,4],"n":7,"iot":[40,40],"dur":[60,60]}'>n = 7</button> <button class="chip" type="button" data-set='{"base":"sine","mode":"terr","r":[3,4],"n":9,"iot":[40,40],"dur":[60,60]}'>n = 9</button></li>
+  </ol></div>
+  <p class="note">Il terzo modo viene da un articolo del 1999, in cui Di Scipio calcola così ogni campione del suono; qui si calcola un valore per grano. Ne parla la pagina <a href="../pagine/discipio1999.html">Camminare su un terreno caotico</a>.</p>
+</section>
 
-    <div class="card" id="p-dur">
-      <div class="pname"><h3 class="mono">grain.duration</h3><span>quanto dura il grano</span></div>
-      <input type="text" id="e-dur" spellcheck="false" autocomplete="off" aria-label="Espressione di grain.duration">
-      <p class="err" id="err-dur"></p>
-      <div class="controls">
-        <div class="ctl"><label class="lab" for="dur-lo">minimo</label><input type="range" id="dur-lo" min="1" max="500" step="1"><output id="dur-lo-out" for="dur-lo"></output></div>
-        <div class="ctl"><label class="lab" for="dur-hi">massimo</label><input type="range" id="dur-hi" min="1" max="500" step="1"><output id="dur-hi-out" for="dur-hi"></output></div>
-      </div>
-      <div class="chart" id="c-dur" tabindex="0"></div>
-      <p class="pline" id="l-dur"></p>
-    </div>
+<section id="grani" data-usa="tipo modo r clock n">
+  <h2>I grani</h2>
+  <p>Ogni grano adesso ha un istante, una durata e un punto di lettura. Messi su un piano fanno una partitura: il tempo va da sinistra a destra e, siccome il buffer è un glissando, in alto ci sono i suoni acuti. Premi <b>Avvia</b> nella barra e segui la riga verticale.</p>
+  <div class="card">
+    <div class="chart" id="c-part" tabindex="0"></div>
+    <dl class="leggi">
+      <dt><i class="k-tratto"></i>trattino</dt><dd>un grano. La lunghezza è <code>grain.duration</code>. Un grano che finirebbe oltre i 12 secondi non c'è: PGE lo toglie intero, non lo accorcia.</dd>
+      <dt>da un inizio all'altro</dt><dd>la distanza orizzontale è <code>grain.iot</code>. Se è più corta della durata, due grani suonano insieme.</dd>
+      <dt>altezza nel grafico</dt><dd><code>pointer.position</code> a sinistra, la frequenza che le corrisponde a destra.</dd>
+      <dt><i class="k-ser2"></i>in arancione</dt><dd>l'ultimo grano nato, quello scomposto nella tabella della sezione 3.</dd>
+    </dl>
+    <p class="adesso" id="nota-grani"></p>
+    <dl class="read" id="read-g"></dl>
+  </div>
+  <p>Quanti grani ci sono al secondo non l'hai scritto da nessuna parte. È una conseguenza delle attese, e si può solo contare dopo: nella documentazione di PGE si dice che la densità emerge.</p>
+  <p>Con le espressioni di partenza i tre parametri salgono e scendono insieme, perché leggono lo stesso numero nello stesso verso. Un grano acuto è anche lungo, e il grano dopo si fa aspettare. Rovesciando una sola espressione il legame resta ma cambia segno.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Solo le altezze: attesa e durata fisse, si muove il punto di lettura. Poi solo il ritmo, con l'altezza ferma. <button class="chip" type="button" data-set='{"iot":[120,120],"dur":[80,80]}'>altezze</button> <button class="chip" type="button" data-set='{"pos":[0.5,0.5]}'>ritmo</button></li>
+    <li>La posizione rovesciata, <code>(1 - m1)</code>: ora sono i grani gravi a essere lunghi. <button class="chip" type="button" data-set='{"pos":"(1 - m1)"}'>imposta</button></li>
+    <li>Con <i>r</i> = 3,2 restano due altezze, 610 e 840 Hz, ognuna con la sua attesa: un trillo zoppo. Con 3,5 le attese fanno un giro di quattro, 169, 110, 177 e 89 ms, in media 7,3 grani al secondo. <button class="chip" type="button" data-set='{"r":3.2}'>3,2</button> <button class="chip" type="button" data-set='{"r":3.5}'>3,5</button></li>
+    <li>Tutto il disegno della sezione 2 in 12 secondi, con <i>r</i> da 2,9 a 4: una nota, poi due, poi il caos. <button class="chip" type="button" data-set='{"r":[2.9,4],"iot":[60,60],"dur":[60,60]}'>imposta</button></li>
+  </ol></div>
+</section>
 
-    <div class="card" id="p-pos">
-      <div class="pname"><h3 class="mono">pointer.position</h3><span>dove il grano comincia a leggere: 0 è l'inizio del buffer (200 Hz), 1 la fine (1000 Hz)</span></div>
-      <input type="text" id="e-pos" spellcheck="false" autocomplete="off" aria-label="Espressione di pointer.position">
-      <p class="err" id="err-pos"></p>
-      <div class="controls">
-        <div class="ctl"><label class="lab" for="pos-lo">minimo</label><input type="range" id="pos-lo" min="0" max="1" step="0.01"><output id="pos-lo-out" for="pos-lo"></output></div>
-        <div class="ctl"><label class="lab" for="pos-hi">massimo</label><input type="range" id="pos-hi" min="0" max="1" step="0.01"><output id="pos-hi-out" for="pos-hi"></output></div>
-      </div>
-      <div class="chart" id="c-pos" tabindex="0"></div>
-      <p class="pline" id="l-pos"></p>
-    </div>
-  </section>
+<section id="yaml-pge">
+  <h2>Lo YAML</h2>
+  <p>Tutto quello che hai scelto fin qui sta nel riquadro «YAML di prova», <a href="#colonna">nella colonna laterale</a> (in fondo alla pagina se lo schermo è stretto). È collegato nei due sensi: muovi un cursore e il testo si riscrive, modifica il testo e cursori e grafici lo seguono. I nomi sono quelli di PGE.</p>
+  <dl class="leggi">
+    <dt><span><code>type</code> <code>x</code> <code>y</code></span></dt><dd>la mappa (sezione 2). Se riscrivi l'equazione il tipo diventa <code>custom</code> e le formule compaiono nel testo.</dd>
+    <dt><code>r</code></dt><dd>un numero, oppure una lista di punti <code>[[secondi, valore], …]</code> se si muove.</dd>
+    <dt><span><code>clock</code> <code>iterate</code></span></dt><dd>quando si fa un passo (sezione 4): <code>clock: grain</code>, <code>clock: 8</code> passi al secondo, o <code>iterate: 7</code>. Una delle due, mai insieme.</dd>
+    <dt><code>x0</code></dt><dd>il numero di partenza. Compare quando serve, o quando non è quello del tipo.</dd>
+    <dt><span><code>grain</code> <code>pointer</code></span></dt><dd>le tre espressioni (sezione 3), sempre fra parentesi.</dd>
+  </dl>
+  <h3>Portarlo nel motore</h3>
+  <ol class="elenco">
+    <li>Nella sezione 1, «salva WAV» scarica il glissando come <code>chirp.wav</code>. Mettilo in <code>refs/</code> di PythonGranularEngine.</li>
+    <li>Copia lo stream e incollalo in <code>configs/banco_chirp.yml</code>. <button class="btn" type="button" id="copia">Copia lo stream intero</button> <span class="state" id="copia-ok" role="status"></span></li>
+    <li>Dal repo: <code>make FILE=banco_chirp all</code>.</li>
+  </ol>
+  <p>Con un altro suono al posto del chirp le attese e le durate restano queste. Cambia che cosa si trova a ogni posizione, e l'altezza smette di dirti dove stai leggendo.</p>
+</section>
 
-  <section id="grani">
-    <h2>I grani</h2>
-    <p>Tempo in orizzontale, posizione nel buffer in verticale: più in alto vuol dire più acuto. Ogni trattino è un grano, lungo quanto la sua durata.</p>
-    <div class="card">
-      <div class="chart" id="c-part" tabindex="0"></div>
-      <dl class="read" id="read-g"></dl>
-    </div>
-    <p class="foot">Il suono è calcolato qui nella pagina, non dal motore: stesso modello (onset sommati, finestra Hanning, lettura che rientra a capo del buffer), niente di più. I nomi nello YAML sono quelli di PGE (<code>main</code>, commit <code>ace4ce8</code>). Le altre pagine: <a href="mappa-logistica.html">Mappa logistica e grani</a>, <a href="onset-dalla-mappa.html">Onset dalla mappa</a>, <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a>.</p>
-  </section>
+<section id="riepilogo">
+  <h2>Riepilogo</h2>
+  <p>La catena è sempre la stessa: la mappa dà un numero, l'espressione lo converte, il grano lo usa. Ogni grafico ne mostra un pezzo.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>grafico</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#buffer">1. Il buffer</a></td><td>posizione</td><td>frequenza</td><td>Se sento questa altezza, da dove sto leggendo?</td></tr>
+    <tr><td><a href="#mappa">2. I valori in fila</a></td><td>passo</td><td>m1</td><td>In che ordine escono i numeri, e si ripetono?</td></tr>
+    <tr><td><a href="#mappa">2. Per ogni r</a></td><td><i>r</i></td><td>m1</td><td>Quali numeri sono possibili?</td></tr>
+    <tr><td><a href="#espressione">3. I tre parametri</a></td><td>millisecondi, o posizione</td><td>quanti grani</td><td>Della fascia che ho scritto, che cosa si usa?</td></tr>
+    <tr><td><a href="#passo">4. La mappa nel tempo</a></td><td>secondi</td><td>m1</td><td>Quando cambia il numero, e chi lo legge?</td></tr>
+    <tr><td><a href="#grani">5. I grani</a></td><td>secondi</td><td>posizione, cioè altezza</td><td>Che cosa si sente, e quando?</td></tr>
+  </tbody></table></div></div>
+  <h3>Il banco e PGE</h3>
+  <p>I grani del banco sono quelli del motore: ho caricato in PGE (<code>main</code>, commit <code>b12a30b</code>) 73 stream scritti da questa pagina, tutte le mappe nei tre modi di avanzare e tutti gli esercizi. In 63 i grani sono gli stessi, per numero, istante, durata e posizione. Negli altri 10 c'è il caos, e i due calcoli partono uguali o quasi e poi si separano: in cinque per l'ultima cifra del seno, che browser e Python non arrotondano nello stesso modo, in cinque per l'ultima cifra degli istanti di un clock che accelera.</p>
+  <p>Il resto delle differenze:</p>
+  <ul class="elenco">
+    <li>Il banco ha una voce sola, dura 12 secondi e si ferma a 6000 grani.</li>
+    <li>Qui la mappa muove tre parametri. In PGE un'espressione vale anche su <code>volume</code>, <code>pan</code>, <code>pitch</code>, <code>grain.read_direction</code> e sulla densità, e uno stream può avere più mappe.</li>
+    <li>Il suono della pagina lo calcola il browser, con lo stesso modello: grani sommati, finestra Hanning, lettura che dalla fine del buffer rientra all'inizio. Il livello non è quello del render.</li>
+  </ul>
+  <p class="foot">La cifra del seno conta anche fra due computer: con <code>sine</code> e <code>circle</code> nel caos, lo stesso YAML reso da PGE su un'altra macchina può dare altri grani. Gli altri banchi: <a href="mappa-logistica.html">Mappa logistica e grani</a>, <a href="onset-dalla-mappa.html">Onset dalla mappa</a>, <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a>.</p>
+</section>
 </main>
 
-<aside class="side" aria-label="YAML di prova">
+<aside class="side" id="colonna" aria-label="YAML di prova">
   <h2>YAML di prova</h2>
-  <p class="sub">È collegato ai cursori nei due sensi: se lo modifichi, i cursori e i grafici si aggiornano; se muovi un cursore, si riscrive.</p>
   <textarea id="yaml" spellcheck="false" autocomplete="off" aria-label="YAML di prova, modificabile"></textarea>
   <p class="state" id="y-state"></p>
-  <p class="sub">Nelle espressioni: <code>m1</code> (e <code>m1.y</code> per le mappe a due variabili), <code>t</code> in secondi, <code>+ − * / **</code>, <code>sin cos abs min max sqrt exp log floor round frac</code>, <code>pi</code>. Per riportare dentro un valore che esce: <code>clip(v, lo, hi)</code>, <code>fold(v, lo, hi)</code>, <code>wrap(v, lo, hi)</code>.</p>
+  <p class="sub">Si può modificare: cursori e grafici lo seguono. Nelle espressioni valgono <code>m1</code>, <code>m1.y</code> per le mappe a due variabili, <code>t</code> in secondi, <code>+ - * / **</code>, <code>sin cos tan abs min max sqrt exp log pow floor round sign frac</code>, <code>pi</code>, <code>e</code>. Per tenere un valore fra due bordi: <code>clip(v, lo, hi)</code>, <code>fold(v, lo, hi)</code>, <code>wrap(v, lo, hi)</code>.</p>
 </aside>
 </div>
 
 <script src="../comune/js-yaml.min.js"></script>
 <script src="../comune/grafici.js"></script>
-<script>
-(() => {
-  const { $, q, n3, plot, mount, poly, fillRead } = G;
-  const T = 12, BUF = 4, F0 = 200, F1 = 1000;
+<script src="../comune/suono.js"></script>
+<!-- Il calcolo: espressioni, mappe, grani e YAML. Non tocca la pagina, così verifiche/banco-del-chirp.js lo legge da qui e lo confronta con i grani di PGE. -->
+<script id="nucleo">
+const Banco = (() => {
+  const T = 12, BUF = 4, F0 = 200, F1 = 1000, TETTO = 6000;
 
-  /* ================= espressioni: un piccolo interprete, niente eval ================= */
+  /* ---- espressioni: lo stesso linguaggio di pge/expressions, senza eval ---- */
   const FN = {
     sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, log: Math.log,
     floor: Math.floor, round: Math.round, sign: Math.sign, min: Math.min, max: Math.max, pow: Math.pow,
@@ -177,12 +338,12 @@ svg .lim { stroke: var(--ink-2); stroke-width: 1; }
     wrap: (v, lo, hi) => { const w = hi - lo; return w > 0 ? lo + ((((v - lo) % w) + w) % w) : lo; },
     fold: (v, lo, hi) => { const w = hi - lo; if (!(w > 0)) return lo; const u = (((v - lo) % (2 * w)) + 2 * w) % (2 * w); return lo + (u > w ? 2 * w - u : u); }
   };
-  const ARITY = { clip: 3, wrap: 3, fold: 3, pow: 2 };
-  const VARS = { x: 'x', y: 'y', r: 'r', m1: 'm1', 'm1.y': 'm1y', t: 't' };
-  const CONSTS = { pi: Math.PI, e: Math.E };
-  function compile(src) {
+  const ARGOMENTI = { clip: 3, wrap: 3, fold: 3, pow: 2, min: 0, max: 0 };   /* 0 = quanti si vuole; le altre uno */
+  const COST = { pi: Math.PI, e: Math.E }, NOTI = ['x', 'y', 'r', 'm1', 'm1.y', 't'];
+  /* vars: i nomi che si possono leggere qui. La funzione restituita ha .nomi, quelli letti davvero */
+  function compile(src, vars) {
     const s = String(src == null ? '' : src); if (!s.trim()) throw new Error('è vuota');
-    const tk = [], re = /\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)|([A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)?)|(\*\*|[-+*\/(),]))/y;
+    const tk = [], nomi = new Set(), re = /\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)|([A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)?)|(\*\*|[-+*\/(),]))/y;
     let i = 0;
     while (i < s.length) {
       if (/^\s*$/.test(s.slice(i))) break;
@@ -204,419 +365,462 @@ svg .lim { stroke: var(--ink-2); stroke-width: 1; }
       if (t.k === 'id') {
         p++;
         if (peek() === '(') {
-          const fn = FN[t.v]; if (!fn) throw new Error('funzione sconosciuta «' + t.v + '»');
+          const fn = Object.prototype.hasOwnProperty.call(FN, t.v) && FN[t.v]; if (!fn) throw new Error('funzione sconosciuta «' + t.v + '»');
           p++; const args = []; if (peek() !== ')') { args.push(expr()); while (peek() === ',') { p++; args.push(expr()); } } eat(')');
-          const need = ARITY[t.v]; if (need && args.length !== need) throw new Error(t.v + ' vuole ' + need + ' argomenti');
-          if (!args.length) throw new Error(t.v + ' vuole almeno un argomento');
+          const vuole = t.v in ARGOMENTI ? ARGOMENTI[t.v] : 1;
+          if (vuole ? args.length !== vuole : !args.length) throw new Error(t.v + ' vuole ' + (vuole ? vuole + (vuole === 1 ? ' argomento' : ' argomenti') : 'almeno un argomento'));
           if (args.length === 1) { const a = args[0]; return e => fn(a(e)); }
           if (args.length === 2) { const a = args[0], b = args[1]; return e => fn(a(e), b(e)); }
           if (args.length === 3) { const a = args[0], b = args[1], c = args[2]; return e => fn(a(e), b(e), c(e)); }
           return e => fn.apply(null, args.map(f => f(e)));
         }
-        if (t.v in CONSTS) { const v = CONSTS[t.v]; return () => v; }
-        if (t.v in VARS) { const key = VARS[t.v]; return e => e[key]; }
+        if (vars.includes(t.v)) { const key = t.v; nomi.add(key); return e => e[key]; }
+        if (t.v === 'pi' || t.v === 'e') { const v = COST[t.v]; return () => v; }
+        if (t.v === 'm1.y' && vars.includes('m1')) throw new Error('m1.y non c’è: questa mappa ha una variabile sola');
+        if (t.v === 'y' && vars.includes('x')) throw new Error('legge y, ma manca l’equazione di y');
+        if (NOTI.includes(t.v)) throw new Error('qui non si può leggere «' + t.v + '», solo ' + vars.join(', '));
         throw new Error('nome sconosciuto «' + t.v + '»');
       }
       throw new Error('non mi aspettavo «' + t.k + '»');
     }
     const out = expr(); if (p < tk.length) throw new Error('non mi aspettavo «' + (tk[p].v !== undefined ? tk[p].v : tk[p].k) + '»');
-    return out;
+    out.nomi = [...nomi]; return out;
+  }
+  function fraParentesi(s) {
+    s = s.trim(); if (s[0] !== '(' || s[s.length - 1] !== ')') return false;
+    let n = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '(') n++; else if (s[i] === ')' && --n === 0) return i === s.length - 1; }
+    return false;
   }
 
-  /* ================= stato ================= */
+  /* ---- stato: rr, x0, y0 e viv (l'intervallo di m1) sono quelli del catalogo di PGE ---- */
   const PRESETS = {
-    logistic: { name: 'logistica', x: 'r*x*(1-x)', y: '', rr: [2.5, 4], r: 3.8, x0: 0.3, y0: 0 },
-    tent: { name: 'tenda', x: 'r/2*min(x, 1-x)', y: '', rr: [2.5, 3.999], r: 3.6, x0: 0.3, y0: 0 },
-    sine: { name: 'seno di Di Scipio', x: 'sin(r*x)', y: '', rr: [0, 4], r: 3, x0: 0.1, y0: 0 },
-    cubic: { name: 'cubica', x: 'r*x*(1-x*x)', y: '', rr: [1.5, 3], r: 2.7, x0: 0.3, y0: 0 },
-    henon: { name: 'Hénon (due variabili)', x: '1 - r*x*x + y', y: '0.3*x', rr: [0.8, 1.4], r: 1.4, x0: 0.1, y0: 0.1 },
-    circle: { name: 'cerchio', x: 'frac(x + r - 0.3*sin(2*pi*x))', y: '', rr: [0, 1], r: 0.42, x0: 0.2, y0: 0 }
+    logistic: { name: 'logistica', x: 'r*x*(1-x)', y: '', rr: [2.5, 4], r: 3.8, x0: 0.3, y0: 0, viv: [0, 1] },
+    tent: { name: 'tenda', x: 'r/2*min(x, 1-x)', y: '', rr: [2.5, 3.999], r: 3.6, x0: 0.3, y0: 0, viv: [0, 1] },
+    sine: { name: 'seno (Di Scipio)', x: 'sin(r*x)', y: '', rr: [0, 4], r: 3, x0: 0.1, y0: 0, viv: [-1, 1] },
+    cubic: { name: 'cubica', x: 'r*x*(1-x*x)', y: '', rr: [1.5, 3], r: 2.7, x0: 0.3, y0: 0, viv: [-1.2, 1.2] },
+    henon: { name: 'Hénon', x: '1 - r*x*x + y', y: '0.3*x', rr: [0.8, 1.4], r: 1.4, x0: 0.1, y0: 0.1, viv: [-1.3, 1.4] },
+    circle: { name: 'cerchio', x: 'frac(x + r - 0.3*sin(2*pi*x))', y: '', rr: [0, 1], r: 0.42, x0: 0.2, y0: 0, viv: [0, 1] }
   };
+  /* k porta nell'unità dei cursori; lim sono i limiti di PGE, da un campione in su */
   const PAR = {
-    iot: { k: 1000, unit: ' ms', lim: [0.001, 2], d: 0 },
-    dur: { k: 1000, unit: ' ms', lim: [0.001, 2], d: 0 },
-    pos: { k: 1, unit: '', lim: null, d: 2 }
+    iot: { nome: 'grain.iot', k: 1000, unit: ' ms', lim: [1 / 48000, 100], d: 0 },
+    dur: { nome: 'grain.duration', k: 1000, unit: ' ms', lim: [1 / 48000, 10], d: 0 },
+    pos: { nome: 'pointer.position', k: 1, unit: '', lim: null, d: 2 }
   };
-  const S = {
-    base: 'logistic', fx: PRESETS.logistic.x, fy: '', r: [[0, 3.8], [T, 3.8]], mode: 'grain', c: [[0, 8], [T, 8]], n: 7, x0: 0.3, y0: 0,
-    ex: { iot: '(0.020 + 0.180*m1)', dur: '(0.020 + 0.080*m1)', pos: '(m1)' }, t: 0, playing: false, snd: true, loop: true
-  };
-  const C = {}, E = {};           /* espressioni compilate e loro errori */
-  let M = null, RANGE = [0, 1], BIND = {}, SCAN = null, yamlBad = '';
-
+  /* lo stesso ordine di operazioni di pge/envelopes: nel caos conta anche l'ultima cifra */
   const envAt = (pts, t) => {
     if (t <= pts[0][0]) return pts[0][1];
-    for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }
+    for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return b[0] === a[0] ? b[1] : a[1] + (t - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); }
     return pts[pts.length - 1][1];
   };
-  const rAt = t => envAt(S.r, t), cAt = t => Math.max(0.05, envAt(S.c, t));
-  const first = pts => pts[0][1], lastV = pts => pts[pts.length - 1][1];
-  function recompile() {
-    const src = { fx: S.fx, fy: S.fy, iot: S.ex.iot, dur: S.ex.dur, pos: S.ex.pos };
-    for (const k in src) {
-      if (k === 'fy' && !src.fy.trim()) { C.fy = null; E.fy = ''; continue; }
-      try { C[k] = compile(src[k]); E[k] = ''; } catch (e) { E[k] = e.message; if (!C[k] && k !== 'fy') C[k] = () => NaN; }
-    }
+  const fermo = pts => pts.every(p => p[1] === pts[0][1]);
+  const isCustom = S => { const P = PRESETS[S.base]; return S.fx.trim() !== P.x || S.fy.trim() !== P.y; };
+  const due = S => !!S.fy.trim();
+
+  function ricompila(S) {
+    S.C = S.C || {}; S.E = {};
+    const eq = due(S) ? ['x', 'y', 'r'] : ['x', 'r'], par = due(S) ? ['m1', 'm1.y', 't'] : ['m1', 't'];
+    const prova = (k, fa) => { try { S.C[k] = fa(); S.E[k] = ''; } catch (e) { S.E[k] = e.message; if (!S.C[k]) S.C[k] = () => NaN; } };
+    prova('fx', () => compile(S.fx, eq));
+    if (due(S)) prova('fy', () => compile(S.fy, eq)); else S.C.fy = null;
+    for (const k in PAR) prova(k, () => {
+      const s = S.ex[k], f = compile(s, par);
+      if (!/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(s) && !fraParentesi(s)) throw new Error('un’espressione va scritta fra parentesi: (' + s.trim() + ')');
+      if (!f.nomi.length) { const v = f({}); if (!isFinite(v) || (PAR[k].lim && !(v > 0 && v <= PAR[k].lim[1]))) throw new Error('vale sempre ' + v + ', fuori dai limiti'); }
+      return f;
+    });
   }
-  /* un passo della mappa, con la rete di sicurezza se scappa */
-  function stepMap(st, r, env) {
+  /* un passo della mappa; se scappa riparte da x0, come in PGE */
+  function passo(S, st, r, env) {
     env.x = st.x; env.y = st.y; env.r = r;
-    let nx = C.fx(env), ny = C.fy ? C.fy(env) : st.y;
-    const out = !isFinite(nx) || !isFinite(ny) || Math.abs(nx) > 1e3 || Math.abs(ny) > 1e3;
-    if (out) { nx = S.x0; ny = S.y0; st.lost++; }
-    st.x = nx; st.y = ny; return out;
+    const nx = S.C.fx(env), ny = S.C.fy ? S.C.fy(env) : st.y;
+    const via = !isFinite(nx) || !isFinite(ny) || Math.abs(nx) > 1e3 || Math.abs(ny) > 1e3;
+    if (via) { st.x = S.x0; st.y = S.y0; st.lost++; } else { st.x = nx; st.y = ny; }
+    return via;
   }
-  /* i valori visitati per ogni r: servono al grafico e a sapere in che intervallo vive m1 */
-  function scan(cols) {
-    const P = PRESETS[S.base], key = S.fx + '|' + S.fy + '|' + S.base + '|' + cols;
-    if (SCAN && SCAN.key === key) return SCAN;
-    const K = 120, v = new Float32Array((cols + 1) * K), env = {}; let lo = Infinity, hi = -Infinity;
+  /* gli r da mostrare: quelli del catalogo, o un tratto attorno a quelli scritti se l'equazione è riscritta e ne esce */
+  function finestra(S) { const rr = PRESETS[S.base].rr, v = S.r.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v); return !isCustom(S) || (lo >= rr[0] && hi <= rr[1]) ? rr : [Math.round((lo - 0.5) * 1000) / 1000, Math.round((hi + 0.5) * 1000) / 1000]; }
+  /* i valori visitati per ogni r, una colonna alla volta. Le colonne in cui la mappa scappa non contano per l'intervallo */
+  let SCAN = {};
+  function scan(S, cols) {
+    const da = isCustom(S) ? S : PRESETS[S.base], rr = S.rr, key = [S.fx, S.fy, rr, da.x0, da.y0, cols].join('|');
+    if (SCAN[cols] && SCAN[cols].key === key && !S.E.fx && !S.E.fy) return SCAN[cols];
+    const K = 120, v = new Float32Array((cols + 1) * K), env = {}, S2 = { C: S.C, x0: da.x0, y0: da.y0 }; let lo = Infinity, hi = -Infinity, via = 0;
     for (let c = 0; c <= cols; c++) {
-      const r = P.rr[0] + (P.rr[1] - P.rr[0]) * c / cols, st = { x: P.x0, y: P.y0, lost: 0 };
-      for (let i = 0; i < 300; i++) stepMap(st, r, env);
-      for (let i = 0; i < K; i++) { stepMap(st, r, env); v[c * K + i] = st.x; if (st.x < lo) lo = st.x; if (st.x > hi) hi = st.x; }
+      const r = rr[0] + (rr[1] - rr[0]) * c / cols, st = { x: da.x0, y: da.y0, lost: 0 }; let a = Infinity, b = -Infinity;
+      for (let i = 0; i < 300; i++) passo(S2, st, r, env);
+      for (let i = 0; i < K; i++) { passo(S2, st, r, env); v[c * K + i] = st.x; if (st.x < a) a = st.x; if (st.x > b) b = st.x; }
+      if (!st.lost) { if (a < lo) lo = a; if (b > hi) hi = b; } else via++;
     }
     if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
     let L = Math.floor(lo * 10 + 1e-9) / 10, H = Math.ceil(hi * 10 - 1e-9) / 10; if (H - L < 0.2) { L -= 0.1; H += 0.1; }
-    SCAN = { key, cols, K, v, range: [q(L), q(H)] };
-    return SCAN;
+    if (Object.keys(SCAN).length > 3) SCAN = {};
+    return SCAN[cols] = { key, cols, K, v, via, range: [Math.round(L * 10) / 10, Math.round(H * 10) / 10] };
   }
-  function build() {
-    const st = { x: S.x0, y: S.y0, lost: 0 }, env = {}, steps = [], g = [], cl = { iot: 0, dur: 0 };
-    const lastOf = (arr, t) => { let a = 0, b = arr.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (arr[m].t <= t + 1e-9) a = m; else b = m - 1; } return arr[a]; };
-    const grain = (t, x, y) => {
-      env.m1 = x; env.m1y = y; env.t = t; env.r = rAt(t); env.x = x; env.y = y;
-      let iot = C.iot(env), dur = C.dur(env), pos = C.pos(env);
-      if (!(iot >= PAR.iot.lim[0])) { iot = PAR.iot.lim[0]; cl.iot++; } else if (iot > PAR.iot.lim[1]) { iot = PAR.iot.lim[1]; cl.iot++; }
-      if (!(dur >= PAR.dur.lim[0])) { dur = PAR.dur.lim[0]; cl.dur++; } else if (dur > PAR.dur.lim[1]) { dur = PAR.dur.lim[1]; cl.dur++; }
-      pos = isFinite(pos) ? pos - Math.floor(pos) : 0;
-      g.push({ t, m: x, iot, dur, pos }); return iot;
+  /* l'intervallo di m1: quello del catalogo, o misurato se l'equazione è riscritta */
+  const intervallo = S => isCustom(S) ? scan(S, 400).range : PRESETS[S.base].viv;
+
+  /* gli istanti dei passi a orologio: il passo k cade dove l'integrale del clock vale k */
+  function orologio(pts, fine) {
+    if (fermo(pts)) { const o = []; for (let k = 0; k / pts[0][1] < fine - 1e-9; k++) o.push(k / pts[0][1]); return o; }
+    const P = [[-1, pts[0][1]], ...pts, [Math.max(fine, pts[pts.length - 1][0]) + 1, pts[pts.length - 1][1]]], o = []; let A = 0, k = 0;
+    for (let i = 1; i < P.length; i++) {
+      const t0 = Math.max(0, P[i - 1][0]), t1 = P[i][0]; if (!(t1 > t0)) continue;
+      const c0 = t0 === P[i - 1][0] ? P[i - 1][1] : envAt(pts, t0), c1 = P[i][1], s = (c1 - c0) / (t1 - t0), area = (c0 + c1) / 2 * (t1 - t0);
+      while (k <= A + area + 1e-12) { const q = k - A, u = q <= 0 ? 0 : 2 * q / (c0 + Math.sqrt(Math.max(0, c0 * c0 + 2 * s * q))), t = t0 + u; if (t >= fine - 1e-9) return o; o.push(t); k++; }
+      A += area;
+    }
+    return o;
+  }
+  const ultimo = (arr, t) => { let a = 0, b = arr.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (arr[m].t <= t + 1e-9) a = m; else b = m - 1; } return a; };
+  function genera(S) {
+    const st = { x: S.x0, y: S.y0, lost: 0 }, env = {}, steps = [], g = [], cl = { iot: 0, dur: 0 }, C = S.C, ve = {};
+    const taglia = (k, v) => { const [lo, hi] = PAR[k].lim; if (v >= lo && v <= hi) return v; cl[k]++; return v > hi || (v !== v && k === 'iot') ? hi : lo; };
+    const grano = (t, x, y, s) => {
+      ve.m1 = x; ve['m1.y'] = y; ve.t = t;
+      const iot = taglia('iot', C.iot(ve)), dur = taglia('dur', C.dur(ve)), scritta = C.pos(ve), pos = isFinite(scritta) ? scritta - Math.floor(scritta) : 0;
+      g.push({ t, m: x, y, iot, dur, pos, scritta, s }); return iot;
     };
     let val, t = 0;
     if (S.mode === 'terr') {
-      val = u => { const s2 = { x: S.x0, y: S.y0, lost: 0 }, r = rAt(u), e2 = {}; for (let i = 0; i < S.n; i++) if (stepMap(s2, r, e2)) break; st.lost += s2.lost; return s2; };
-      while (t < T && g.length < 6000) { const s2 = val(t); t += grain(t, s2.x, s2.y); }
+      val = u => { const s2 = { x: S.x0, y: S.y0, lost: 0 }, r = envAt(S.r, u); for (let i = 0; i < S.n; i++) if (passo(S, s2, r, env)) break; st.lost += s2.lost; return s2; };
+      while (t < T && g.length < TETTO) { const s2 = val(t); t += grano(t, s2.x, s2.y, g.length); }
     } else {
-      for (let i = 0; i < 300; i++) stepMap(st, rAt(0), env);
+      for (let i = 0; i < S.tr; i++) passo(S, st, envAt(S.r, 0), env);
       st.lost = 0;
-      if (S.mode === 'grain') {
-        while (t < T && g.length < 6000) { stepMap(st, rAt(t), env); steps.push({ t, x: st.x, y: st.y }); t += grain(t, st.x, st.y); }
-      } else {
-        let ph = 0, next = 0; const dt = 0.001;
-        for (let u = 0; u < T; u += dt) { if (ph >= next) { stepMap(st, rAt(u), env); steps.push({ t: u, x: st.x, y: st.y }); next++; } ph += cAt(u) * dt; }
-        while (t < T && g.length < 6000) { const s2 = lastOf(steps, t); t += grain(t, s2.x, s2.y); }
+      if (S.mode === 'grain') while (t < T && g.length < TETTO) { passo(S, st, envAt(S.r, t), env); steps.push({ t, x: st.x, y: st.y }); t += grano(t, st.x, st.y, g.length); }
+      else {
+        for (const u of orologio(S.c, T)) { passo(S, st, envAt(S.r, u), env); steps.push({ t: u, x: st.x, y: st.y }); }
+        while (t < T && g.length < TETTO) { const k = ultimo(steps, t); t += grano(t, steps[k].x, steps[k].y, k); }
       }
-      val = u => lastOf(steps, u);
+      val = u => steps[ultimo(steps, u)];
     }
-    return { steps, g, val, cl, lost: st.lost, capped: g.length >= 6000 };
+    /* PGE tiene solo i grani che finiscono dentro lo stream (clip_strategy: overflow_margin, il default) */
+    const resta = g.filter(a => a.t + a.dur <= T);
+    return { steps, g: resta, tolti: g.length - resta.length, val, cl, lost: st.lost, capped: g.length >= TETTO };
   }
-  /* i due cursori leggono l'espressione: vale se e' una retta in m1 e non dipende da altro */
-  function affine(k) {
-    const L = RANGE[0], H = RANGE[1], f = C[k], r = first(S.r);
-    const ev = (m, y, t) => f({ m1: m, m1y: y, t, r, x: m, y });
+
+  /* i due cursori leggono l'espressione: vale se è una retta in m1 e non dipende da altro */
+  function affine(S, k) {
+    const [L, H] = S.R, f = S.C[k], ev = (m, y, t) => f({ m1: m, 'm1.y': y, t });
     const vL = ev(L, 0, 0), vH = ev(H, 0, 0), tol = 1e-9 * (1 + Math.abs(vL) + Math.abs(vH));
     let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i <= 200; i++) { const v = ev(L + (H - L) * i / 200, 0, 0); if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i <= 3000; i++) { const v = ev(L + (H - L) * i / 3000, 0, 0); if (v < lo) lo = v; if (v > hi) hi = v; }
     const lin = Math.abs(ev((L + H) / 2, 0, 0) - (vL + vH) / 2) < tol && Math.abs(ev(L + (H - L) / 4, 0, 0) - (0.75 * vL + 0.25 * vH)) < tol;
-    const alone = Math.abs(ev(L, 0.37, 3.3) - vL) < tol && Math.abs(ev(H, -0.21, 7.1) - vH) < tol;
-    return { ok: !E[k] && isFinite(vL) && isFinite(vH) && lin && alone, vL, vH, lo, hi };
+    const sola = Math.abs(ev(L, 0.37, 3.3) - vL) < tol && Math.abs(ev(H, -0.21, 7.1) - vH) < tol;
+    return { ok: !S.E[k] && isFinite(vL) && isFinite(vH) && lin && sola, vL, vH, lo, hi };
   }
-  function fmtExpr(vL, vH) {
-    const L = RANGE[0], H = RANGE[1];
+  function fmtExpr(R, vL, vH) {
+    const [L, H] = R;
     for (let d = 3; d <= 6; d++) {
-      const B = +(((vH - vL) / (H - L)).toFixed(d)), A = +((vL - L * ((vH - vL) / (H - L))).toFixed(d));
+      const b = (vH - vL) / (H - L), B = +b.toFixed(d), A = +(vL - L * b).toFixed(d);
       if (d < 6 && (Math.abs(A + B * L - vL) > 4e-4 || Math.abs(A + B * H - vH) > 4e-4)) continue;
-      const a = Math.abs(A).toFixed(d), b = Math.abs(B).toFixed(d);
       if (B === 0) return '(' + A.toFixed(d) + ')';
       if (A === 0) return B === 1 ? '(m1)' : '(' + B.toFixed(d) + '*m1)';
-      return '(' + (A < 0 ? '-' : '') + a + (B < 0 ? ' - ' : ' + ') + b + '*m1)';
+      return '(' + (A < 0 ? '-' : '') + Math.abs(A).toFixed(d) + (B < 0 ? ' - ' : ' + ') + Math.abs(B).toFixed(d) + '*m1)';
     }
   }
 
-  /* ================= YAML: nei due sensi ================= */
-  const envTxt = (pts, d) => pts.every(p => p[1] === pts[0][1]) ? String(+pts[0][1].toFixed(3)) : '[' + pts.map(p => '[' + (+p[0].toFixed(2)) + ', ' + p[1].toFixed(d) + ']').join(', ') + ']';
-  const plain = s => /^[\[\]{}*&!|>'"%@`#-]|: | #/.test(s) ? JSON.stringify(s) : s;
-  function isCustom() { const P = PRESETS[S.base]; return S.fx.trim() !== P.x || S.fy.trim() !== P.y; }
-  function toYaml() {
-    const L = ['maps:', '  m1:', '    type: ' + (isCustom() ? 'custom' : S.base)];
-    if (isCustom()) { L.push('    x: ' + plain(S.fx.trim())); if (S.fy.trim()) L.push('    y: ' + plain(S.fy.trim())); if (S.mode !== 'terr') L.push('    x0: ' + S.x0); if (S.fy.trim()) L.push('    y0: ' + S.y0); }
-    L.push('    r: ' + envTxt(S.r, 3));
-    if (S.mode === 'grain') L.push('    clock: grain'); else if (S.mode === 'clock') L.push('    clock: ' + envTxt(S.c, 1)); else L.push('    iterate: ' + S.n, '    x0: ' + S.x0);
-    L.push('grain:', '  iot: ' + plain(S.ex.iot), '  duration: ' + plain(S.ex.dur), '  envelope: hanning', 'pointer:', '  position: ' + plain(S.ex.pos));
+  /* un banco completo da poche scelte: è quello che fanno i bottoni degli esercizi */
+  function stato(set) {
+    const o = set || {}, base = o.base || 'logistic', P = PRESETS[base], punti = v => Array.isArray(v) ? [[0, v[0]], [T, v[1]]] : [[0, v], [T, v]];
+    const ex = (v, lo, hi) => typeof v === 'string' ? v : fmtExpr(P.viv, v ? v[0] : lo, v ? v[1] : hi), ms = v => Array.isArray(v) ? [v[0] / 1000, v[1] / 1000] : v;
+    return { base, rr: P.rr, fx: P.x, fy: P.y, r: punti(o.r === undefined ? P.r : o.r), mode: o.mode || 'grain', c: punti(o.c || 8), n: o.n || 7, x0: o.x0 === undefined ? P.x0 : o.x0, y0: P.y0, tr: 300,
+      ex: { iot: ex(ms(o.iot), 0.02, 0.2), dur: ex(ms(o.dur), 0.02, 0.1), pos: ex(o.pos, 0, 1) } };
+  }
+
+  /* ---- YAML, nei due sensi ---- */
+  const num = v => String(+(+v).toFixed(6));
+  const envTxt = pts => fermo(pts) ? num(pts[0][1]) : '[' + pts.map(p => '[' + num(p[0]) + ', ' + num(p[1]) + ']').join(', ') + ']';
+  const plain = s => /^[\[\]{}*&!|>'"%@`#?:,-]|: |:$| #/.test(s) ? JSON.stringify(s) : s;
+  function toYaml(S) {
+    const cu = isCustom(S), P = PRESETS[S.base], L = ['maps:', '  m1:', '    type: ' + (cu ? 'custom' : S.base)];
+    if (cu) { L.push('    x: ' + plain(S.fx.trim())); if (due(S)) L.push('    y: ' + plain(S.fy.trim())); }
+    L.push('    r: ' + envTxt(S.r));
+    if (S.mode === 'grain') L.push('    clock: grain'); else if (S.mode === 'clock') L.push('    clock: ' + envTxt(S.c)); else L.push('    iterate: ' + S.n);
+    if (cu || S.mode === 'terr' || S.x0 !== P.x0) L.push('    x0: ' + S.x0);
+    if (due(S) && (cu || S.y0 !== P.y0)) L.push('    y0: ' + S.y0);
+    if (S.mode !== 'terr' && S.tr !== 300) L.push('    transient: ' + S.tr);
+    L.push('grain:', '  iot: ' + plain(S.ex.iot.trim()), '  duration: ' + plain(S.ex.dur.trim()), '  envelope: hanning', 'pointer:', '  position: ' + plain(S.ex.pos.trim()));
     return L.join('\n');
   }
-  function readEnv(v, name) {
-    if (typeof v === 'number' && isFinite(v)) return [[0, v], [T, v]];
-    if (Array.isArray(v) && v.length && v.every(p => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'number' && typeof p[1] === 'number' && isFinite(p[0]) && isFinite(p[1]))) return v.map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0]);
-    throw new Error(name + ' vuole un numero oppure una lista di punti [[tempo, valore], ...]');
+  const streamIntero = S => ['streams:', '  - stream_id: banco_chirp', '    onset: 0', '    duration: ' + T, '    sample: chirp.wav', ...toYaml(S).split('\n').map(r => '    ' + r)].join('\n') + '\n';
+  function readEnv(v, name, sopra) {
+    const ok = n => typeof n === 'number' && isFinite(n) && (sopra === undefined || (n > sopra && n <= 48000));
+    if (typeof v === 'number') { if (!ok(v)) throw new Error(name + (sopra === undefined ? ' vuole un numero finito' : ' vuole un numero positivo, fino a 48000')); return [[0, v], [T, v]]; }
+    if (Array.isArray(v) && v.length && v.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && typeof p[0] === 'number' && ok(p[1]))) { const o = v.map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0]); return o.length === 1 ? [o[0], [T, o[0][1]]] : o; }
+    throw new Error(name + ' vuole un numero' + (sopra === undefined ? '' : ' positivo') + ' oppure una lista di punti [[secondi, valore], ...]');
   }
-  function fromYaml(text) {
-    if (!window.jsyaml) throw new Error('il lettore YAML non si è caricato');
-    const doc = window.jsyaml.load(text);
-    if (!doc || typeof doc !== 'object') throw new Error('il documento è vuoto');
+  const CHIAVI = ['type', 'r', 'clock', 'iterate', 'x0', 'transient', 'y0', 'x', 'y'];
+  /* legge il testo e restituisce { S, ignora }: rifiuta quello che rifiuta PGE, ed elenca le chiavi che il banco non usa */
+  function fromYaml(text, S, jsyaml) {
+    if (!jsyaml) throw new Error('il lettore YAML non si è caricato');
+    const doc = jsyaml.load(text); if (!doc || typeof doc !== 'object') throw new Error('il documento è vuoto');
     const m = doc.maps && doc.maps.m1; if (!m || typeof m !== 'object') throw new Error('manca maps.m1');
-    const N = { base: S.base };
-    const ty = m.type == null ? null : String(m.type);
-    if (ty && ty !== 'custom') { if (!PRESETS[ty]) throw new Error('type sconosciuto: ' + ty + '. Valgono ' + Object.keys(PRESETS).join(', ') + ', custom'); N.base = ty; }
-    const P = PRESETS[N.base], preset = ty && ty !== 'custom';
-    N.fx = m.x != null ? String(m.x) : preset ? P.x : S.fx;
-    N.fy = m.y != null ? String(m.y) : preset ? P.y : S.fy;
-    N.r = m.r == null ? S.r : readEnv(m.r, 'r');
-    N.x0 = typeof m.x0 === 'number' ? m.x0 : ty === 'custom' ? 0.1 : N.base !== S.base ? P.x0 : S.x0;
-    N.y0 = typeof m.y0 === 'number' ? m.y0 : ty === 'custom' ? 0.1 : N.base !== S.base ? P.y0 : S.y0;
-    if (m.iterate != null) { if (!(m.iterate >= 1)) throw new Error('iterate vuole un numero intero da 1 in su'); N.mode = 'terr'; N.n = Math.min(40, Math.round(m.iterate)); N.c = S.c; }
-    else if (m.clock == null || m.clock === 'grain') { N.mode = 'grain'; N.n = S.n; N.c = S.c; }
-    else { N.mode = 'clock'; N.n = S.n; N.c = readEnv(m.clock, 'clock'); }
-    const g = doc.grain || {}, pt = doc.pointer || {};
-    if (g.iot == null) throw new Error('manca grain.iot'); if (g.duration == null) throw new Error('manca grain.duration'); if (pt.position == null) throw new Error('manca pointer.position');
-    N.ex = { iot: String(g.iot), dur: String(g.duration), pos: String(pt.position) };
-    Object.assign(S, N);
+    for (const k in m) if (!CHIAVI.includes(k)) throw new Error('maps.m1.' + k + ': chiave sconosciuta. Valgono ' + CHIAVI.join(', '));
+    const N = { base: S.base }, ty = m.type == null ? '' : String(m.type), cu = ty === 'custom';
+    if (!ty) throw new Error('manca maps.m1.type');
+    if (!cu) { if (!Object.prototype.hasOwnProperty.call(PRESETS, ty)) throw new Error('type sconosciuto: ' + ty + '. Valgono ' + Object.keys(PRESETS).join(', ') + ', custom'); N.base = ty; if ('x' in m || 'y' in m) throw new Error('x e y si scrivono solo con type: custom, perché ' + ty + ' ha già la sua equazione'); }
+    else if (m.x == null) throw new Error('con type: custom serve l’equazione x');
+    const P = PRESETS[N.base], numero = (k, d) => { if (!(k in m)) return d; if (typeof m[k] !== 'number' || !isFinite(m[k])) throw new Error(k + ' vuole un numero'); return m[k]; };
+    N.fx = cu ? String(m.x) : P.x; N.fy = cu ? (m.y == null ? '' : String(m.y)) : P.y;
+    if (m.r == null) { if (!cu || /\br\b/.test(N.fx + ' ' + N.fy)) throw new Error('manca maps.m1.r'); N.r = [[0, 0], [T, 0]]; } else N.r = readEnv(m.r, 'r');
+    if ('y0' in m && !N.fy.trim()) throw new Error('y0 non serve: la mappa ha una variabile sola');
+    N.x0 = numero('x0', cu ? 0.1 : P.x0); N.y0 = numero('y0', cu ? 0.1 : P.y0); N.tr = 300; N.n = S.n; N.c = S.c;
+    if ('iterate' in m) {
+      if ('clock' in m) throw new Error('clock e iterate insieme: tieni una delle due');
+      if (!Number.isInteger(m.iterate) || m.iterate < 1 || m.iterate > 40) throw new Error('iterate vuole un numero intero da 1 a 40');
+      if ('transient' in m) throw new Error('con iterate non c’è un transient: si riparte ogni volta da x0');
+      N.mode = 'terr'; N.n = m.iterate;
+    } else {
+      if ('transient' in m) { if (!Number.isInteger(m.transient) || m.transient < 0 || m.transient > 100000) throw new Error('transient vuole un numero intero da 0 a 100000'); N.tr = m.transient; }
+      if (!('clock' in m) || m.clock === 'grain') N.mode = 'grain'; else { N.mode = 'clock'; N.c = readEnv(m.clock, 'clock', 0); }
+    }
+    N.rr = finestra(N);
+    const g = doc.grain || {}, pt = doc.pointer || {}, testo = (v, nome) => { if (v == null) throw new Error('manca ' + nome); if (typeof v === 'object') throw new Error(nome + ': il banco legge un numero o un’espressione, non una lista di punti'); return String(v); };
+    N.ex = { iot: testo(g.iot, 'grain.iot'), dur: testo(g.duration, 'grain.duration'), pos: testo(pt.position, 'pointer.position') };
+    const fuori = (o, pre, noti) => Object.keys(o).filter(k => !noti.includes(k)).map(k => pre + k), ignora = [...fuori(doc, '', ['maps', 'grain', 'pointer']), ...fuori(doc.maps, 'maps.', ['m1']), ...fuori(g, 'grain.', ['iot', 'duration', 'envelope']), ...fuori(pt, 'pointer.', ['position'])];
+    if (g.envelope != null && g.envelope !== 'hanning') ignora.push('grain.envelope');
+    return { S: Object.assign({}, S, N, { C: null }), ignora };
   }
-
-  /* ================= grafici ================= */
-  const XT = [0, 2, 4, 6, 8, 10, 12];
-  const n2 = v => String(+v.toFixed(2));
+  /* tutto in una volta: compila, trova l'intervallo di m1, genera */
+  function calcola(S) { ricompila(S); S.R = intervallo(S); return genera(S); }
   const hz = p => Math.round(F0 + (F1 - F0) * p);
-  const MAX_MARKS = 3000;
-  const MAPSUB = {
-    grain: 'Un punto a ogni grano: la mappa fa un passo quando nasce un grano, e decide quanto manca al prossimo.',
-    clock: 'La linea è la mappa, che avanza col suo clock; i punti sono i valori trovati dai grani ai loro onset.',
-    terr: 'La linea è la mappa calcolata da capo a ogni istante (n iterate da x0); i punti sono i valori letti dai grani.'
-  };
-  function drawMap() {
-    const host = $('c-map'), L = RANGE[0], H = RANGE[1];
-    $('s-map').textContent = MAPSUB[S.mode];
-    const p = plot(host, { h: 210, xd: [0, T], yd: [L, H], xt: XT, yt: [L, (L + H) / 2, H], yf: n2, xl: 'secondi', yl: 'm1' });
-    const line = [];
-    if (S.mode === 'terr') { const W = Math.max(300, p.w); for (let i = 0; i <= W; i++) { const t = T * i / W; line.push([p.X(t), p.Y(M.val(t).x)]); } }
-    else M.steps.forEach((a, k) => { const y = p.Y(a.x); line.push([p.X(a.t), y], [p.X(k + 1 < M.steps.length ? M.steps[k + 1].t : T), y]); });
-    const g = M.g.slice(0, MAX_MARKS), rad = g.length <= 80 ? 4 : g.length <= 220 ? 3 : 2.5, pts = [];
-    let body = poly('guide', line);
-    g.forEach((a, k) => { const x = q(p.X(a.t)), y = q(p.Y(Math.max(L, Math.min(H, a.m)))); body += '<circle class="dot' + (rad < 4 ? ' small' : '') + '" r="' + rad + '" cx="' + x + '" cy="' + y + '"/>'; pts.push({ x, y, v: 'm1 = ' + n3(a.m), s: 'grano ' + (k + 1) + ' · ' + a.t.toFixed(2) + ' s · r ' + rAt(a.t).toFixed(3) }); });
-    mount(host, p, body, pts, 'Valore della mappa letto da ogni grano');
+  return { T, BUF, F0, F1, PRESETS, PAR, compile, envAt, fermo, isCustom, ricompila, passo, finestra, scan, intervallo, genera, calcola, affine, fmtExpr, stato, toYaml, streamIntero, fromYaml, ultimo, hz };
+})();
+</script>
+<script>
+(() => {
+  const { $, q, it, plot, mount, poly, fillRead, cursore } = G, B = Banco, { T, BUF, F0, F1, PRESETS, PAR, envAt, fermo, hz } = B, K3 = ['iot', 'dur', 'pos'];
+  const S = Object.assign(B.stato(), { t: 0, playing: false, snd: true, loop: true, prova: 0.4 });
+  let M = null, BIND = {}, yamlBad = '', ignora = [], ora = -1, testo = '';
+  const n2 = v => String(+v.toFixed(3)).replace('.', ',').replace('-', '−'), ms = v => Math.round(v * 1000) + ' ms', XT = [0, 2, 4, 6, 8, 10, 12];
+  const custom = () => B.isCustom(S), dentro = v => Math.min(S.R[1], Math.max(S.R[0], v)), yt = () => [S.R[0], (S.R[0] + S.R[1]) / 2, S.R[1]];
+  const quanti = (n, uno, tanti) => n === 1 ? 'un ' + uno : n + ' ' + tanti, rTesto = () => fermo(S.r) ? 'r = ' + it(S.r[0][1], 3) : 'r che va da ' + it(S.r[0][1], 3) + ' a ' + it(S.r[S.r.length - 1][1], 3);
+  const PUNTO = '<circle class="dot2 ora" r="5.5" cx="-9" cy="-9"/>', MAX_SEGNI = 3000;
+
+  /* ---- 1. il buffer ---- */
+  function disegnaBuffer() {
+    const host = $('c-buffer'), largo = host.clientWidth > 480, p = plot(host, { h: 230, xd: [0, 1], yd: [0, 1100], xt: [0, 0.25, 0.5, 0.75, 1], yt: [200, 400, 600, 800, 1000], xf: v => n2(v) + (largo ? ' (' + v * BUF + ' s)' : ''), xl: 'posizione nel buffer', yl: 'Hz', m: { r: 26 } });
+    const f = v => F0 + (F1 - F0) * v, a = S.prova, b = a + 0.1 / BUF, X = q(p.X(a)), Y = q(p.Y(f(a))), tratto = (u, v) => poly('ln2" style="stroke-width:6', [[p.X(u), p.Y(f(u))], [p.X(v), p.Y(f(v))]]);
+    const s = poly('ln', [[p.X(0), p.Y(F0)], [p.X(1), p.Y(F1)]]) + '<line class="mark" x1="' + X + '" x2="' + X + '" y1="' + Y + '" y2="' + (p.h - p.m.b) + '"/><line class="mark" x1="' + p.m.l + '" x2="' + X + '" y1="' + Y + '" y2="' + Y + '"/>' + tratto(a, Math.min(1, b)) + (b > 1 ? tratto(0, b - 1) : '');
+    const pts = []; for (let i = 0; i <= 100; i++) pts.push({ x: q(p.X(i / 100)), y: q(p.Y(f(i / 100))), v: hz(i / 100) + ' Hz', s: 'posizione ' + it(i / 100, 2) + ' · clic per ascoltare' });
+    mount(host, p, s, pts, 'Frequenza del buffer in ogni posizione');
+    $('prova-out').textContent = it(a, 2); $('prova-pos').value = a;
+    $('nota-buffer').textContent = 'Adesso: posizione ' + it(a, 2) + ', cioè ' + it(a * BUF, 2) + ' secondi dall’inizio del buffer. Il grano parte da ' + hz(a) + ' Hz e ' + (b > 1 + 1e-9 ? 'il buffer finisce prima di lui: la lettura rientra dall’inizio, e in coda si sente un salto a 200 Hz.' : 'in 100 ms sale a ' + hz(b) + '.');
   }
-  const BM = { l: 44, r: 14, t: 22, b: 36 }, BH = 260;
-  let bifW = 0;
-  const bx = v => { const rr = PRESETS[S.base].rr; return BM.l + (v - rr[0]) / (rr[1] - rr[0]) * (bifW - BM.l - BM.r); };
-  const by = v => BH - BM.b - (v - RANGE[0]) / (RANGE[1] - RANGE[0]) * (BH - BM.t - BM.b);
-  function drawBif() {
-    const host = $('c-bif'), cv = $('cv-bif'), rr = PRESETS[S.base].rr;
-    const w = Math.max(220, Math.floor(host.clientWidth)), dpr = Math.min(2, window.devicePixelRatio || 1);
-    bifW = w; const cols = Math.floor((w - BM.l - BM.r) * dpr), sc = scan(cols);
-    RANGE = sc.range;
+  $('c-buffer').addEventListener('click', e => { const h = $('c-buffer'), x = h._p.invX(e.clientX - h.getBoundingClientRect().left); S.prova = Math.round(Math.min(1, Math.max(0, x)) * 100) / 100; disegnaBuffer(); unGrano(S.prova, 0.1); });
+  $('c-buffer').addEventListener('keydown', e => { if (e.key === 'Enter' && $('c-buffer')._i >= 0) { S.prova = $('c-buffer')._i / 100; disegnaBuffer(); unGrano(S.prova, 0.1); } });
+  $('prova-pos').addEventListener('input', e => { S.prova = +e.target.value; disegnaBuffer(); });
+  $('un-grano').addEventListener('click', () => unGrano(S.prova, 0.1));
+
+  /* ---- 2. la mappa: i valori in fila, e tutti gli r ---- */
+  function disegnaFila() {
+    const r = S.r[0][1], terr = S.mode === 'terr', env = {}, st = { x: S.x0, y: S.y0, lost: 0 }, v = [];
+    if (terr) { v.push(st.x); for (let i = 0; i < S.n; i++) { const via = B.passo(S, st, r, env); v.push(st.x); if (via) break; } }
+    else { for (let i = 0; i < S.tr; i++) B.passo(S, st, r, env); for (let i = 0; i < 40; i++) { B.passo(S, st, r, env); v.push(st.x); } }
+    /* il ciclo si cerca molto più avanti, dove il transitorio è finito di sicuro */
+    let per = 0, giro = [];
+    if (!terr) { for (let i = 0; i < 4000; i++) B.passo(S, st, r, env); const o = []; for (let i = 0; i < 160; i++) { B.passo(S, st, r, env); o.push([st.x, st.y]); } for (let p = 1; p <= 32 && !per; p++) if (o.slice(0, 120).every((a, i) => Math.abs(a[0] - o[i + p][0]) < 1e-6 && Math.abs(a[1] - o[i + p][1]) < 1e-6)) per = p; giro = o.slice(0, per).map(a => a[0]); }
+    const n = v.length - 1, da = terr ? 0 : 1, fin = da + n, host = $('c-fila');
+    const p = plot(host, { h: 200, xd: [da - 0.5, fin + 0.5], yd: S.R, xt: terr ? Array.from({ length: n + 1 }, (_, i) => i).filter(i => n <= 12 || i % 5 === 0) : [1, 10, 20, 30, 40], yt: yt(), yf: n2, xl: terr ? 'passi fatti da x0' : 'passo', yl: 'm1' });
+    const xy = v.map((a, i) => [q(p.X(da + i)), q(p.Y(dentro(a)))]);
+    mount(host, p, poly('ln soft', xy) + xy.map((c, i) => '<circle class="' + (terr && i < n ? 'vuoto' : 'dot') + '" r="4.5" cx="' + c[0] + '" cy="' + c[1] + '"/>').join(''), v.map((a, i) => ({ x: xy[i][0], y: xy[i][1], v: (terr && i < n ? 'x = ' : 'm1 = ') + it(a, 3), s: terr ? (i ? 'dopo ' + i + (i === 1 ? ' passo' : ' passi') : 'la partenza') : 'passo ' + (i + 1) })), 'I valori della mappa in fila');
+    $('t-fila').textContent = terr ? 'Da x0 al valore letto, in n passi' : 'I valori in fila';
+    $('fila-x').textContent = terr ? 'quante volte si è applicata l’equazione, a partire da x0.' : 'il numero del passo. Non è ancora il tempo: quanto dura un passo si decide nella sezione 4.';
+    $('fila-p').textContent = terr ? 'quelli vuoti sono i valori lungo la strada, che nessun grano legge. Quello pieno, dopo n passi, è m1.' : 'un valore per passo. La linea li unisce solo per aiutare l’occhio.';
+    $('range-txt').textContent = 'da ' + n2(S.R[0]) + ' a ' + n2(S.R[1]);
+    $('nota-fila').textContent = 'Adesso, con r = ' + it(r, 3) + (fermo(S.r) ? '' : ' (quella iniziale)') + ': ' + (terr ? 'si parte da ' + it(v[0], 2) + ', si applica l’equazione ' + (S.n === 1 ? 'una volta' : S.n + ' volte') + ' e m1 vale ' + it(v[n], 3) + '. È il modo alla Di Scipio, spiegato nella sezione 4.' : per === 1 ? 'la mappa è ferma su ' + it(giro[0], 3) + '.' : per ? 'i valori sono ' + per + ', sempre gli stessi e nello stesso ordine' + (per <= 6 ? ': ' + giro.map(a => it(a, 3)).join(' · ') : '') + '.' : 'in 32 passi la successione non si ripete.');
+  }
+  const BM = { l: 44, r: 14, t: 22, b: 36 }, BH = 250; let bifW = 0;
+  const bx = v => { const rr = S.rr; return BM.l + (Math.min(rr[1], Math.max(rr[0], v)) - rr[0]) / (rr[1] - rr[0]) * (bifW - BM.l - BM.r); };
+  const by = v => BH - BM.b - (dentro(v) - S.R[0]) / (S.R[1] - S.R[0]) * (BH - BM.t - BM.b);
+  function disegnaBif() {
+    const host = $('c-bif'), cv = $('cv-bif'), rr = S.rr, w = Math.max(220, Math.floor(host.clientWidth)), dpr = Math.min(2, window.devicePixelRatio || 1);
+    bifW = w; const sc = B.scan(S, Math.floor((w - BM.l - BM.r) * dpr));
     cv.width = w * dpr; cv.height = BH * dpr; cv.style.width = w + 'px'; cv.style.height = BH + 'px';
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, BH);
-    const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
-    g.font = '12px ' + (cs.getPropertyValue('--font').trim() || 'sans-serif'); g.lineWidth = 1; g.textBaseline = 'middle';
-    for (const t of [RANGE[0], (RANGE[0] + RANGE[1]) / 2, RANGE[1]]) {
-      g.strokeStyle = col('--grid'); g.beginPath(); g.moveTo(BM.l, Math.round(by(t)) + .5); g.lineTo(w - BM.r, Math.round(by(t)) + .5); g.stroke();
-      g.fillStyle = col('--muted'); g.textAlign = 'right'; g.fillText(n2(t), BM.l - 7, by(t));
-    }
-    g.strokeStyle = col('--axis'); g.beginPath(); g.moveTo(BM.l, BH - BM.b + .5); g.lineTo(w - BM.r, BH - BM.b + .5); g.stroke();
-    g.textAlign = 'center'; g.fillStyle = col('--muted');
-    for (let i = 0; i <= 3; i++) { const t = rr[0] + (rr[1] - rr[0]) * i / 3; g.fillText(n2(t), bx(t), BH - BM.b + 16); }
-    g.fillStyle = col('--ink-2'); g.textAlign = 'right'; g.fillText('r', w - BM.r, BH - 6); g.textAlign = 'left'; g.fillText('m1', 0, 9);
-    g.globalAlpha = .3; const px = 1 / dpr;
-    for (let c = 0; c <= sc.cols; c++) { const X = BM.l + c / dpr; for (let i = 0; i < sc.K; i++) g.fillRect(X, by(sc.v[c * sc.K + i]), px, px); }
+    g.font = '12px ' + (G.col('--font') || 'sans-serif'); g.lineWidth = 1; g.textBaseline = 'middle';
+    for (const t of yt()) { g.strokeStyle = G.col('--grid'); g.beginPath(); g.moveTo(BM.l, Math.round(by(t)) + .5); g.lineTo(w - BM.r, Math.round(by(t)) + .5); g.stroke(); g.fillStyle = G.col('--muted'); g.textAlign = 'right'; g.fillText(n2(t), BM.l - 7, by(t)); }
+    g.strokeStyle = G.col('--axis'); g.beginPath(); g.moveTo(BM.l, BH - BM.b + .5); g.lineTo(w - BM.r, BH - BM.b + .5); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = G.col('--muted'); for (let i = 0; i <= 3; i++) { const t = rr[0] + (rr[1] - rr[0]) * i / 3; g.fillText(it(t, 2), bx(t), BH - BM.b + 16); }
+    g.fillStyle = G.col('--ink-2'); g.textAlign = 'right'; g.fillText('r', w - BM.r, BH - 6); g.textAlign = 'left'; g.fillText('m1', 0, 9);
+    g.fillStyle = G.col('--ink'); g.globalAlpha = .3; const px = 1 / dpr; for (let c = 0; c <= sc.cols; c++) { const X = BM.l + c / dpr; for (let i = 0; i < sc.K; i++) { const v = sc.v[c * sc.K + i]; if (v >= S.R[0] && v <= S.R[1]) g.fillRect(X, by(v), px, px); } }
     g.globalAlpha = 1;
+    const vr = S.r.map(p => p[1]), a = bx(Math.min(...vr)), b = bx(Math.max(...vr)), ov = $('ov-bif');
+    ov.setAttribute('width', w); ov.setAttribute('height', BH); ov.setAttribute('viewBox', '0 0 ' + w + ' ' + BH);
+    ov.innerHTML = '<rect class="band" x="' + q(a - 1) + '" y="' + BM.t + '" width="' + Math.max(2, q(b - a + 2)) + '" height="' + (BH - BM.t - BM.b) + '"/><line class="mark" id="bm-l" x1="-9" x2="-9" y1="' + BM.t + '" y2="' + (BH - BM.b) + '"/><circle class="dot2" id="bm-d" r="5.5" cx="-9" cy="-9"/>';
+    const col = r => { const c = Math.round((r - rr[0]) / (rr[1] - rr[0]) * sc.cols) * sc.K, o = sc.v.subarray(c, c + sc.K); return 'da ' + it(o.reduce((x, y) => Math.min(x, y), Infinity), 2) + ' a ' + it(o.reduce((x, y) => Math.max(x, y), -Infinity), 2); }, ra = S.r[0][1], rb = S.r[S.r.length - 1][1];
+    $('nota-bif').textContent = 'Adesso, con r ' + (fermo(S.r) ? '= ' + it(ra, 3) + ': i puntini di quella colonna vanno ' + col(ra) : 'che parte da ' + it(ra, 3) + ' e arriva a ' + it(rb, 3) + ': i puntini vanno ' + col(ra) + ' nella prima colonna e ' + col(rb) + ' nell’ultima') + '.' + (S.mode === 'terr' ? ' Sono i valori della mappa lasciata correre: con n passi soli il punto arancione può cadere fuori dai puntini.' : '') + (sc.via ? ' Su ' + Math.round(100 * sc.via / (sc.cols + 1)) + ' colonne ogni 100 la mappa scappa a valori enormi e riparte da x0: le linee nette vengono da lì.' : '');
   }
-  function drawBand() {
-    const ov = $('ov-bif'), a = Math.min(first(S.r), lastV(S.r)), b = Math.max(first(S.r), lastV(S.r));
-    ov.setAttribute('width', bifW); ov.setAttribute('height', BH); ov.setAttribute('viewBox', '0 0 ' + bifW + ' ' + BH);
-    ov.innerHTML = '<rect class="band" x="' + q(bx(a)) + '" y="' + BM.t + '" width="' + Math.max(2, q(bx(b) - bx(a))) + '" height="' + (BH - BM.t - BM.b) + '"/>' +
-      '<line class="mark" id="bm-l" x1="-9" x2="-9" y1="' + BM.t + '" y2="' + (BH - BM.b) + '"/><circle class="cur" id="bm-d" r="5" cx="-9" cy="-9"/>';
+
+  /* ---- 3. la catena su un grano, e i tre parametri ---- */
+  function catena() {
+    const g = M.g[ora], dopo = M.g[ora + 1], poi = g.t + g.iot, tb = $('catena').tBodies[0], sost = s => s.replace(/\bm1\.y\b/g, g.y.toFixed(3)).replace(/\bm1\b/g, g.m.toFixed(3)).replace(/\bt\b/g, g.t.toFixed(2)); tb.textContent = '';
+    $('t-catena').textContent = 'Il grano ' + (ora + 1) + ' di ' + M.g.length + ': m1 = ' + it(g.m, 3);
+    const righe = [['iot', ms(g.iot), dopo && Math.abs(dopo.t - poi) < 1e-9 ? 'il grano ' + (ora + 2) + ' nasce a ' + it(poi, 3) + ' s' : poi >= T ? 'i 12 secondi finiscono prima del prossimo' : 'il prossimo finirebbe oltre i 12 secondi, e PGE lo toglie'],
+      ['dur', ms(g.dur), Math.abs(g.dur - g.iot) < 5e-4 ? 'finisce quando tocca al prossimo' : g.dur > g.iot ? 'suona ancora quando tocca al prossimo' : 'poi ' + (Math.round(g.iot * 1000) - Math.round(g.dur * 1000)) + ' ms di silenzio'],
+      ['pos', it(g.pos, 3), (Math.abs(g.scritta - g.pos) > 1e-9 && isFinite(g.scritta) ? 'era ' + it(g.scritta, 3) + ', rientra; ' : '') + 'si sente a ' + hz(g.pos) + ' Hz']];
+    for (const [k, v, e] of righe) { const tr = tb.insertRow(); [['mono', PAR[k].nome], ['num', sost(S.ex[k])], ['val', v], ['', e]].forEach(([c, t]) => { const td = tr.insertCell(); td.className = c; td.textContent = t; }); }
   }
-  /* un riquadro per parametro: la fascia scritta e i valori usati */
-  function drawStrip(k) {
-    const host = $('c-' + k), P = PAR[k], b = BIND[k], vals = M.g.map(a => a[k] * P.k);
-    let dom, xt, band = [b.lo * P.k, b.hi * P.k];
+  $('avanti').addEventListener('click', () => { const g = M.g[(ora + 1) % M.g.length]; vai(g.t); if (!S.playing && S.snd) unGrano(g.pos, g.dur); });
+  function disegnaStriscia(k) {
+    const host = $('c-' + k), P = PAR[k], b = BIND[k], vals = M.g.map(a => a[k] * P.k), pos = k === 'pos', altro = [/m1\.y/.test(S.ex[k]) && 'm1.y', /\bt\b/.test(S.ex[k]) && 't'].filter(Boolean).join(' e da '); let dom, xt, band = [b.lo * P.k, b.hi * P.k];
     if (!isFinite(band[0]) || !isFinite(band[1])) band = [0, 0];
-    if (k === 'pos') { dom = [0, 1]; xt = [0, 0.25, 0.5, 0.75, 1]; }
-    else { const top = Math.max(band[1], Math.max.apply(null, vals)), mx = [500, 1000, 2000].find(v => v >= top) || 2000; dom = [0, mx]; xt = [0, mx / 4, mx / 2, mx * 3 / 4, mx]; }
-    const p = plot(host, { h: 118, xd: dom, yd: [0, 1], xt, yt: [], xl: k === 'pos' ? 'posizione nel buffer' : 'millisecondi', m: { t: 10, l: 14 } });
-    const B = 60, bins = new Array(B).fill(0); let top = 0;
-    for (const v of vals) { const i = Math.min(B - 1, Math.max(0, Math.floor((v - dom[0]) / (dom[1] - dom[0]) * B))); bins[i]++; }
-    for (const c of bins) if (c > top) top = c;
-    const a0 = Math.max(dom[0], Math.min(dom[1], band[0])), a1 = Math.max(dom[0], Math.min(dom[1], band[1]));
-    let body = '<rect class="band" x="' + q(p.X(a0)) + '" y="' + p.m.t + '" width="' + Math.max(2, q(p.X(a1) - p.X(a0))) + '" height="' + (p.h - p.m.t - p.m.b) + '"/>';
-    const slot = (p.w - p.m.l - p.m.r) / B, bw = Math.max(2, Math.min(24, slot - 2)), pts = [], y0 = p.h - p.m.b;
+    const mn = vals.reduce((a, v) => Math.min(a, v)), mx = vals.reduce((a, v) => Math.max(a, v));
+    if (pos) { dom = [0, 1]; xt = [0, 0.25, 0.5, 0.75, 1]; } else { const top = [200, 400, 1000, 2000, 5000, 10000, 100000].find(v => v >= Math.max(altro ? 0 : band[1], mx)) || 100000; dom = [0, top]; xt = [0, top / 4, top / 2, top * 3 / 4, top]; }
+    const p = plot(host, { h: 118, xd: dom, yd: [0, 1], xt, yt: [], xf: v => pos ? n2(v) : String(Math.round(v)), xl: pos ? 'posizione nel buffer' : 'millisecondi', m: { t: 10, l: 14, r: 22 } }), N = 60, bins = new Array(N).fill(0);
+    for (const v of vals) bins[Math.min(N - 1, Math.max(0, Math.floor((v - dom[0]) / (dom[1] - dom[0]) * N)))]++;
+    const top = Math.max(...bins), chiudi = v => Math.max(dom[0], Math.min(dom[1], v)), a0 = p.X(chiudi(band[0])), a1 = p.X(chiudi(band[1])), y0 = p.h - p.m.b, slot = (p.w - p.m.l - p.m.r) / N, bw = Math.max(2, slot - 2), pts = [];
+    let body = altro ? '' : '<rect class="band" x="' + q(a0) + '" y="' + p.m.t + '" width="' + Math.max(2, q(a1 - a0)) + '" height="' + (y0 - p.m.t) + '"/>';
     bins.forEach((c, i) => {
-      if (!c) return;
-      const cx = p.m.l + slot * (i + .5), hgt = Math.max(2, (p.h - p.m.t - p.m.b - 6) * c / top), rr = Math.min(3, bw / 2, hgt), x0 = q(cx - bw / 2), x1 = q(cx + bw / 2), yt = q(y0 - hgt);
-      body += '<path class="bar" d="M' + x0 + ',' + y0 + 'V' + q(yt + rr) + 'Q' + x0 + ',' + yt + ' ' + q(x0 + rr) + ',' + yt + 'H' + q(x1 - rr) + 'Q' + x1 + ',' + yt + ' ' + x1 + ',' + q(yt + rr) + 'V' + y0 + 'Z"/>';
-      const lo = dom[0] + (dom[1] - dom[0]) * i / B, hi = dom[0] + (dom[1] - dom[0]) * (i + 1) / B;
-      pts.push({ x: q(cx), y: yt, v: (c / vals.length * 100).toFixed(1) + '% dei grani', s: k === 'pos' ? 'fra ' + lo.toFixed(2) + ' e ' + hi.toFixed(2) + ' · ' + hz(lo) + '–' + hz(hi) + ' Hz' : 'fra ' + Math.round(lo) + ' e ' + Math.round(hi) + ' ms' });
+      if (!c) return; const cx = p.m.l + slot * (i + .5), h = Math.max(2, (y0 - p.m.t - 6) * c / top), lo = dom[0] + (dom[1] - dom[0]) * i / N, hi = dom[0] + (dom[1] - dom[0]) * (i + 1) / N;
+      body += '<rect class="bar" x="' + q(cx - bw / 2) + '" y="' + q(y0 - h) + '" width="' + q(bw) + '" height="' + q(h) + '" rx="1.5"/>';
+      pts.push({ x: q(cx), y: q(y0 - h), v: it(c / vals.length * 100, 1) + '% dei grani', s: pos ? 'fra ' + it(lo, 2) + ' e ' + it(hi, 2) + ', da ' + hz(lo) + ' a ' + hz(hi) + ' Hz' : 'fra ' + Math.round(lo) + ' e ' + Math.round(hi) + ' ms' });
     });
-    mount(host, p, body, pts, 'Valori usati e fascia scritta per ' + k);
-    const f = v => k === 'pos' ? v.toFixed(2) : String(Math.round(v)), u = P.unit;
-    const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), dist = new Set(vals.map(v => v.toFixed(k === 'pos' ? 3 : 1))).size;
-    let s = 'scritto: da ' + f(band[0]) + ' a ' + f(band[1]) + u + (k === 'pos' ? ' (' + hz(Math.max(0, Math.min(1, band[0]))) + '–' + hz(Math.max(0, Math.min(1, band[1]))) + ' Hz)' : '');
-    s += ' · usato: da ' + f(mn) + ' a ' + f(mx) + u + (k === 'pos' ? ' (' + hz(mn) + '–' + hz(mx) + ' Hz)' : '') + ' · ' + (dist > 50 ? 'più di 50' : dist) + ' valori diversi';
-    if (k !== 'pos' && M.cl[k]) s += ' · ' + M.cl[k] + ' fuori dai limiti di questo banco (1 ms – 2 s), tagliati';
-    if (k === 'pos' && (band[0] < 0 || band[1] > 1)) s += ' · quello che esce da 0–1 rientra dall’altro capo del buffer';
+    mount(host, p, body + '<line class="ora-l" x1="-9" x2="-9" y1="' + p.m.t + '" y2="' + y0 + '"/>', pts, 'Valori usati e fascia scritta per ' + P.nome);
+    const f = v => pos ? it(v, 2) : String(Math.round(v)), u = P.unit, bordo = v => Math.max(0, Math.min(1, v)), diversi = new Set(vals.map(v => v.toFixed(pos ? 3 : 1))).size, da = (a, b) => 'da ' + f(a) + ' a ' + f(b) + u + (pos ? ', cioè da ' + hz(bordo(a)) + ' a ' + hz(bordo(b)) + ' Hz' : '') + '. ', solo = v => f(v) + u + (pos ? ', ' + hz(bordo(v)) + ' Hz' : '') + '. ';
+    let s = (altro ? 'Il conto dipende anche da ' + altro + ', e la fascia non si disegna. ' : 'Scritto: ' + (f(band[0]) === f(band[1]) ? 'sempre ' + solo(band[0]) : da(band[0], band[1]))) + (f(mn) === f(mx) ? (!altro && f(band[0]) === f(band[1]) ? '' : 'Usato: solo ' + solo(mn)) : 'Usato: ' + da(mn, mx) + (diversi > 50 ? 'Più di 50' : diversi) + ' valori diversi. ');
+    if (!pos && M.cl[k]) s += (M.cl[k] === 1 ? 'Un valore era fuori dai limiti ed è stato tagliato' : M.cl[k] + ' valori erano fuori dai limiti e sono stati tagliati') + ' (da un campione a ' + PAR[k].lim[1] + ' s, quelli di PGE). ';
+    if (pos && M.g.some(a => a.scritta < 0 || a.scritta > 1)) s += 'Quello che esce da 0 e 1 rientra dall’altro capo del buffer.';
     $('l-' + k).textContent = s;
   }
-  function drawScore() {
-    const host = $('c-part'), g = M.g.slice(0, MAX_MARKS);
-    const p = plot(host, { h: 260, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.25, 0.5, 0.75, 1], y2: v => hz(v), xl: 'secondi', yl: 'posizione nel buffer', yl2: 'Hz', m: { r: 44 } });
-    let body = ''; const pts = [];
-    for (const a of g) {
-      const x = q(p.X(a.t)), y = q(p.Y(a.pos)), wd = Math.max(1.5, q(p.X(Math.min(T, a.t + a.dur)) - p.X(a.t)));
-      body += '<rect class="bar" x="' + x + '" y="' + q(y - 2) + '" width="' + wd + '" height="4" rx="2" opacity=".85"/>';
-      pts.push({ x, y, v: 'posizione ' + a.pos.toFixed(2) + ' · ' + hz(a.pos) + ' Hz', s: 'onset ' + a.t.toFixed(2) + ' s · durata ' + Math.round(a.dur * 1000) + ' ms · poi ' + Math.round(a.iot * 1000) + ' ms di attesa' });
-    }
-    mount(host, p, body, pts, 'Grani nel piano tempo e posizione nel buffer', 'xy');
-    let si = 0, sd = 0; for (const a of M.g) { si += a.iot; sd += a.dur; }
-    const rows = [['grani in 12 secondi', M.g.length + (M.capped ? ' (fermato qui: troppi)' : '')], ['densità media', (M.g.length / si).toFixed(1) + ' grani/s'], ['sovrapposizione media', (sd / si).toFixed(2) + ' grani insieme']];
-    if (M.lost) rows.push(['la mappa è scappata', M.lost + ' volte: riparte da x0']);
-    fillRead('read-g', rows);
+
+  /* ---- 4. la mappa nel tempo ---- */
+  const LINEA = { grain: 'la mappa. Ogni gradino comincia con un grano e dura fino al prossimo.', clock: 'la mappa. Ogni gradino è un passo del suo orologio.', terr: 'quanto varrebbe la mappa se la si leggesse in ogni istante. Non ha gradini, perché non fa passi nel tempo.' };
+  function disegnaMappa() {
+    const host = $('c-map'), p = plot(host, { h: 220, xd: [0, T], yd: S.R, xt: XT, yt: yt(), yf: n2, xl: 'secondi', yl: 'm1' }), linea = []; let mn = Infinity, mx = -Infinity;
+    if (S.mode === 'terr') { const W = Math.max(600, 2 * p.w); for (let i = 0; i <= W; i++) { const t = T * i / W, x = M.val(t).x; mn = Math.min(mn, x); mx = Math.max(mx, x); linea.push([p.X(t), p.Y(dentro(x))]); } }
+    else M.steps.forEach((a, k) => { const y = p.Y(dentro(a.x)); linea.push([p.X(a.t), y], [p.X(k + 1 < M.steps.length ? M.steps[k + 1].t : T), y]); });
+    const g = M.g.slice(0, MAX_SEGNI), rad = g.length <= 80 ? 4 : g.length <= 220 ? 3 : 2.5, pts = []; let body = poly('guide', linea);
+    g.forEach((a, k) => { const x = q(p.X(a.t)), y = q(p.Y(dentro(a.m))); body += '<circle class="dot' + (rad < 4 ? ' small' : '') + '" r="' + rad + '" cx="' + x + '" cy="' + y + '"/>'; pts.push({ x, y, v: 'm1 = ' + it(a.m, 3), s: 'grano ' + (k + 1) + ' · ' + it(a.t, 2) + ' s · r ' + it(envAt(S.r, a.t), 3) }); });
+    mount(host, p, body + PUNTO, pts, 'Valore della mappa nel tempo e letture dei grani');
+    $('s-map').textContent = LINEA[S.mode];
+    const N = M.g.length, P = M.steps.length, soli = P - new Set(M.g.map(a => a.s)).size; let s = 'Adesso, con ' + rTesto() + ': ';
+    if (S.mode === 'grain') s += 'la mappa fa ' + quanti(P, 'passo', 'passi') + ', uno per ogni grano che nasce.' + (M.tolti ? ' I grani che restano sono ' + N + ': ' + (M.tolti === 1 ? 'uno finirebbe' : M.tolti + ' finirebbero') + ' oltre i 12 secondi, e PGE ' + (M.tolti === 1 ? 'lo toglie.' : 'li toglie.') : '');
+    else if (S.mode === 'clock') s += 'in 12 secondi la mappa fa ' + quanti(P, 'passo', 'passi') + ', i grani sono ' + N + '. ' + (N > P * 1.05 ? 'In media ' + it(N / P, 1) + ' per passo: quelli sullo stesso gradino hanno lo stesso numero.' : soli === 0 ? 'Ogni passo trova almeno un grano.' : (soli === 1 ? 'Un passo non lo legge nessuno' : soli + ' passi non li legge nessuno') + ', perché fra un grano e l’altro la mappa ha già cambiato valore.');
+    else s += fermo(S.r) ? 'r è ferma, quindi il risultato è sempre ' + it(M.g[0].m, 3) + ' e i grani sono tutti uguali. Togli la spunta da «r fermo» e falla muovere.' : (S.n === 1 ? 'un passo' : S.n + ' passi') + ' da ' + it(S.x0, 2) + ' portano ogni volta in un punto diverso, fra ' + it(mn, 2) + ' e ' + it(mx, 2) + '. I ' + N + ' grani prendono la linea dove la trovano.';
+    if (M.lost) s += ' La mappa scappa a valori enormi e riparte da x0: ' + (M.lost === 1 ? 'una volta.' : M.lost + ' volte.');
+    $('nota-passo').textContent = s;
   }
 
-  /* ================= cursore del tempo e suono ================= */
-  function setT(t) {
-    S.t = Math.min(T, Math.max(0, t));
-    $('t').value = S.t; $('t-out').textContent = S.t.toFixed(2) + ' s';
-    const r = rAt(S.t), x = M.val(S.t).x;
-    $('now').textContent = 'r ' + r.toFixed(3) + ' · m1 ' + n3(x);
-    for (const id of ['c-map', 'c-part']) {
-      const host = $(id), p = host._p, svg = host.firstChild; if (!p || !svg) continue;
-      const X = q(p.X(S.t)), ph = svg.querySelector('.ph'), cur = svg.querySelector('.cur');
-      ph.setAttribute('x1', X); ph.setAttribute('x2', X);
-      if (id === 'c-map') { cur.setAttribute('cx', X); cur.setAttribute('cy', q(p.Y(Math.max(RANGE[0], Math.min(RANGE[1], x))))); }
-    }
-    const l = $('bm-l'), d = $('bm-d');
-    if (l) { const X = q(bx(r)); l.setAttribute('x1', X); l.setAttribute('x2', X); d.setAttribute('cx', X); d.setAttribute('cy', q(by(Math.max(RANGE[0], Math.min(RANGE[1], x))))); }
+  /* ---- 5. i grani ---- */
+  const larga = (p, a) => Math.max(1.5, q(p.X(a.t + a.dur) - p.X(a.t)));
+  function disegnaGrani() {
+    const host = $('c-part'), g = M.g.slice(0, MAX_SEGNI), p = plot(host, { h: 280, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.25, 0.5, 0.75, 1], yf: n2, y2: v => hz(v), xl: 'secondi', yl: 'posizione nel buffer', yl2: 'Hz', m: { r: 44 } }), pts = []; let body = '';
+    for (const a of g) { const x = q(p.X(a.t)), y = q(p.Y(a.pos)); body += '<rect class="bar" x="' + x + '" y="' + q(y - 2) + '" width="' + larga(p, a) + '" height="4" rx="2" opacity=".85"/>'; pts.push({ x, y, v: 'posizione ' + it(a.pos, 2) + ' · ' + hz(a.pos) + ' Hz', s: 'nasce a ' + it(a.t, 2) + ' s · dura ' + ms(a.dur) + ' · il prossimo dopo ' + ms(a.iot) }); }
+    mount(host, p, body + '<rect class="barra2 ora" x="-99" y="0" width="1" height="7" rx="3"/>', pts, 'Grani nel piano tempo e posizione nel buffer', 'xy');
+    let si = 0, sd = 0, i0 = Infinity, i1 = 0, p0 = 1, p1 = 0; const alt = new Set(); for (const a of M.g) { si += a.iot; sd += a.dur; i0 = Math.min(i0, a.iot); i1 = Math.max(i1, a.iot); p0 = Math.min(p0, a.pos); p1 = Math.max(p1, a.pos); alt.add(a.pos.toFixed(3)); }
+    const al = [...alt].map(v => hz(+v)).sort((a, b) => a - b);
+    fillRead('read-g', [['grani in 12 secondi', M.g.length + (M.capped ? ' (il banco si ferma qui)' : '')], ['tolti perché finirebbero dopo', String(M.tolti)], ['densità media', it(M.g.length / si, 1) + ' grani al secondo'], ['durate diviso attese', it(sd / si, 2) + ' grani insieme, in media']]);
+    $('nota-grani').textContent = 'Adesso, con ' + rTesto() + ': ' + (ms(i0) === ms(i1) ? 'un grano ogni ' + ms(i0) + ', regolare. ' : 'fra un attacco e il successivo passano da ' + Math.round(i0 * 1000) + ' a ' + ms(i1) + ', e la densità sta fra ' + it(1 / i1, 1) + ' e ' + it(1 / i0, 1) + ' grani al secondo. ') + (al.length === 1 ? 'L’altezza è una sola, ' + al[0] + ' Hz.' : al.length <= 6 ? 'Le altezze sono ' + al.length + ': ' + al.slice(0, -1).join(', ') + ' e ' + al[al.length - 1] + ' Hz.' : 'Le altezze vanno da ' + hz(p0) + ' a ' + hz(p1) + ' Hz.');
   }
-  let raf = 0, t0 = 0;
-  function tick(now) {
-    let t = (now - t0) / 1000;
-    if (t >= T) { if (!S.loop) { setT(T); stop(); return; } t0 += T * 1000; t -= T; setT(t); if (S.snd) audioStart(t); }
-    else setT(t);
-    pump(); raf = requestAnimationFrame(tick);
-  }
-  function play() {
-    if (S.t >= T - 0.01) setT(0);
-    S.playing = true; $('play').textContent = 'Pausa'; t0 = performance.now() - S.t * 1000;
-    if (S.snd) audioStart(S.t);
-    raf = requestAnimationFrame(tick);
-  }
-  function stop() { S.playing = false; $('play').textContent = 'Avvia'; cancelAnimationFrame(raf); audioStop(); }
 
-  let actx = null, master = null, chirp = null, aIdx = 0, aBase = 0;
+  /* ---- il cursore del tempo ---- */
+  function vai(t) {
+    S.t = Math.min(T, Math.max(0, t)); $('t').value = S.t; $('t-out').textContent = it(S.t, 2) + ' s';
+    cursore($('c-map'), S.t); cursore($('c-part'), S.t);
+    const l = $('bm-l'), xr = q(bx(envAt(S.r, S.t))); l.setAttribute('x1', xr); l.setAttribute('x2', xr);
+    const k = B.ultimo(M.g, S.t); if (k !== ora) { ora = k; segnaGrano(); }
+  }
+  function segnaGrano() {
+    const g = M.g[ora], sposta = (e, a, b) => { e.setAttribute('cx', q(a)); e.setAttribute('cy', q(b)); };
+    $('now').textContent = 'grano ' + (ora + 1) + ' · m1 ' + it(g.m, 3);
+    const pm = $('c-map')._p; sposta($('c-map').querySelector('.ora'), pm.X(g.t), pm.Y(dentro(g.m))); sposta($('bm-d'), bx(envAt(S.r, g.t)), by(g.m));
+    const pg = $('c-part')._p, e = $('c-part').querySelector('.ora'); e.setAttribute('x', q(pg.X(g.t))); e.setAttribute('y', q(pg.Y(g.pos) - 3.5)); e.setAttribute('width', Math.max(5, larga(pg, g)));
+    for (const k of K3) { const X = q($('c-' + k)._p.X(g[k] * PAR[k].k)), l = $('c-' + k).querySelector('.ora-l'); l.setAttribute('x1', X); l.setAttribute('x2', X); }
+    catena();
+  }
+
+  /* ---- suono: i grani si mettono in coda mentre il tempo va ---- */
+  let raf = 0, t0 = 0, actx = null, master = null, chirp = null, aIdx = 0, aBase = 0;
   const HANN = new Float32Array(128); for (let i = 0; i < 128; i++) HANN[i] = 0.4 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / 127));
-  function mkChirp() {
-    const sr = actx.sampleRate, n = Math.floor(BUF * sr), b = actx.createBuffer(1, n, sr), d = b.getChannelData(0), k = (F1 - F0) / (2 * BUF);
-    for (let i = 0; i < n; i++) { const t = i / sr; d[i] = Math.sin(2 * Math.PI * (F0 * t + k * t * t)); }
-    return b;
+  function glissando(sr) { const n = Math.floor(BUF * sr), d = new Float32Array(n), k = (F1 - F0) / (2 * BUF); for (let i = 0; i < n; i++) { const t = i / sr; d[i] = Math.sin(2 * Math.PI * (F0 * t + k * t * t)); } return d; }
+  function pronto() {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    if (!chirp) { const d = glissando(actx.sampleRate); chirp = actx.createBuffer(1, d.length, actx.sampleRate); chirp.copyToChannel(d, 0); }
   }
-  function audioStop() { if (master) { try { master.disconnect(); } catch (e) {} master = null; } }
+  function suona(dest, at, pos, dur) { const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = chirp; s.loop = true; g.gain.value = 0; g.gain.setValueCurveAtTime(HANN, at, dur); s.connect(g); g.connect(dest); s.start(at, pos * BUF, dur); s.stop(at + dur + 0.02); }
+  function unGrano(pos, dur) { pronto(); suona(actx.destination, actx.currentTime + 0.03, pos, dur); }
+  function audioStop() { if (master) { master.disconnect(); master = null; } }
   function audioStart(from) {
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      chirp = chirp || mkChirp();
-      audioStop(); master = actx.createGain(); master.gain.value = 0.5;
+      pronto(); audioStop(); master = actx.createGain(); master.gain.value = 0.5;
       const comp = actx.createDynamicsCompressor(); master.connect(comp); comp.connect(actx.destination);
-      aBase = actx.currentTime + 0.06 - from;
-      aIdx = 0; while (aIdx < M.g.length && M.g[aIdx].t < from) aIdx++;
-      pump();
+      aBase = actx.currentTime + 0.06 - from; aIdx = 0; while (aIdx < M.g.length && M.g[aIdx].t < from) aIdx++; pompa();
     } catch (e) { S.snd = false; $('snd').checked = false; master = null; }
   }
-  function pump() {
-    if (!master) return;
-    const g = M.g, until = S.t + 0.4;
-    while (aIdx < g.length && g[aIdx].t < until) {
-      const a = g[aIdx++], at = aBase + a.t; if (at < actx.currentTime + 0.003) continue;
-      const src = actx.createBufferSource(), gn = actx.createGain();
-      src.buffer = chirp; src.loop = true; gn.gain.value = 0;
-      gn.gain.setValueCurveAtTime(HANN, at, a.dur);
-      src.connect(gn); gn.connect(master); src.start(at, a.pos * BUF, a.dur); src.stop(at + a.dur + 0.02);
-    }
+  function pompa() { if (!master) return; while (aIdx < M.g.length && M.g[aIdx].t < S.t + 0.4) { const a = M.g[aIdx++], at = aBase + a.t; if (at >= actx.currentTime + 0.003) suona(master, at, a.pos, a.dur); } }
+  function giro(now) {
+    let t = (now - t0) / 1000;
+    if (t >= T) { if (!S.loop) { vai(T); ferma(); return; } t = Math.min(T, (t - T) % T); t0 = now - t * 1000; vai(t); if (S.snd) audioStart(t); } else vai(t);
+    pompa(); raf = requestAnimationFrame(giro);
   }
+  function avvia() { lb.ferma(); if (S.t >= T - 0.01) vai(0); S.playing = true; $('play').textContent = 'Pausa'; t0 = performance.now() - S.t * 1000; if (S.snd) audioStart(S.t); raf = requestAnimationFrame(giro); }
+  function ferma() { S.playing = false; $('play').textContent = 'Avvia'; cancelAnimationFrame(raf); audioStop(); }
+  const lb = Suono.lettore($('l-buffer'), { nome: 'chirp', rendi: () => Suono.rifinisci([glissando(Suono.SR)]), tempo: t => { if (t !== null && S.playing) ferma(); cursore($('c-buffer'), t === null ? null : t / BUF, t === null ? undefined : F0 + (F1 - F0) * t / BUF); } });
 
-  /* ================= regia: lo stato comanda, il resto segue ================= */
-  const NOTA = {
-    grain: 'La mappa fa un passo ogni volta che nasce un grano, ed è lei a decidere quanto manca al prossimo: il clock non si scrive.',
-    clock: 'La mappa cammina col suo clock, in passi al secondo, qualunque cosa facciano i grani. Ogni grano prende il valore che trova.',
-    terr: 'Nessuna memoria: a ogni grano si riparte da x0 e si itera l’equazione n volte con l’r di quell’istante. È il movimento di r a fare il disegno.'
-  };
-  const NAMES = { fx: 'equazione x', fy: 'equazione y', iot: 'grain.iot', dur: 'grain.duration', pos: 'pointer.position' };
-  function syncUI() {
-    const act = document.activeElement, P = PRESETS[S.base], set = (id, v) => { const el = $(id); if (el !== act) el.value = v; };
-    set('preset', isCustom() ? S.base + '*' : S.base);
-    const opt = $('preset').querySelector('option[data-custom]'); opt.hidden = !isCustom(); opt.value = S.base + '*'; opt.textContent = P.name + ', modificata';
-    if (isCustom()) $('preset').value = S.base + '*';
-    set('f-x', S.fx); set('f-y', S.fy);
-    $('err-map').textContent = E.fx ? 'x: ' + E.fx : E.fy ? 'y: ' + E.fy : '';
+  /* ---- regia: lo stato comanda, il resto segue ---- */
+  const chips = [...document.querySelectorAll('[data-set]')].map(b => { const st = B.stato(JSON.parse(b.dataset.set)); return [b, st, B.toYaml(st)]; });
+  let rFermo = true, cFermo = true;
+  function comandi() {
+    const att = document.activeElement, P = PRESETS[S.base], set = (id, v) => { const el = $(id); if (el !== att || el.type === 'range') el.value = v; };
+    const opt = $('preset').querySelector('option[data-custom]'); opt.hidden = opt.disabled = !custom(); opt.textContent = P.name + ', riscritta'; $('preset').value = custom() ? '*' : S.base;
+    set('f-x', S.fx); set('f-y', S.fy); $('err-map').textContent = S.E.fx ? 'x: ' + S.E.fx : S.E.fy ? 'y: ' + S.E.fy : '';
     document.querySelectorAll('input[name=mode]').forEach(i => { i.checked = i.value === S.mode; });
-    for (const id of ['r0', 'r1']) { $(id).min = P.rr[0]; $(id).max = P.rr[1]; }
-    set('r0', first(S.r)); set('r1', lastV(S.r)); $('r0-out').textContent = first(S.r).toFixed(3); $('r1-out').textContent = lastV(S.r).toFixed(3);
-    set('c0', first(S.c)); set('c1', lastV(S.c)); $('c0-out').textContent = first(S.c) + ' passi/s'; $('c1-out').textContent = lastV(S.c) + ' passi/s';
-    set('nit', S.n); $('nit-out').textContent = String(S.n);
-    $('x0').min = RANGE[0]; $('x0').max = RANGE[1]; set('x0', S.x0); $('x0-out').textContent = (+S.x0).toFixed(2);
-    $('row-clock').hidden = S.mode !== 'clock'; $('row-n').hidden = S.mode !== 'terr';
-    $('nota-m').textContent = NOTA[S.mode] + (S.mode === 'terr' && first(S.r) === lastV(S.r) ? ' Con r fermo il valore è fermo e i grani sono tutti uguali: fai muovere r.' : '');
-    $('range-txt').textContent = 'da ' + n2(RANGE[0]) + ' a ' + n2(RANGE[1]);
-    for (const k of ['iot', 'dur', 'pos']) {
-      const b = BIND[k], P2 = PAR[k], lo = $(k + '-lo'), hi = $(k + '-hi');
-      set('e-' + k, S.ex[k]);
-      $('err-' + k).textContent = E[k] ? E[k] : b.ok ? '' : 'Non è una retta in m1: i due cursori non possono riscriverla, vale il testo.';
-      lo.disabled = hi.disabled = !b.ok;
-      if (lo !== act) lo.value = b.vL * P2.k; if (hi !== act) hi.value = b.vH * P2.k;
-      const f = v => isFinite(v) ? (P2.d ? v.toFixed(P2.d) : String(Math.round(v))) + P2.unit : '—';
-      $(k + '-lo-out').textContent = f(b.vL * P2.k); $(k + '-hi-out').textContent = f(b.vH * P2.k);
+    for (const id of ['r0', 'r1']) { $(id).min = S.rr[0]; $(id).max = S.rr[1]; }
+    const coppia = (k, pts, nome, sta, d, u) => { const a = pts[0][1], b = pts[pts.length - 1][1]; set(k + '0', a); set(k + '1', b); $(k + '0-out').textContent = it(a, d) + (sta ? u : ''); $(k + '1-out').textContent = it(b, d) + u; $(k + '-fine').hidden = !!sta; $(k + '-lab').textContent = nome + (sta ? '' : ' da'); $(k + '-fermo').checked = sta; };
+    coppia('r', S.r, 'r', rFermo, 3, ''); coppia('c', S.c, 'clock', cFermo, 1, ' passi/s');
+    $('row-clock').hidden = $('c-ferma').hidden = S.mode !== 'clock'; if (S.mode !== 'clock') $('c-fine').hidden = true; $('row-n').hidden = $('row-x0').hidden = S.mode !== 'terr';
+    set('nit', S.n); $('nit-out').textContent = S.n; $('x0').min = S.R[0]; $('x0').max = S.R[1]; set('x0', S.x0); $('x0-out').textContent = it(+S.x0, 2);
+    for (const k of K3) {
+      const b = BIND[k], u = PAR[k]; set('e-' + k, S.ex[k]);
+      $('err-' + k).textContent = S.E[k] || (b.ok ? '' : 'Non è una retta in m1: i due cursori non possono riscriverla, vale il testo.');
+      for (const [z, v] of [['lo', b.vL], ['hi', b.vH]]) { const e = $(k + '-' + z); e.disabled = !b.ok; e.value = v * u.k; $(k + '-' + z + '-out').textContent = b.ok ? it(v * u.k, u.d) + u.unit : 'n.d.'; }
     }
+    testo = B.toYaml(S); for (const [b, , y] of chips) b.setAttribute('aria-pressed', String(y === testo));
   }
-  function update(origin) {
-    recompile();
-    drawBif();
-    BIND = { iot: affine('iot'), dur: affine('dur'), pos: affine('pos') };
-    M = build();
-    syncUI();
-    drawMap(); drawBand(); drawStrip('iot'); drawStrip('dur'); drawStrip('pos'); drawScore();
-    if (origin !== 'yaml') { $('yaml').value = toYaml(); yamlBad = ''; }
-    const st = $('y-state'), wrong = ['fx', 'fy', 'iot', 'dur', 'pos'].find(k => E[k]);
-    st.textContent = yamlBad ? 'Non letto: ' + yamlBad + '. Vale ancora l’ultima versione buona.' : wrong ? 'Letto, ma ' + NAMES[wrong] + ' non si capisce: ' + E[wrong] + '.' : window.jsyaml ? 'In linea con i cursori.' : 'Il lettore YAML non si è caricato: qui puoi solo leggere.';
-    st.className = 'state' + (yamlBad || wrong ? ' bad' : '');
-    setT(S.t);
-    if (S.playing && S.snd) audioStart(S.t);
+  /* da = 'yaml' quando a cambiare è stato il testo, 'forma' quando cambia solo la larghezza: in tutti e due i casi il testo resta com'è */
+  function aggiorna(da) {
+    M = B.calcola(S); BIND = { iot: B.affine(S, 'iot'), dur: B.affine(S, 'dur'), pos: B.affine(S, 'pos') };
+    comandi(); disegnaBuffer(); disegnaFila(); disegnaBif(); disegnaMappa(); K3.forEach(disegnaStriscia); disegnaGrani();
+    if (!da) { $('yaml').value = testo; yamlBad = ''; ignora = []; }
+    const NOMI = { fx: 'l’equazione x', fy: 'l’equazione y', iot: 'grain.iot', dur: 'grain.duration', pos: 'pointer.position' }, male = Object.keys(NOMI).find(k => S.E[k]), st = $('y-state');
+    st.textContent = yamlBad ? 'Non letto: ' + yamlBad + '. Vale ancora l’ultima versione buona.' : male ? 'Letto, ma ' + NOMI[male] + ' non va: ' + S.E[male] + '.' : ignora.length ? 'Letto. Il banco non usa ' + ignora.join(', ') + '. Se muovi un comando, il testo si riscrive senza.' : window.jsyaml ? 'In linea con i comandi.' : 'Il lettore YAML non si è caricato: qui puoi solo leggere.';
+    st.className = 'state' + (yamlBad || male ? ' bad' : ''); $('copia').disabled = !!male;
+    ora = -1; vai(S.t); if (S.playing && S.snd && da !== 'forma') audioStart(S.t);
   }
-  function setPreset(key) {
-    const keep = {}; for (const k of ['iot', 'dur', 'pos']) if (BIND[k] && BIND[k].ok) keep[k] = [BIND[k].vL, BIND[k].vH];
-    const P = PRESETS[key]; S.base = key; S.fx = P.x; S.fy = P.y; S.r = [[0, P.r], [T, P.r]]; S.x0 = P.x0; S.y0 = P.y0;
-    recompile(); SCAN = null; drawBif();
-    for (const k in keep) S.ex[k] = fmtExpr(keep[k][0], keep[k][1]);     /* stessa fascia, riscritta per il nuovo intervallo di m1 */
-    update('ui');
-  }
-  const debounce = (fn, ms) => { let h = 0; return () => { clearTimeout(h); h = setTimeout(fn, ms); }; };
+  const tieni = () => { rFermo = fermo(S.r); cFermo = fermo(S.c); };
+  function imposta(st) { Object.assign(S, JSON.parse(JSON.stringify(st)), { C: null, t: 0 }); tieni(); if (S.playing) t0 = performance.now(); aggiorna(); }
+  /* cambiare mappa tiene la stessa fascia, riscritta per il nuovo intervallo di m1 */
+  function cambiaMappa(base) { const P = PRESETS[base], ex = {}; for (const k of K3) ex[k] = BIND[k].ok ? B.fmtExpr(P.viv, BIND[k].vL, BIND[k].vH) : S.ex[k]; Object.assign(S, { base, rr: P.rr, fx: P.x, fy: P.y, r: [[0, P.r], [T, P.r]], x0: P.x0, y0: P.y0, ex, C: null }); rFermo = true; aggiorna(); }
 
-  const sel = $('preset');
-  for (const k in PRESETS) { const o = document.createElement('option'); o.value = k; o.textContent = PRESETS[k].name; sel.appendChild(o); }
-  { const o = document.createElement('option'); o.setAttribute('data-custom', ''); o.hidden = true; sel.appendChild(o); }
-  sel.addEventListener('change', e => { const k = e.target.value.replace('*', ''); if (PRESETS[k]) setPreset(k); });
-  document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', e => { S.mode = e.target.value; update('ui'); }));
-  const typed = debounce(() => { S.fx = $('f-x').value; S.fy = $('f-y').value; for (const k of ['iot', 'dur', 'pos']) S.ex[k] = $('e-' + k).value; update('ui'); }, 180);
-  for (const id of ['f-x', 'f-y', 'e-iot', 'e-dur', 'e-pos']) $(id).addEventListener('input', typed);
-  $('r0').addEventListener('input', e => { S.r = [[0, +e.target.value], [T, lastV(S.r)]]; update('ui'); });
-  $('r1').addEventListener('input', e => { S.r = [[0, first(S.r)], [T, +e.target.value]]; update('ui'); });
-  $('c0').addEventListener('input', e => { S.c = [[0, +e.target.value], [T, lastV(S.c)]]; update('ui'); });
-  $('c1').addEventListener('input', e => { S.c = [[0, first(S.c)], [T, +e.target.value]]; update('ui'); });
-  $('nit').addEventListener('input', e => { S.n = +e.target.value; update('ui'); });
-  $('x0').addEventListener('input', e => { S.x0 = +e.target.value; update('ui'); });
-  for (const k of ['iot', 'dur', 'pos']) for (const end of ['lo', 'hi']) $(k + '-' + end).addEventListener('input', () => {
-    S.ex[k] = fmtExpr(+$(k + '-lo').value / PAR[k].k, +$(k + '-hi').value / PAR[k].k); update('ui');
+  const sel = $('preset'); for (const k in PRESETS) sel.add(new Option(PRESETS[k].name, k));
+  { const o = new Option('', '*'); o.setAttribute('data-custom', ''); sel.add(o); }
+  sel.addEventListener('change', () => { if (PRESETS[sel.value]) cambiaMappa(sel.value); });
+  document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', () => { S.mode = i.value; aggiorna(); }));
+  for (const [b, st] of chips) b.addEventListener('click', () => imposta(st));
+  const scritto = G.ritardato(() => { S.fx = $('f-x').value; S.fy = $('f-y').value; S.rr = B.finestra(S); for (const k of K3) S.ex[k] = $('e-' + k).value; aggiorna(); }, 180);
+  for (const id of ['f-x', 'f-y', 'e-iot', 'e-dur', 'e-pos']) $(id).addEventListener('input', scritto);
+  const estremo = (k, sta, inizio) => e => { const v = +e.target.value, P = S[k], n = P.length - 1; S[k] = sta() ? [[0, v], [T, v]] : P.map((p, i) => i === (inizio ? 0 : n) ? [p[0], v] : p); aggiorna(); };
+  $('r0').addEventListener('input', estremo('r', () => rFermo, true)); $('r1').addEventListener('input', estremo('r', () => rFermo, false));
+  $('c0').addEventListener('input', estremo('c', () => cFermo, true)); $('c1').addEventListener('input', estremo('c', () => cFermo, false));
+  $('r-fermo').addEventListener('change', e => { rFermo = e.target.checked; if (rFermo) S.r = [[0, S.r[0][1]], [T, S.r[0][1]]]; aggiorna(); });
+  $('c-fermo').addEventListener('change', e => { cFermo = e.target.checked; if (cFermo) S.c = [[0, S.c[0][1]], [T, S.c[0][1]]]; aggiorna(); });
+  $('nit').addEventListener('input', e => { S.n = +e.target.value; aggiorna(); }); $('x0').addEventListener('input', e => { S.x0 = +e.target.value; aggiorna(); });
+  for (const k of K3) for (const z of ['lo', 'hi']) $(k + '-' + z).addEventListener('input', e => { const v = +e.target.value / PAR[k].k, b = BIND[k]; S.ex[k] = B.fmtExpr(S.R, z === 'lo' ? v : b.vL, z === 'hi' ? v : b.vH); aggiorna(); });
+  $('yaml').addEventListener('input', G.ritardato(() => { try { const l = B.fromYaml($('yaml').value, S, window.jsyaml); Object.assign(S, l.S, { t: S.t }); ignora = l.ignora; yamlBad = ''; tieni(); } catch (e) { yamlBad = (e.message || String(e)).split('\n')[0]; } aggiorna('yaml'); }, 260));
+  $('copia').addEventListener('click', async () => {
+    const t = B.streamIntero(S), a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0; document.body.appendChild(a); a.select();
+    let ok = document.execCommand('copy'); a.remove(); $('copia').focus({ preventScroll: true }); if (!ok) try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { ok = false; }
+    $('copia-ok').textContent = ok ? 'Copiato.' : 'Il browser non lo permette: copia a mano dalla colonna.'; setTimeout(() => { $('copia-ok').textContent = ''; }, 4000);
   });
-  $('yaml').addEventListener('input', debounce(() => { try { fromYaml($('yaml').value); yamlBad = ''; } catch (e) { yamlBad = (e.message || String(e)).split('\n')[0]; } update('yaml'); }, 260));
-  $('play').addEventListener('click', () => { if (S.playing) stop(); else play(); });
-  $('t').addEventListener('input', e => { setT(+e.target.value); if (S.playing) { t0 = performance.now() - S.t * 1000; if (S.snd) audioStart(S.t); } });
+  $('play').addEventListener('click', () => S.playing ? ferma() : avvia());
+  $('t').addEventListener('input', e => { vai(+e.target.value); if (S.playing) { t0 = performance.now() - S.t * 1000; if (S.snd) audioStart(S.t); } });
   $('snd').addEventListener('change', e => { S.snd = e.target.checked; if (S.playing) { if (S.snd) audioStart(S.t); else audioStop(); } });
   $('loop').addEventListener('change', e => { S.loop = e.target.checked; });
-
-  let rt = 0, lastW = 0;
-  new ResizeObserver(() => { const w = $('c-map').clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(() => update('ui'), 60); }).observe($('c-map'));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBif);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBif);
-  lastW = $('c-map').clientWidth; update('ui');
+  tieni(); aggiorna(); G.osserva(() => aggiorna('forma')); G.sezioni();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => aggiorna('forma'));
 })();
 </script>
 </body>

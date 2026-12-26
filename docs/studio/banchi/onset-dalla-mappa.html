@@ -5,268 +5,428 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Onset dalla mappa</title>
 <link rel="stylesheet" href="../comune/stile.css">
+<style>
+p code, dt code { white-space: nowrap; }
+.altri:has([data-comando=xm].spento) .solo-xm { display: none; }
+.controls.altri input[type=range] { width: 76px; }
+.controls.altri output { min-width: 3ch; }
+#ctl-lo output, #ctl-hi output { min-width: 6.4ch; }
+svg .grad { fill: none; stroke: var(--series2); stroke-width: 4; stroke-linecap: round; }
+svg .tk.ora { stroke: var(--series2); stroke-width: 3; }
+svg .proie { stroke: var(--series2); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.k-ora { width: 9px; height: 9px; border-radius: 50%; background: var(--series2); }
+.k-tk { width: 2px; height: 14px; background: var(--series); }
+.k-tko { width: 3px; height: 14px; background: var(--series2); }
+.k-gro { width: 18px; height: 4px; border-radius: 2px; background: var(--series2); }
+.k-media { width: 18px; height: 1px; background: var(--ink-2); }
+.k-grano { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }
+.k-via { width: 14px; height: 4px; border-radius: 2px; background: var(--ref); }
+.giro { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.giro li { position: relative; border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 14px; background: var(--surface); }
+.giro li b { display: block; font-size: 13px; }
+.giro li span { color: var(--ink-2); }
+.giro li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--series2); font-weight: 600; }
+.torna { font-size: 13px; color: var(--series2); max-width: none; font-weight: 500; }
+@media (max-width: 720px) { .giro { grid-template-columns: minmax(0, 1fr); } .giro li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -21px; transform: none; } }
+#conto tr.ora td { color: var(--series2); }
+#conto td, #conto th { padding-right: 22px; }
+.riepilogo td { white-space: normal; vertical-align: top; }
+</style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · banchi di prova: <a href="mappa-logistica.html">Mappa logistica e grani</a> · <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a> · <a href="banco-del-chirp.html">Banco del chirp</a></p>
   <h1>Onset dalla mappa</h1>
-  <p class="lede">La densità qui non si scrive. Ogni grano nasce dopo un intervallo preso dalla mappa, sommato all'onset del grano prima. I grani che ne escono sono i punti nel tempo; la densità è quello che si legge su quei punti, e gli altri parametri vengono dietro.</p>
+  <p class="lede">L'<i>onset</i> è l'istante in cui nasce un grano. Di solito si scrive la densità, tanti grani al secondo, e gli onset vengono da lì. In questo banco si scrive invece quanto aspettare prima del grano successivo, e l'attesa la decide una mappa. Quanto è denso lo stream lo si scopre dopo, contando i grani.</p>
+  <ol class="filo">
+    <li><a href="#somma">Onset più attesa</a>: i grani si mettono in fila con una somma.</li>
+    <li><a href="#fascia">Dal valore all'attesa</a>: da dove viene il numero da sommare.</li>
+    <li><a href="#anello">L'anello</a>: la mappa decide l'attesa, e la fine dell'attesa decide quando la mappa si muove.</li>
+    <li><a href="#densita">La densità che si legge</a>: che cosa è venuto fuori, da guardare e da ascoltare.</li>
+    <li><a href="#modi">Se la mappa cammina da sola</a>: le altre due scritture di PGE, che l'anello lo aprono.</li>
+    <li><a href="#altri">Puntatore e durata</a>: gli stessi valori usati per il resto del grano.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e lo YAML da copiare.</li>
+  </ol>
+  <p class="fonte">È il secondo di quattro banchi e non viene da un articolo: il riferimento è PGE, chiave <code>grain.iot</code>. Come si comporta la mappa da sola è spiegato nel <a href="mappa-logistica.html">primo banco</a> e nella pagina su <a href="../pagine/may1976.html">May</a>.</p>
 </header>
 
-<div class="rbar">
-  <div class="wrap rbar-in">
-    <div class="rmain">
-      <label for="r">r</label>
-      <input type="range" id="r" min="2.5" max="4" step="0.001" value="3.5">
-      <output id="r-out" for="r">3.500</output>
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="rmain"><label for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="2.5" max="4" step="0.001"><output for="r" id="r-out"></output></div>
+    <div class="chips" aria-label="Valori di r tipici">
+      <button class="chip" type="button" data-set='{"r":2.8,"rmode":"fix"}'>2,8 fermo</button><button class="chip" type="button" data-set='{"r":3.2,"rmode":"fix"}'>3,2 due</button><button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix"}'>3,5 quattro</button><button class="chip" type="button" data-set='{"r":3.83,"rmode":"fix"}'>3,83 tre</button><button class="chip" type="button" data-set='{"r":3.9,"rmode":"fix"}'>3,9 caos</button><button class="chip" type="button" data-set='{"r":4,"rmode":"fix"}'>4</button><button class="chip" type="button" data-set='{"rmode":"ramp"}'>sale da 3 a 4</button>
     </div>
-    <div class="chips" id="chips" aria-label="Valori di r tipici">
-      <button class="chip" type="button" data-r="2.8">2.8 · fermo</button>
-      <button class="chip" type="button" data-r="3.2">3.2 · due</button>
-      <button class="chip" type="button" data-r="3.5">3.5 · quattro</button>
-      <button class="chip" type="button" data-r="3.83">3.83 · tre</button>
-      <button class="chip" type="button" data-r="3.9">3.9 · caos</button>
-      <button class="chip" type="button" data-r="4">4 · caos pieno</button>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri-c">Altri comandi</button>
+  </div>
+  <div class="controls altri" id="altri-c">
+    <div class="ctl" data-comando="k"><label class="lab" for="k">grano</label><input type="range" id="k" data-k="k" min="1" max="45" step="1"><output></output><button class="btn" type="button" id="uno">+1</button></div>
+    <div class="ctl" id="ctl-lo" data-comando="lo"><label class="lab" for="lo">attesa minima</label><input type="range" id="lo" data-k="lo" data-u=" ms" min="5" max="100" step="1"><output></output></div>
+    <div class="ctl" id="ctl-hi" data-comando="hi"><label class="lab" for="hi">massima</label><input type="range" id="hi" data-k="hi" data-u=" ms" min="50" max="500" step="5"><output></output></div>
+    <div class="ctl" data-comando="om"><label class="lab" for="om">la mappa va</label><select id="om" data-k="om"><option value="run">per grano</option><option value="clock">a orologio</option><option value="terr">da capo</option></select></div>
+    <div class="ctl" id="ctl-fc" data-comando="fc"><label class="lab" for="fc">passi al secondo</label><input type="range" id="fc" data-k="fc" min="1" max="20" step="1"><output></output></div>
+    <div class="ctl" id="ctl-n" data-comando="n"><label class="lab" for="nit">passi da x0</label><input type="range" id="nit" data-k="n" min="1" max="14" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="xm"><label class="lab" for="xm">gli altri leggono</label><select id="xm" data-k="xm"><option value="run">per grano</option><option value="clock">a orologio</option><option value="terr">da capo</option></select></div>
+    <div class="ctl solo-qui" data-comando="par"><label class="chk"><input type="checkbox" id="on-p" data-k="onP"> puntatore</label><label class="chk"><input type="checkbox" id="on-d" data-k="onD"> durata</label></div>
+  </div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="somma" data-usa="k lo hi om fc n">
+  <h2>Onset più attesa</h2>
+  <p>In PGE <code>density: 10</code> vuol dire dieci grani al secondo. Il motore ne ricava l'attesa, in media un decimo di secondo, e la somma al grano appena nato per sapere quando far nascere il prossimo. La somma c'è sempre. Qui però l'attesa la scriviamo noi, e il motore la usa com'è:</p>
+  <p class="formula">onset del prossimo = onset di questo + attesa</p>
+  <p>L'attesa fra due grani in inglese si chiama <i>inter-onset time</i>, da cui il nome della chiave, <code>grain.iot</code>. Se fosse sempre 0,1 avremmo un metronomo. Con attese diverse una dall'altra viene fuori un ritmo.</p>
+  <div class="card">
+    <div class="tablebox"><table id="conto"><thead><tr><th>grano</th><th>nasce a</th><th>+ attesa</th><th>= il prossimo nasce a</th></tr></thead><tbody></tbody></table></div>
+    <p class="sub">Tutto in secondi. Ogni riga comincia con il numero che chiude la riga sopra.</p>
+    <h3>Gli onset in sei secondi</h3>
+    <div class="chart" id="c-ons" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, in secondi. In verticale non c'è niente da leggere: i trattini sono tutti alti uguali.</dd>
+      <dt><i class="k-tk"></i>trattino blu</dt><dd>un grano, nell'istante in cui nasce. Quanto dura e da dove legge qui non si vede.</dd>
+      <dt><i class="k-tko"></i>trattino arancione</dt><dd>il grano scelto in alto. In tutta la pagina l'arancione è lui.</dd>
+    </dl>
+    <p class="adesso" id="ora-1"></p>
+  </div>
+  <p>Premi <b>+1</b> nella barra e segui la riga arancione: ogni volta si salta avanti di un'attesa. Resta da dire da dove arrivano i numeri della terza colonna.</p>
+  <dl class="leggi">
+    <dt>r</dt><dd>la manopola della mappa. Decide se le attese sono tutte uguali, se formano un ciclo o se non si ripetono.</dd>
+    <dt>attesa minima e massima</dt><dd>la fascia in cui possono cadere le attese.</dd>
+    <dt>la mappa va</dt><dd>quando la mappa fa un passo. Per ora lascia «per grano»; le altre due voci servono dalla sezione 5.</dd>
+  </dl>
+  <p class="note">I comandi restano in alto mentre scorri. Quando uno è sbiadito, non cambia i grafici della sezione in cui sei.</p>
+</section>
+
+<section id="fascia" data-usa="k lo hi om fc n">
+  <h2>Dal valore all'attesa</h2>
+  <p>Una mappa è una regola che dal valore di adesso calcola quello dopo. Questa è la logistica, <code>r · x · (1 − x)</code>, e dà numeri fra 0 e 1. Non sa niente di secondi. A tradurre pensa un'espressione, che stende lo 0 sull'attesa minima e l'1 sulla massima:</p>
+  <p class="formula" id="formula"></p>
+  <div class="card">
+    <div class="duo">
+      <div class="chart" id="c-fascia" tabindex="0"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <dl class="leggi">
+          <dt>in orizzontale</dt><dd>il valore della mappa.</dd>
+          <dt>in verticale</dt><dd>l'attesa che ne esce, in millisecondi.</dd>
+          <dt><i class="k-line"></i>retta grigia</dt><dd>la traduzione. Le due attese scelte in alto sono i suoi estremi.</dd>
+          <dt><i class="k-dot"></i>punti blu</dt><dd>i valori letti dai grani in sei secondi.</dd>
+          <dt><i class="k-ora"></i>punto arancione</dt><dd>il valore del grano scelto.</dd>
+        </dl>
+        <p class="adesso" id="ora-2"></p>
+        <dl class="read" id="read-2"></dl>
+      </div>
     </div>
   </div>
-</div>
+  <p>La fascia scritta e quella usata non coincidono. Con <i>r</i> = 3,5 hai scritto da 20 a 200 ms, ma la mappa si muove fra 0,383 e 0,875 e le attese vanno da 89 a 177. Per avere davvero 20 ms servirebbe un valore uguale a 0, e a quel punto la logistica resterebbe a 0 per sempre.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con <i>r</i> = 3,2 i punti blu sono due, a 112 e 164 ms. <button class="chip" type="button" data-set='{"r":3.2,"rmode":"fix","om":"run","lo":20,"hi":200}'>imposta</button></li>
+    <li>Con <i>r</i> = 4 i punti riempiono quasi tutta la retta: da 25 a 199 ms. <button class="chip" type="button" data-set='{"r":4,"rmode":"fix","om":"run","lo":20,"hi":200}'>imposta</button></li>
+    <li>Muovi l'attesa massima: i punti restano sopra gli stessi valori e cambia la pendenza della retta.</li>
+  </ol></div>
+</section>
 
-<main class="wrap">
+<section id="anello" data-usa="k lo hi om fc n">
+  <h2>L'anello</h2>
+  <p>Sappiamo come da un valore viene un'attesa. Ma quando arriva il valore successivo? La mappa non ha un orologio suo: fa un passo ogni volta che nasce un grano (<code>clock: grain</code>). E il grano nasce quando finisce l'attesa, cioè quando ha deciso la mappa al passo prima. Il giro si chiude:</p>
+  <div class="card">
+    <ol class="giro" id="giro"></ol>
+    <p class="torna" id="torna"></p>
+  </div>
+  <p>Premi ancora <b>+1</b> e guarda i numeri girare. Nel grafico qui sotto ogni giro è un gradino.</p>
+  <div class="card">
+    <h3 id="t-scala"></h3>
+    <div class="chart" id="c-scala" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo. Dodici grani alla volta, per vederli larghi.</dd>
+      <dt>in verticale</dt><dd>il valore della mappa.</dd>
+      <dt><i class="k-dot"></i>punto</dt><dd>un grano che nasce e legge il valore.</dd>
+      <dt><i class="k-line"></i><span id="l-guida"></span></dt><dd id="d-guida"></dd>
+      <dt><i class="k-gro"></i>tratto arancione</dt><dd>l'attesa del grano scelto: comincia quando nasce e finisce dove nasce il successivo.</dd>
+    </dl>
+    <p class="adesso" id="ora-3"></p>
+  </div>
+  <p>Con un passo per grano l'altezza di un gradino ne decide anche la larghezza. Un valore alto fa aspettare a lungo, e per tutto quel tempo la mappa resta lì. Un valore basso dura poco e lascia subito il posto al prossimo. La mappa conta i grani, non i secondi.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Il tredicesimo grano con la fascia da 20 a 200 ms nasce a 1,636 s. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","lo":20,"hi":200,"k":13}'>imposta</button> Con la fascia da 20 a 380 nasce a 3,032 s, ma il suo valore è ancora 0,827. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","lo":20,"hi":380,"k":13}'>imposta</button> La sequenza dei valori è la stessa, percorsa più lentamente.</li>
+    <li>Lo stesso confronto con la mappa a orologio, due passi al secondo: il tredicesimo grano legge 0,383 con la prima fascia e 0,875 con la seconda. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"clock","fc":2,"lo":20,"hi":200,"k":13}'>20-200</button> <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"clock","fc":2,"lo":20,"hi":380,"k":13}'>20-380</button> Qui la mappa è andata avanti senza aspettare i grani. Ne parla la sezione 5.</li>
+    <li>Richiudi l'anello prima di proseguire. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","lo":20,"hi":200,"k":3}'>un passo per grano, 20-200</button></li>
+  </ol></div>
+</section>
 
-  <section id="onset">
-    <h2>Un grano dopo l'altro</h2>
-    <p>La regola è una somma: <code>onset del prossimo = onset di questo + intervallo</code>. L'intervallo lo dà la mappa: il suo valore fra 0 e 1 viene steso fra l'intervallo più corto e il più lungo che vuoi ammettere.</p>
-    <div class="controls">
-      <div class="ctl"><span class="lab">la mappa degli onset avanza</span>
-        <span class="seg" role="radiogroup" aria-label="Come avanza la mappa degli onset">
-          <input type="radio" name="om" id="om-run" value="run" checked><label for="om-run">un passo per grano</label>
-          <input type="radio" name="om" id="om-clock" value="clock"><label for="om-clock">a orologio</label>
-          <input type="radio" name="om" id="om-terr" value="terr"><label for="om-terr">alla Di Scipio</label>
-        </span>
-      </div>
-      <div class="ctl"><span class="lab">r nel tempo</span>
-        <span class="seg" role="radiogroup" aria-label="r nel tempo">
-          <input type="radio" name="rmode" id="rm-fix" value="fix" checked><label for="rm-fix">fermo</label>
-          <input type="radio" name="rmode" id="rm-ramp" value="ramp"><label for="rm-ramp">sale da 3 a 4</label>
-        </span>
-      </div>
-    </div>
-    <div class="controls">
-      <div class="ctl"><label class="lab" for="lo">intervallo più corto</label><input type="range" id="lo" min="5" max="100" step="1" value="20"><output id="lo-out" for="lo">20 ms</output></div>
-      <div class="ctl"><label class="lab" for="hi">più lungo</label><input type="range" id="hi" min="50" max="500" step="5" value="200"><output id="hi-out" for="hi">200 ms</output></div>
-      <div class="ctl" id="ctl-fc" hidden><label class="lab" for="fc">orologio</label><input type="range" id="fc" min="1" max="20" step="1" value="5"><output id="fc-out" for="fc">5 passi/s</output></div>
-      <div class="ctl" id="ctl-n" hidden><label class="lab" for="nit">passi n</label><input type="range" id="nit" min="1" max="14" step="1" value="7"><output id="nit-out" for="nit">7</output></div>
-    </div>
-    <div class="card">
-      <div class="pair">
-        <div><h3>Gli onset</h3><p class="sub">Un trattino per ogni grano, nel punto in cui nasce.</p><div class="chart" id="c-ons" tabindex="0"></div></div>
-        <div><h3>La densità che emerge</h3><p class="sub">Fra un grano e il successivo la densità è 1 diviso l'intervallo. Nessuno l'ha scritta.</p><div class="chart" id="c-dens" tabindex="0"></div></div>
-      </div>
-      <dl class="read" id="read-o"></dl>
-    </div>
-    <p class="note" id="nota-o"></p>
-  </section>
+<section id="densita" data-usa="k lo hi om fc n">
+  <h2>La densità che si legge</h2>
+  <p>Da qualche parte dovrebbe esserci scritto quanti grani al secondo fa questo stream, e non c'è. Non si può nemmeno calcolarlo in anticipo senza far girare la mappa, perché ogni attesa dipende dai grani già nati. Si fanno nascere i grani e poi si guarda: fra uno e l'altro la densità è 1 diviso l'attesa.</p>
+  <div class="card">
+    <div class="chart" id="c-dens" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, tutti e sei i secondi.</dd>
+      <dt><i class="k-ser"></i>linea blu</dt><dd>1 / attesa, in grani al secondo. Sono i gradini di prima rovesciati: attesa lunga, densità bassa.</dd>
+      <dt><i class="k-media"></i>linea sottile</dt><dd>la media: quanti grani sono nati, diviso il tempo che hanno occupato.</dd>
+      <dt><i class="k-gro"></i>tratto arancione</dt><dd>l'attesa del grano scelto.</dd>
+    </dl>
+    <p class="adesso" id="ora-4"></p>
+    <dl class="read" id="read-4"></dl>
+    <div id="l-dens"></div>
+    <p class="sub">All'ascolto ogni grano è un colpo uguale agli altri, così resta solo il ritmo.</p>
+  </div>
+  <p>Con <i>r</i> = 3,5 le attese sono quattro, 169, 110, 177 e 89 ms, e poi da capo: 545 ms per quattro grani, cioè 7,3 al secondo. La media dei quattro gradini farebbe 8,0. Quella giusta è più bassa perché i gradini bassi durano di più.</p>
+  <p>Con <code>density: 7.3</code> la media sarebbe la stessa, ma i colpi sarebbero equidistanti. Qui c'è una <strong>cellula ritmica</strong>, quattro attese in un ordine fisso. Nel caos la cellula non torna più. L'<i>r</i> cambia il ritmo e tocca poco la densità media; per stare più fitti o più radi si muove la fascia.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Ascolta <i>r</i> = 2,8, 3,2, 3,5 e 3,9 con i bottoni in alto. Il primo è un metronomo, il secondo zoppica, il terzo ha una figura di quattro colpi, l'ultimo non si ripete. La media resta fra 7,2 e 7,6 grani al secondo.</li>
+    <li>Torna a 3,5 e abbassa l'attesa massima da 200 a 100 ms: la media sale a 13,9, e la figura di quattro si riconosce ancora. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","lo":20,"hi":100}'>20-100</button> <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","lo":20,"hi":200}'>20-200</button></li>
+    <li>Fai salire <i>r</i> da 3 a 4 in sei secondi. Ogni grano usa l'<i>r</i> del momento in cui nasce, e la densità passa da quasi ferma a molto mossa. <button class="chip" type="button" data-set='{"rmode":"ramp","om":"run","lo":20,"hi":200}'>imposta</button></li>
+  </ol></div>
+</section>
 
-  <section id="altri">
-    <h2>Gli altri parametri vengono dietro</h2>
-    <p>I grani ora hanno i loro onset. Puntatore e durata leggono una mappa proprio in quei punti del tempo. Come la leggono è una scelta a parte da quella degli onset.</p>
-    <div class="controls">
-      <div class="ctl"><span class="lab">gli altri leggono</span>
-        <span class="seg" role="radiogroup" aria-label="Come leggono la mappa gli altri parametri">
-          <input type="radio" name="xm" id="xm-run" value="run" checked><label for="xm-run">un passo per grano</label>
-          <input type="radio" name="xm" id="xm-clock" value="clock"><label for="xm-clock">a orologio</label>
-          <input type="radio" name="xm" id="xm-terr" value="terr"><label for="xm-terr">alla Di Scipio</label>
-        </span>
-      </div>
-      <div class="checks" role="group" aria-label="Parametri collegati alla mappa">
-        <label><input type="checkbox" id="on-p" checked> puntatore</label>
-        <label><input type="checkbox" id="on-d" checked> durata</label>
-      </div>
-    </div>
-    <div class="card">
-      <div class="key"><span><i class="k-dot"></i>valore letto da un grano, al suo onset</span><span><i class="k-line"></i><span id="key-guide">ordine dei passi</span></span></div>
-      <div class="pair">
-        <div><h3>Il valore che ogni grano legge</h3><div class="chart" id="c-vals" tabindex="0"></div></div>
-        <div><h3>I grani</h3><p class="sub">Tempo in orizzontale, posizione nel buffer in verticale, un trattino lungo quanto la durata del grano.</p><div class="chart" id="c-part" tabindex="0"></div></div>
-      </div>
-      <dl class="read" id="read-x"></dl>
-    </div>
-    <p class="note" id="nota-x"></p>
-    <pre class="yaml" id="yaml"></pre>
-  </section>
+<section id="modi" data-usa="k lo hi om fc n">
+  <h2>Se la mappa cammina da sola</h2>
+  <p>Finora la mappa si è mossa solo quando nasceva un grano. PGE permette altre due scritture, in cui la mappa dei grani non sa niente. Le attese continuano a leggerla, quindi gli onset dipendono ancora da lei, ma lei non dipende più dagli onset. L'anello è aperto.</p>
+  <div class="controls"><button class="chip" type="button" data-set='{"om":"run"}'>un passo per grano</button><button class="chip" type="button" data-set='{"om":"clock"}'>a orologio</button><button class="chip" type="button" data-set='{"om":"terr"}'>da capo ogni volta</button></div>
+  <dl class="leggi">
+    <dt><code>clock: grain</code></dt><dd>un passo per grano. È l'anello della sezione 3.</dd>
+    <dt><code>clock: 5</code></dt><dd>a orologio: cinque passi al secondo, a intervalli uguali. Fra un passo e l'altro il valore sta fermo, e i grani che nascono lì dentro aspettano tutti lo stesso tempo.</dd>
+    <dt><code>iterate: 7</code></dt><dd>da capo ogni volta: a ogni grano si riparte da un valore fisso, <code>x0</code> (qui 0,1), e si fanno sette passi con l'<i>r</i> di quell'istante. Non c'è memoria fra un grano e l'altro. Il modo viene da un articolo di <a href="../pagine/discipio1999.html">Di Scipio del 1999</a>, che lo usa per calcolare i campioni del suono con la mappa del seno.</dd>
+  </dl>
+  <div class="card">
+    <h3>La mappa, e i grani che la leggono</h3>
+    <div class="chart" id="c-modi" tabindex="0"></div>
+    <h3>Gli onset che ne escono</h3>
+    <div class="chart" id="c-ons2" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, lo stesso nei due grafici: ogni trattino sta sotto il suo punto.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd id="d-modi"></dd>
+      <dt><i class="k-dot"></i>punti</dt><dd>i valori letti dai grani, ciascuno al suo onset.</dd>
+    </dl>
+    <p class="adesso" id="ora-5"></p>
+    <dl class="read" id="read-5"></dl>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Due passi al secondo con <i>r</i> = 3,9: gruppi di grani equidistanti, fitti dove il gradino è basso e radi dove è alto. <button class="chip" type="button" data-set='{"r":3.9,"rmode":"fix","om":"clock","fc":2,"lo":20,"hi":200}'>imposta</button></li>
+    <li>Venti passi al secondo con <i>r</i> = 3,5: la mappa corre più dei grani, e dei suoi 120 passi ne vengono letti 59. Il ciclo ha quattro valori, ma il più alto, 0,875, non lo legge nessuno. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"clock","fc":20,"lo":20,"hi":200}'>imposta</button></li>
+    <li>Da capo ogni volta con <i>r</i> fermo: ogni grano rifà lo stesso conto, e gli onset sono un metronomo da 95 ms. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"terr","n":7,"lo":20,"hi":200}'>r fermo</button> Se <i>r</i> sale, la mappa disegna una curva. Con due passi è liscia, con dieci si piega su e giù. <button class="chip" type="button" data-set='{"rmode":"ramp","om":"terr","n":2,"lo":20,"hi":200}'>2 passi</button> <button class="chip" type="button" data-set='{"rmode":"ramp","om":"terr","n":10,"lo":20,"hi":200}'>10 passi</button></li>
+  </ol></div>
+  <p>Con <i>r</i> che sale si vede bene anche la differenza con l'anello. A orologio i passi nei sei secondi sono sempre gli stessi, 30 se ne fa cinque al secondo. Con un passo per grano dipendono dalle attese: 45 con la fascia da 20 a 200 ms, 23 se la massima è 400.</p>
+</section>
 
-  <section id="note">
-    <p class="foot">I grafici sono calcolati in questa pagina con le formule scritte accanto: non sono render del motore. I nomi nello YAML sono quelli di PGE (<code>main</code>, commit <code>ace4ce8</code>). Come si comporta la mappa al variare di r è nell'altra pagina: <a href="mappa-logistica.html">Mappa logistica e grani</a>. Con r e clock che si muovono nel tempo: <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a>.</p>
-  </section>
+<section id="altri" data-usa="k lo hi om fc n xm par">
+  <h2>Puntatore e durata</h2>
+  <p>I grani hanno i loro onset. Mancano ancora due cose: quanto dura ciascuno e da che punto del file legge. Anche queste possono venire da una mappa. Nella barra sono comparsi il modo in cui la leggono e due caselle per staccarle.</p>
+  <div class="card">
+    <h3>Il valore che ogni grano legge per puntatore e durata</h3>
+    <div class="chart" id="c-vals" tabindex="0"></div>
+    <h3>I grani</h3>
+    <div class="chart" id="c-part" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, lo stesso nei due grafici.</dd>
+      <dt>in verticale</dt><dd>sopra, il valore della mappa. Sotto, il punto del file da cui il grano comincia a leggere: 0 è l'inizio, 1 la fine.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd id="d-vals"></dd>
+      <dt><i class="k-grano"></i>trattino blu</dt><dd>un grano, lungo quanto la sua durata: da 20 a 100 ms se la decide la mappa, altrimenti 50.</dd>
+      <dt><i class="k-via"></i>trattino grigio</dt><dd>un grano che finirebbe dopo i sei secondi. PGE lo toglie, e qui non suona.</dd>
+    </dl>
+    <p class="adesso" id="ora-6"></p>
+    <dl class="read" id="read-6"></dl>
+    <div id="l-altri"></div>
+    <p class="sub">Il file letto è una scena finta di dieci secondi, calcolata in questa pagina: ronzio, passi, uccello, campana. Se stacchi il puntatore il file scorre a velocità normale.</p>
+  </div>
+  <p id="nota-6"></p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Stessa mappa per tutto. Con <i>r</i> = 3,5 i grani leggono sempre dagli stessi quattro punti, e quelli letti più in fondo al file sono anche i più lunghi e i più attesi. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","xm":"run","lo":20,"hi":200,"onP":true,"onD":true}'>imposta</button></li>
+    <li>Onset con un passo per grano, il resto a due passi al secondo. Il ritmo è quello di prima, ma puntatore e durata cambiano ogni mezzo secondo. <button class="chip" type="button" data-set='{"r":3.5,"rmode":"fix","om":"run","xm":"clock","fc":2,"lo":20,"hi":200,"onP":true,"onD":true}'>imposta</button></li>
+    <li>Stacca il puntatore: la scena torna riconoscibile, e la mappa resta nel ritmo e nella lunghezza dei grani. <button class="chip" type="button" data-set='{"r":3.9,"rmode":"fix","om":"run","xm":"run","lo":20,"hi":100,"onP":false,"onD":true}'>imposta</button></li>
+  </ol></div>
+</section>
+
+<section id="riepilogo" data-usa="lo hi om fc n xm par">
+  <h2>Riepilogo</h2>
+  <p>Ogni grano prende un valore dalla mappa, lo traduce in attesa e la somma al suo onset per dire quando nasce il prossimo. I grafici guardano gli stessi grani da punti diversi.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#somma">1. Onset più attesa</a></td><td>tempo</td><td>niente</td><td>Quando nascono i grani?</td></tr>
+    <tr><td><a href="#fascia">2. Dal valore all'attesa</a></td><td>valore della mappa</td><td>attesa</td><td>Quale parte della fascia si usa?</td></tr>
+    <tr><td><a href="#anello">3. L'anello</a></td><td>tempo</td><td>valore della mappa</td><td>Chi decide quando la mappa fa un passo?</td></tr>
+    <tr><td><a href="#densita">4. La densità</a></td><td>tempo</td><td>grani al secondo</td><td>Quanto è venuto denso?</td></tr>
+    <tr><td><a href="#modi">5. La mappa da sola</a></td><td>tempo</td><td>valore della mappa</td><td>Quali valori vengono letti, e quante volte?</td></tr>
+    <tr><td><a href="#altri">6. Puntatore e durata</a></td><td>tempo</td><td>punto del file</td><td>Che cosa si sente?</td></tr>
+  </tbody></table></div></div>
+  <h3>In PGE</h3>
+  <p>Questo è lo YAML dei valori scelti adesso, uno stream intero. Al posto di <code>voice.wav</code> metti il tuo file.</p>
+  <pre class="yaml" id="yaml"></pre>
+  <p>Con <code>grain.iot</code> non si scrivono <code>density</code>, <code>fill_factor</code> e <code>distribution</code>: dicono la stessa cosa in un altro modo, e PGE si ferma con un errore. La densità venuta fuori la trovi nella partitura come curva <code>effective_density</code>, con accanto quella delle attese, <code>grain_iot</code>.</p>
+  <p>Due cose che qui non si vedono. Se aggiungi voci, ognuna percorre la mappa dalla stessa partenza: gli onset sono identici in tutte, e <code>scatter</code> non li sposta. E in fondo allo stream i grani che finirebbero oltre la durata vengono tolti, a meno di scrivere <code>clip_strategy: passthrough</code>.</p>
+  <p class="foot">Grafici e suoni sono calcolati in questa pagina, non dal motore. In 54 configurazioni ho confrontato i grani della pagina con quelli di PGE (<code>main</code>, commit <code>b12a30b</code>): onset, durate e posizioni coincidono in tutte. Nel prossimo banco si muovono nel tempo sia <i>r</i> sia l'orologio: <a href="clock-e-r-nel-tempo.html">Clock e r nel tempo</a>.</p>
+</section>
 </main>
-
-<script src="../comune/grafici.js"></script>
+<script src="../comune/grafici.js"></script><script src="../comune/suono.js"></script>
+<script id="modello">
+/* Il modello, senza niente della pagina: lo leggono i grafici, il suono e ../verifiche/onset-dalla-mappa.js */
+const Modello = (() => {
+  const T = 6, SCARTO = 300, f = (x, r) => r * x * (1 - x);
+  const rAl = (S, t) => S.rmode === 'ramp' ? 3 + Math.min(1, Math.max(0, t / T)) : S.r;
+  /* chi legge la mappa in un modo: at(t) dà il valore per un grano che nasce a t */
+  function lettore(S, modo) {
+    const avvio = () => { let x = 0.3; for (let i = 0; i < SCARTO; i++) x = f(x, rAl(S, 0)); return x; };
+    if (modo === 'run') { let x = avvio(); return { prima: () => x, at: t => (x = f(x, rAl(S, t))) }; }
+    if (modo === 'clock') {
+      const passi = [], N = Math.ceil(T * S.fc) + 2; let x = avvio();
+      for (let j = 0; j < N; j++) { x = f(x, rAl(S, j / S.fc)); passi.push(x); }
+      return { passi, quale: t => Math.min(N - 1, Math.floor(t * S.fc + 1e-9)), at(t) { return passi[this.quale(t)]; } };
+    }
+    return { at: t => { let x = 0.1; const r = rAl(S, t); for (let i = 0; i < S.n; i++) x = f(x, r); return x; } };
+  }
+  const attesa = (S, m) => (S.lo + (S.hi - S.lo) * m) / 1000;
+  /* il giro: il grano nasce, si legge la mappa, l'attesa si somma all'onset. x = valore di prima (solo con un passo per grano) */
+  function grani(S) {
+    const A = lettore(S, S.om), stessa = S.xm === S.om, B = stessa ? A : lettore(S, S.xm), g = []; let t = 0;
+    while (t < T) { const x = A.prima ? A.prima() : null, m = A.at(t), iv = attesa(S, m); g.push({ t, x, m, iv, v: stessa ? m : B.at(t) }); t += iv; }
+    return { g, A, B, stessa };
+  }
+  /* PGE tiene solo i grani che finiscono dentro lo stream (clip_strategy) */
+  const tenuto = (S, a) => a.t + durata(S, a) <= T;
+  const durata = (S, a) => S.onD ? 0.02 + 0.08 * a.v : 0.05, posizione = (S, a) => S.onP ? a.v : a.t / 10;
+  function yaml(S) {
+    const mappa = (nome, modo) => '      ' + nome + ': {type: logistic, r: ' + (S.rmode === 'ramp' ? '[[0, 3.0], [' + T + ', 4.0]]' : S.r) + ', ' + (modo === 'run' ? 'clock: grain' : modo === 'clock' ? 'clock: ' + S.fc : 'iterate: ' + S.n + ', x0: 0.1') + '}';
+    const altra = S.xm === S.om ? 'm1' : 'm2', y = ['streams:', '  - stream_id: onset_dalla_mappa', '    onset: 0', '    duration: ' + T, '    sample: voice.wav', '    maps:', mappa('m1', S.om)];
+    if (altra === 'm2' && (S.onP || S.onD)) y.push(mappa('m2', S.xm));
+    y.push('    grain:', '      iot: (' + (S.lo / 1000).toFixed(3) + ' + ' + ((S.hi - S.lo) / 1000).toFixed(3) + '*m1)');
+    if (S.onD) y.push('      duration: (0.02 + 0.08*' + altra + ')');
+    if (S.onP) y.push('    pointer:', '      position: (' + altra + ')');
+    return y.join('\n');
+  }
+  return { T, SCARTO, f, rAl, lettore, attesa, grani, tenuto, durata, posizione, yaml };
+})();
+</script>
 <script>
 (() => {
-  const { $, q, n3, plot, mount, poly, fillRead } = G;
-  const f = (r, x) => r * x * (1 - x);
-  const T = 6;
-  const S = { r: 3.5, om: 'run', xm: 'run', rmode: 'fix', n: 7, fc: 5, lo: 20, hi: 200, onP: true, onD: true };
+  const { $, q, it, plot, mount, poly, fillRead } = G, M = Modello, T = M.T;
+  const S = { r: 3.5, om: 'run', xm: 'run', rmode: 'fix', n: 7, fc: 5, lo: 20, hi: 200, onP: true, onD: true, k: 3 };
+  const FIN = 12, XT = [0, 1, 2, 3, 4, 5, 6], CHIUSO = () => S.om === 'run';
+  let D = null, g = [], ora = null, suono1 = [], suono2 = [];
 
-  function settle(r, burn, x) { x = x === undefined ? 0.3 : x; for (let i = 0; i < burn; i++) x = f(r, x); return x; }
-  function period(r) {
-    let x = settle(r, 4000); const o = [];
-    for (let i = 0; i < 256; i++) { x = f(r, x); o.push(x); }
-    for (let p = 1; p <= 32; p++) { let ok = true; for (let i = 0; i < 128; i++) if (Math.abs(o[i + p] - o[i]) > 1e-5) { ok = false; break; } if (ok) return p; }
-    return 0;
-  }
-  const rAt = t => S.rmode === 'ramp' ? 3 + Math.min(1, Math.max(0, t / T)) : S.r;
+  const ms = v => it(v * 1000, 0) + ' ms', sec = v => it(v, 3) + ' s', diR = t => S.rmode === 'ramp' ? 'con r che sale da 3 a 4' : 'con r = ' + it(S.r, 3).replace(/,?0+$/, '');
+  /* il ciclo delle attese, se c'è: lunghezza del primo giro che si ripete per tutti i grani */
+  function cellula() { for (let p = 1; p <= 16 && 2 * p < g.length; p++) if (g.every((a, i) => i + p >= g.length || Math.abs(g[i + p].iv - a.iv) < 5e-5)) return p; return 0; }
+  const diversi = k => [...new Set(g.map(a => it(a[k], 3)))];
+  const tacche = (a, b) => { const c = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2].find(c => (b - a) / c <= 6) || 2, o = []; for (let i = Math.ceil(a / c - 1e-9); i * c <= b + 1e-9; i++) o.push(Math.round(i * c * 1000) / 1000); return o; };
+  const punto = (p, x, y, c, r) => '<circle class="' + c + (r < 4 ? ' small' : '') + '" r="' + r + '" cx="' + q(p.X(x)) + '" cy="' + q(p.Y(y)) + '"/>';
 
-  function mk(mode) {
-    if (mode === 'run') { let x = settle(rAt(0), 300); return { at: t => (x = f(rAt(t), x)) }; }
-    if (mode === 'clock') {
-      const st = []; let x = settle(rAt(0), 300);
-      const N = Math.ceil(T * S.fc) + 2;
-      for (let j = 0; j < N; j++) { x = f(rAt(j / S.fc), x); st.push(x); }
-      return { at: t => st[Math.min(N - 1, Math.floor(t * S.fc + 1e-9))], steps: st };
-    }
-    return { at: t => { let x = 0.1; const r = rAt(t); for (let i = 0; i < S.n; i++) x = f(r, x); return x; } };
+  /* ---- 1: somma e onset ---- */
+  function disegnaConto() {
+    const tb = $('conto').tBodies[0], da = Math.max(0, Math.min(g.length - 6, Math.floor((S.k - 1) / 6) * 6)); tb.textContent = '';
+    g.slice(da, da + 6).forEach((a, j) => { const tr = tb.insertRow(); if (da + j + 1 === S.k) tr.className = 'ora'; [da + j + 1, it(a.t, 4), it(a.iv, 4), it(a.t + a.iv, 4)].forEach(t => { const td = tr.insertCell(); td.textContent = t; td.className = 'num'; }); });
   }
-  function span() { const lo = S.lo / 1000; return [lo, Math.max(S.hi, S.lo + 1) / 1000]; }
-  /* il cuore del modello: onset[n+1] = onset[n] + intervallo(mappa) */
-  function build() {
-    const A = mk(S.om), shared = S.xm === S.om, B = shared ? A : mk(S.xm), lh = span();
-    const g = []; let t = 0;
-    while (t < T && g.length < 4000) {
-      const m = A.at(t), iv = lh[0] + (lh[1] - lh[0]) * m;
-      g.push({ t, m, iv, v: shared ? m : B.at(t) });
-      t += iv;
-    }
-    return { g, B, shared };
+  function disegnaOnset(id) {
+    const p = plot($(id), { h: 92, xd: [0, T], yd: [0, 1], xt: XT, yt: [], xl: 'secondi', m: { t: 8 } }), sottile = g.length > 260 ? ' thin' : '';
+    const tk = (a, c) => '<line class="tk' + c + '" x1="' + q(p.X(a.t)) + '" x2="' + q(p.X(a.t)) + '" y1="' + q(p.Y(0.06)) + '" y2="' + q(p.Y(0.9)) + '"/>';
+    mount($(id), p, g.map(a => a === ora ? '' : tk(a, sottile)).join('') + tk(ora, ' ora'), g.map((a, i) => ({ x: q(p.X(a.t)), y: q(p.Y(0.48)), v: 'nasce a ' + sec(a.t), s: 'grano ' + (i + 1) + ', il prossimo fra ' + ms(a.iv) })), 'Gli onset dei grani in sei secondi');
   }
-
-  const XT = [0, 1, 2, 3, 4, 5, 6];
-
-  /* ---------- gli onset ---------- */
-  function drawOnsets(g) {
-    const host = $('c-ons');
-    const p = plot(host, { h: 96, xd: [0, T], yd: [0, 1], xt: XT, yt: [], xl: 'secondi', m: { t: 8 } });
-    const thin = g.length > 260 ? ' thin' : '';
-    let body = ''; const pts = [];
-    g.forEach((a, k) => {
-      const x = q(p.X(a.t));
-      body += '<line class="tk' + thin + '" x1="' + x + '" x2="' + x + '" y1="' + q(p.Y(0.06)) + '" y2="' + q(p.Y(0.82)) + '"/>';
-      pts.push({ x, y: q(p.Y(0.44)), v: 'onset ' + a.t.toFixed(3) + ' s', s: 'grano ' + (k + 1) + ' · il prossimo fra ' + Math.round(a.iv * 1000) + ' ms' });
-    });
-    mount(host, p, body, pts, 'Onset dei grani generati sommando gli intervalli della mappa');
+  /* ---- 2: dal valore all'attesa ---- */
+  function disegnaFascia() {
+    const host = $('c-fascia'), top = Math.max(50, Math.ceil(S.hi / 50) * 50), y = v => S.lo + (S.hi - S.lo) * v;
+    const p = plot(host, { h: Math.min(360, Math.max(260, host.clientWidth * 0.85)), xd: [0, 1], yd: [0, top], xt: [0, 0.25, 0.5, 0.75, 1], yt: [0, 0.25, 0.5, 0.75, 1].map(v => v * top), xf: v => it(v, 2), yf: v => it(v, 0), xl: 'valore della mappa', yl: 'attesa, ms' });
+    const visti = new Set(), blu = g.filter(a => { const c = a.m.toFixed(3); if (visti.has(c)) return false; visti.add(c); return true; }), X = p.X(ora.m), Y = p.Y(ora.iv * 1000);
+    mount(host, p, poly('guide', [[p.X(0), p.Y(S.lo)], [p.X(1), p.Y(S.hi)]]) + poly('proie', [[X, p.Y(0)], [X, Y], [p.X(0), Y]]) + blu.map(a => punto(p, a.m, y(a.m), 'dot', blu.length > 40 ? 3 : 4.5)).join('') + punto(p, ora.m, ora.iv * 1000, 'dot2', 6),
+      blu.map(a => ({ x: q(p.X(a.m)), y: q(p.Y(a.iv * 1000)), v: 'valore ' + it(a.m, 3), s: 'attesa ' + ms(a.iv) })), 'Come il valore della mappa diventa un’attesa', 'xy');
   }
-  function drawDens(g) {
-    const host = $('c-dens');
-    let dmax = 0, sum = 0; for (const a of g) { dmax = Math.max(dmax, 1 / a.iv); sum += a.iv; }
-    const mean = g.length / sum;
-    const ymax = [5, 10, 20, 30, 50, 100, 200].find(v => v >= dmax) || 250;
-    const p = plot(host, { h: 210, xd: [0, T], yd: [0, ymax], xt: XT, yt: [0, ymax / 2, ymax], xl: 'secondi', yl: 'grani al secondo' });
-    const line = [], pts = [];
-    g.forEach((a, k) => {
-      const d = 1 / a.iv, x0 = p.X(a.t), x1 = p.X(Math.min(T, a.t + a.iv)), y = p.Y(d);
-      line.push([x0, y], [x1, y]);
-      pts.push({ x: q((x0 + x1) / 2), y: q(y), v: d.toFixed(1) + ' grani/s', s: 'dopo il grano ' + (k + 1) + ' · intervallo ' + Math.round(a.iv * 1000) + ' ms' });
-    });
-    const ym = q(p.Y(mean));
-    const body = '<line class="mean" x1="' + p.m.l + '" x2="' + (p.w - p.m.r) + '" y1="' + ym + '" y2="' + ym + '"/>' + poly('ln', line) +
-      '<text class="mlab" x="' + (p.w - p.m.r - 4) + '" y="' + (ym - 6) + '" text-anchor="end">media ' + mean.toFixed(1) + ' grani/s</text>';
-    mount(host, p, body, pts, 'Densità locale dei grani nel tempo, con la media');
-    return { mean, dmin: Math.min.apply(null, g.map(a => 1 / a.iv)), dmax };
+  /* ---- la mappa fra un grano e l'altro: linea grigia dei grafici 3, 5 e 6 ---- */
+  function guida(p, modo, L, chi, a, b) {
+    if (modo === 'run') { const o = []; for (const c of g) { if (c.t + c.iv < a || c.t > b) continue; o.push([p.X(Math.max(a, c.t)), p.Y(c[chi])], [p.X(Math.min(b, c.t + c.iv)), p.Y(c[chi])]); } return poly('guide', o); }
+    const o = [];
+    if (modo === 'clock') L.passi.forEach((v, j) => { const t0 = Math.max(a, j / S.fc), t1 = Math.min(b, (j + 1) / S.fc); if (t1 > t0) o.push([p.X(t0), p.Y(v)], [p.X(t1), p.Y(v)]); });
+    else { const N = Math.max(300, Math.floor(p.w)); for (let i = 0; i <= N; i++) { const t = a + (b - a) * i / N; o.push([p.X(t), p.Y(L.at(t))]); } }
+    return poly('guide', o);
   }
-
-  /* ---------- gli altri parametri ---------- */
-  function drawVals(res) {
-    const host = $('c-vals'), g = res.g;
-    const p = plot(host, { h: 172, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.5, 1], xl: 'secondi', yl: 'valore' });
-    let body = '';
-    if (S.xm === 'run') body += poly('guide', g.map(a => [p.X(a.t), p.Y(a.v)]));
-    else if (S.xm === 'clock') {
-      const st = res.B.steps, pts = [];
-      for (let j = 0; j < st.length && j / S.fc < T; j++) { pts.push([p.X(j / S.fc), p.Y(st[j])]); pts.push([p.X(Math.min(T, (j + 1) / S.fc)), p.Y(st[j])]); }
-      body += poly('guide', pts);
-    } else {
-      const c = mk('terr'), pts = [], M = Math.max(300, p.w); for (let i = 0; i <= M; i++) { const t = T * i / M; pts.push([p.X(t), p.Y(c.at(t))]); }
-      body += poly('guide', pts);
-    }
-    const rad = g.length <= 70 ? 4 : g.length <= 160 ? 3 : 2.5, pts = [];
-    g.forEach((a, k) => {
-      const x = q(p.X(a.t)), y = q(p.Y(a.v));
-      body += '<circle class="dot' + (rad < 4 ? ' small' : '') + '" r="' + rad + '" cx="' + x + '" cy="' + y + '"/>';
-      pts.push({ x, y, v: n3(a.v), s: 'grano ' + (k + 1) + ' · onset ' + a.t.toFixed(2) + ' s' });
-    });
-    mount(host, p, body, pts, 'Valore letto da ogni grano al suo onset');
+  const GUIDA = { run: 'il valore, fermo finché non nasce il grano successivo.', clock: 'il valore, che cambia a intervalli uguali anche se non nasce nessun grano.', terr: 'il valore che un grano troverebbe in quell’istante. Con r fermo è una riga orizzontale.' };
+  function disegnaGiro() {
+    const a = ora, k = S.k, r = M.rAl(S, a.t), rt = it(r, 3).replace(/,?0+$/, ''), box = [
+      ['Nasce il grano ' + k, 'a ' + it(a.t, 4) + ' s'],
+      CHIUSO() ? ['La mappa fa un passo', rt + ' × ' + it(a.x, 3) + ' × (1 − ' + it(a.x, 3) + ') = ' + it(a.m, 3)] : S.om === 'clock' ? ['La mappa non si muove', 'il grano trova ' + it(a.m, 3) + ', dal passo ' + (D.A.quale(a.t) + 1) + ' dell’orologio'] : ['Si riparte da 0,1', S.n + (S.n === 1 ? ' passo' : ' passi') + ' con r = ' + rt + ', e si arriva a ' + it(a.m, 3)],
+      ['Il valore diventa attesa', it(S.lo, 0) + ' + ' + it(S.hi - S.lo, 0) + ' × ' + it(a.m, 3) + ' = ' + it(a.iv * 1000, 1) + ' ms'],
+      ['Nasce il grano ' + (k + 1), 'a ' + it(a.t + a.iv, 4) + ' s']];
+    $('giro').innerHTML = box.map(b => '<li><b>' + b[0] + '</b><span>' + b[1] + '</span></li>').join('');
+    $('torna').textContent = CHIUSO() ? '↩ e il grano ' + (k + 1) + ' fa fare alla mappa il passo dopo.' : 'Adesso l’anello è aperto: il grano ' + (k + 1) + ' legge la mappa, ma non la muove.';
   }
-  function drawScore(g) {
-    const host = $('c-part');
-    const p = plot(host, { h: 200, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.5, 1], xl: 'secondi', yl: 'posizione nel buffer' });
-    let body = ''; const pts = [], ds = [];
-    for (const a of g) {
-      const pos = S.onP ? a.v : (a.t / 2) % 1, dur = S.onD ? 0.02 + 0.08 * a.v : 0.05; ds.push(dur * 1000);
-      const x = q(p.X(a.t)), y = q(p.Y(pos)), wd = Math.max(1.5, q(p.X(Math.min(T, a.t + dur)) - p.X(a.t)));
-      body += '<rect class="bar" x="' + x + '" y="' + q(y - 2) + '" width="' + wd + '" height="4" rx="2" opacity=".85"/>';
-      pts.push({ x, y, v: 'posizione ' + pos.toFixed(2), s: 'onset ' + a.t.toFixed(2) + ' s · durata ' + Math.round(dur * 1000) + ' ms · poi ' + Math.round(a.iv * 1000) + ' ms di attesa' });
-    }
-    mount(host, p, body, pts, 'Grani nel piano tempo e posizione nel buffer', 'xy');
-    return ds;
+  function disegnaScala() {
+    const da = Math.floor((S.k - 1) / FIN) * FIN, w = g.slice(da, da + FIN), a = w[0].t, u = w[w.length - 1], b = u.t + u.iv, host = $('c-scala');
+    const p = plot(host, { h: 230, xd: [a, b], yd: [0, 1], xt: tacche(a, b), yt: [0, 0.5, 1], xf: v => it(v, b - a < 0.6 ? 2 : 1), yf: v => it(v, 1), xl: 'secondi', yl: 'valore della mappa' });
+    const y = p.Y(ora.m), x0 = p.X(ora.t), x1 = p.X(ora.t + ora.iv), cx = Math.max(p.m.l + 30, Math.min(p.w - p.m.r - 30, (x0 + x1) / 2));
+    mount(host, p, guida(p, S.om, D.A, 'm', a, b) + poly('grad', [[x0, y], [x1, y]]) + w.map(c => punto(p, c.t, c.m, c === ora ? 'dot2' : 'dot', c === ora ? 6 : 4.5)).join('') + '<text class="mlab" text-anchor="middle" x="' + q(cx) + '" y="' + q(y + (y < p.m.t + 24 ? 22 : -12)) + '">' + ms(ora.iv) + '</text>',
+      w.map((c, i) => ({ x: q(p.X(c.t)), y: q(p.Y(c.m)), v: 'valore ' + it(c.m, 3), s: 'grano ' + (da + i + 1) + ', a ' + sec(c.t) + ', attesa ' + ms(c.iv) })), 'Il valore della mappa nel tempo, per dodici grani');
+    $('t-scala').textContent = 'Dal grano ' + (da + 1) + ' al grano ' + (da + w.length); $('l-guida').textContent = S.om === 'terr' ? 'curva grigia' : 'scala grigia'; $('d-guida').textContent = GUIDA[S.om];
+    $('ora-3').textContent = 'Adesso il grano ' + S.k + ' legge ' + it(ora.m, 3) + ' e aspetta ' + ms(ora.iv) + '. ' + (CHIUSO() ? 'Per tutto quel tempo la mappa è ferma: il passo dopo lo fa a ' + sec(ora.t + ora.iv) + ', quando nasce il grano ' + (S.k + 1) + '.' : S.om === 'clock' ? 'Intanto la mappa va avanti da sola, un passo ogni ' + ms(1 / S.fc) + '. L’altezza del punto decide ancora quando nasce il prossimo grano, ma non più la larghezza del gradino.' : 'La mappa non fa passi fra un grano e l’altro: il valore dipende solo da r in quell’istante.');
+  }
+  /* ---- 4: densità ---- */
+  function disegnaDensita() {
+    const host = $('c-dens'), dens = g.map(a => 1 / a.iv), dmax = Math.max(...dens), dmin = Math.min(...dens), media = g.length / g.reduce((s, a) => s + a.iv, 0), top = [5, 10, 15, 20, 30, 50, 100, 200].find(v => v >= dmax * 1.05) || 250;
+    const p = plot(host, { h: 220, xd: [0, T], yd: [0, top], xt: XT, yt: [0, top / 2, top], yf: v => it(v, top % 2 ? 1 : 0), xl: 'secondi', yl: 'grani al secondo' });
+    const l = [], fine = a => Math.min(T, a.t + a.iv); g.forEach((a, i) => l.push([p.X(a.t), p.Y(dens[i])], [p.X(fine(a)), p.Y(dens[i])]));
+    const ym = q(p.Y(media)), yo = p.Y(1 / ora.iv);
+    mount(host, p, poly('ln', l) + '<line class="mean" x1="' + p.m.l + '" x2="' + (p.w - p.m.r) + '" y1="' + ym + '" y2="' + ym + '"/>' + poly('grad', [[p.X(ora.t), yo], [p.X(fine(ora)), yo]]) + '<text class="mlab" x="' + (p.w - p.m.r - 2) + '" y="' + q(p.Y(top) + 14) + '" text-anchor="end">media ' + it(media, 1) + ' grani/s</text>',
+      g.map((a, i) => ({ x: q((p.X(a.t) + p.X(fine(a))) / 2), y: q(p.Y(dens[i])), v: it(dens[i], 1) + ' grani/s', s: 'dopo il grano ' + (i + 1) + ', attesa ' + ms(a.iv) })), 'La densità letta fra un grano e l’altro, con la media');
+    const c = cellula(), att = g.slice(0, c).map(a => it(a.iv * 1000, 0)), rada = it(dmin, 1), fitta = it(dmax, 1);
+    fillRead('read-4', [['grani nati in 6 secondi', String(g.length)], ['densità media', it(media, 1) + ' grani/s'], ['dalla più rada alla più fitta', rada === fitta ? rada + ' grani/s' : 'da ' + rada + ' a ' + fitta + ' grani/s'], ['cellula di attese', c === 0 ? 'nessuna' : att.join(' · ') + ' ms']]);
+    $('ora-4').textContent = 'Adesso, ' + diR() + ' e la fascia da ' + S.lo + ' a ' + S.hi + ' ms: ' + (c === 1 ? 'tutte le attese durano ' + ms(ora.iv) + '. È un metronomo da ' + it(media, 1) + ' grani al secondo.' : c > 1 ? 'una cellula di ' + c + ' attese che si ripete, e in media ' + it(media, 1) + ' grani al secondo.' : 'nessuna cellula che si ripeta in sei secondi. La densità va da ' + rada + ' a ' + fitta + ' grani al secondo, in media ' + it(media, 1) + '.');
+  }
+  /* ---- 5 e 6: valori letti nei sei secondi ---- */
+  function disegnaLetti(id, modo, L, chi) {
+    const host = $(id), p = plot(host, { h: 190, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.5, 1], yf: v => it(v, 1), xl: 'secondi', yl: 'valore della mappa' }), rad = g.length <= 70 ? 4 : g.length <= 160 ? 3 : 2.5;
+    mount(host, p, guida(p, modo, L, chi, 0, T) + g.map(a => a === ora ? '' : punto(p, a.t, a[chi], 'dot', rad)).join('') + punto(p, ora.t, ora[chi], 'dot2', 5.5), g.map((a, i) => ({ x: q(p.X(a.t)), y: q(p.Y(a[chi])), v: it(a[chi], 3), s: 'grano ' + (i + 1) + ', a ' + sec(a.t) })), 'I valori della mappa letti dai grani');
+  }
+  function testoModi() {
+    $('d-modi').textContent = GUIDA[S.om];
+    const righe = [['grani nati', String(g.length)]], n = diversi('m').length; let t;
+    if (S.om === 'run') { righe.push(['passi della mappa', g.length + ', uno per grano']); t = g.length + ' grani e ' + g.length + ' passi, per costruzione. Se cambi la fascia cambiano insieme.'; }
+    else if (S.om === 'clock') {
+      const c = {}; g.forEach(a => { const j = D.A.quale(a.t); c[j] = (c[j] || 0) + 1; }); const v = Object.values(c), tot = T * S.fc, x = Math.max(...v), m = v.length < tot ? 0 : Math.min(...v);
+      righe.push(['passi della mappa', String(tot)], ['passi letti da almeno un grano', String(v.length)]);
+      t = 'la mappa fa ' + tot + ' passi in sei secondi, uno ogni ' + ms(1 / S.fc) + '. ' + (v.length < tot ? tot - v.length + ' cadono fra un grano e l’altro e nessuno li legge.' : m === x ? 'In ognuno ' + (m === 1 ? 'nasce un grano.' : 'nascono ' + m + ' grani.') : 'In ognuno nascono da ' + m + ' a ' + x + ' grani, di più dove il valore è basso.');
+    } else { righe.push(['passi della mappa', S.n + ' a ogni lettura, e poi si dimentica']); t = S.rmode === 'fix' ? 'r è fermo, quindi ' + S.n + (S.n === 1 ? ' passo' : ' passi') + ' da 0,1 portano sempre a ' + it(ora.m, 3) + ' e ogni attesa è di ' + ms(ora.iv) + '. Con «sale da 3 a 4» la riga diventa una curva.' : 'la curva la disegna r che sale. I grani si infittiscono dove è bassa e si diradano dove è alta.'; }
+    righe.push(['valori diversi letti', n > 32 ? 'più di 32' : String(n)]); fillRead('read-5', righe); $('ora-5').textContent = 'Adesso, ' + diR() + ': ' + t;
+  }
+  function disegnaGrani() {
+    const host = $('c-part'), p = plot(host, { h: 210, xd: [0, T], yd: [0, 1], xt: XT, yt: [0, 0.5, 1], yf: v => it(v, 1), xl: 'secondi', yl: 'punto del file' }), pts = [], durate = g.map(a => M.durata(S, a) * 1000), via = g.filter(a => !M.tenuto(S, a)).length;
+    const b = g.map((a, i) => { const pos = M.posizione(S, a), d = M.durata(S, a), x = q(p.X(a.t)), y = q(p.Y(pos)); pts.push({ x, y, v: 'legge da ' + it(pos, 2), s: 'grano ' + (i + 1) + ', a ' + sec(a.t) + ', dura ' + ms(d) + (M.tenuto(S, a) ? '' : ', tolto dal motore') }); return '<rect class="' + (a === ora ? 'bar2' : 'bar' + (M.tenuto(S, a) ? '' : ' ref')) + '" x="' + x + '" y="' + q(y - 2) + '" width="' + Math.max(1.5, q(p.X(Math.min(T, a.t + d)) - x)) + '" height="4" rx="2"/>'; }).join('');
+    mount(host, p, b, pts, 'I grani: tempo, durata e punto del file', 'xy');
+    const n = diversi('v').length, mn = it(Math.min(...durate), 0), mx = it(Math.max(...durate), 0);
+    fillRead('read-6', [['durate', mn === mx ? mn + ' ms' : 'da ' + mn + ' a ' + mx + ' ms'], ['valori diversi letti', n > 32 ? 'più di 32' : String(n)], ['mappa', D.stessa ? 'la stessa degli onset' : 'una seconda mappa'], ['grani tolti in fondo', String(via)]]);
+    $('d-vals').textContent = GUIDA[S.xm];
+    $('ora-6').textContent = 'Adesso il grano ' + S.k + ' legge ' + it(ora.v, 3) + '. ' + (S.onP ? 'Comincia da ' + it(M.posizione(S, ora), 2) + ' del file' : 'Il puntatore è staccato e comincia da ' + it(M.posizione(S, ora), 2) + ' del file') + (S.onD ? ', dura 20 + 80 × ' + it(ora.v, 3) + ' = ' + ms(M.durata(S, ora)) : ', dura 50 ms') + ', e il prossimo nasce dopo ' + ms(ora.iv) + '.';
+    $('nota-6').textContent = !S.onP && !S.onD ? 'Adesso puntatore e durata sono staccati tutti e due: la mappa decide solo quando nascono i grani.' : D.stessa ? (S.xm === 'run' ? 'Onset e parametri leggono la stessa mappa e contano gli stessi passi: ogni grano porta con sé il valore che ha deciso la sua attesa. ' : 'Onset e parametri leggono la stessa mappa nello stesso istante, quindi restano legati. ') + 'Un’attesa lunga vuol dire anche ' + [S.onD ? 'un grano lungo' : '', S.onP ? 'una lettura verso la fine del file' : ''].filter(Boolean).join(' e ') + '.' : S.xm === 'run' ? 'Puntatore e durata fanno un passo a ogni grano, su una mappa loro. Dove gli onset si infittiscono, la loro sequenza scorre più in fretta.' : 'Puntatore e durata leggono una seconda mappa, che nel tempo si muove allo stesso modo qualunque sia il ritmo. Gli onset decidono solo in quali istanti la si legge.';
   }
 
-  const NOTA_O = {
-    run: 'Qui non c’è nessun orologio: il tempo nasce dalla somma degli intervalli. Con la mappa in un ciclo gli intervalli formano una cellula ritmica che si ripete uguale; nel caos la cellula non torna mai.',
-    clock: 'La mappa cammina per conto suo a passi regolari. Ogni grano prende l’intervallo che trova in quel momento: finché la mappa tiene un valore, i grani sono equidistanti.',
-    terr: 'L’intervallo segue una curva nel tempo: i grani si infittiscono dove la curva è bassa e si diradano dove è alta.'
-  };
-  function notaX(shared) {
-    if (shared && S.xm === 'run') return 'Onset e altri parametri contano gli stessi passi della stessa mappa: ogni grano porta con sé il valore che ha deciso anche la sua attesa. Attesa lunga, grano lungo, lettura alta nel buffer.';
-    if (shared) return 'Onset e altri parametri leggono la stessa mappa nello stesso istante: restano legati come sopra.';
-    if (S.xm === 'run') return 'Gli altri parametri fanno un passo a ogni grano, su una mappa loro. Dove gli onset si infittiscono, la loro sequenza scorre più in fretta.';
-    if (S.xm === 'clock') return 'Gli altri parametri leggono una mappa che avanza a orologio: il loro disegno nel tempo non dipende da quanti grani ci sono. Gli onset decidono solo in quali punti viene letto.';
-    return 'Gli altri parametri leggono una curva nel tempo. Gli onset decidono solo in quali punti viene letta.';
+  function calcola() { D = M.grani(S); g = D.g; $('k').max = g.length; S.k = Math.min(S.k, g.length); ora = g[S.k - 1]; }
+  function comandi() {
+    $('ctl-fc').hidden = S.om !== 'clock' && S.xm !== 'clock'; $('ctl-n').hidden = S.om !== 'terr' && S.xm !== 'terr';
+    $('ctl-fc').classList.toggle('solo-xm', S.om !== 'clock'); $('ctl-n').classList.toggle('solo-xm', S.om !== 'terr');
+    if (S.rmode === 'ramp') $('r-out').textContent = '3 → 4';
   }
-  function decl(name, mode) {
-    const r = S.rmode === 'ramp' ? '[[0, 3.0], [6, 4.0]]' : String(S.r);
-    const how = mode === 'run' ? 'clock: grain' : mode === 'clock' ? 'clock: ' + S.fc : 'iterate: ' + S.n + ', x0: 0.1';
-    return '  ' + name + ': {type: logistic, r: ' + r + ', ' + how + '}';
+  function tutto() {
+    calcola(); comandi(); disegnaConto(); disegnaOnset('c-ons');
+    $('ora-1').textContent = 'Adesso il grano ' + S.k + ' nasce a ' + it(ora.t, 4) + ' s e l’attesa è ' + it(ora.iv, 4) + ' s. Il grano ' + (S.k + 1) + ' nasce a ' + it(ora.t + ora.iv, 4) + ' s' + (ora.t + ora.iv >= T ? ', cioè dopo la fine: ci si ferma.' : '.');
+    $('formula').textContent = 'attesa = ' + it(S.lo / 1000, 3) + ' + ' + it((S.hi - S.lo) / 1000, 3) + ' × valore';
+    disegnaFascia();
+    const iv = g.map(a => a.iv), mi = Math.min(...iv), ma = Math.max(...iv), v = diversi('m');
+    $('ora-2').textContent = 'Adesso il grano ' + S.k + ' legge ' + it(ora.m, 3) + ', e l’attesa è ' + it(S.lo / 1000, 3) + ' + ' + it((S.hi - S.lo) / 1000, 3) + ' × ' + it(ora.m, 3) + ' = ' + it(ora.iv, 4) + ' s.';
+    fillRead('read-2', [['fascia scritta', 'da ' + S.lo + ' a ' + S.hi + ' ms'], ['fascia usata', ms(mi) === ms(ma) ? ms(mi) : 'da ' + it(mi * 1000, 0) + ' a ' + ms(ma)], ['valori letti', v.length <= 6 ? v.join(' · ') : v.length > 32 ? 'più di 32' : String(v.length)]]);
+    disegnaGiro(); disegnaScala(); disegnaDensita();
+    disegnaLetti('c-modi', S.om, D.A, 'm'); disegnaOnset('c-ons2'); testoModi();
+    disegnaLetti('c-vals', S.xm, D.B, 'v'); disegnaGrani(); $('yaml').textContent = M.yaml(S);
   }
 
-  function renderAll() {
-    $('r-out').textContent = n3(S.r);
-    document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', String(Math.abs(+c.dataset.r - S.r) < 0.0005)));
-    $('lo-out').textContent = S.lo + ' ms'; $('hi-out').textContent = Math.max(S.hi, S.lo + 1) + ' ms';
-    $('fc-out').textContent = S.fc + ' passi/s'; $('nit-out').textContent = String(S.n);
-    $('ctl-fc').hidden = S.om !== 'clock' && S.xm !== 'clock';
-    $('ctl-n').hidden = S.om !== 'terr' && S.xm !== 'terr';
-    const res = build(), g = res.g;
-    drawOnsets(g);
-    const d = drawDens(g);
-    const per = S.om === 'run' && S.rmode === 'fix' ? period(S.r) : 0;
-    const cell = per === 1 ? 'un solo intervallo: ' + Math.round(g[0].iv * 1000) + ' ms' : per > 1 && per <= 8 ? g.slice(0, per).map(a => Math.round(a.iv * 1000)).join(' · ') + ' ms' : 'non si ripete';
-    fillRead('read-o', [['grani in 6 secondi', String(g.length)], ['densità media', d.mean.toFixed(1) + ' grani/s'], ['dalla più rada alla più fitta', d.dmin.toFixed(1) + '–' + d.dmax.toFixed(1) + ' grani/s'], ['cellula di intervalli', cell]]);
-    $('nota-o').textContent = NOTA_O[S.om] + (S.om === 'terr' && S.rmode === 'fix' ? ' Con r fermo la curva è piatta e gli onset sono un metronomo: scegli «sale da 3 a 4».' : '');
-    $('key-guide').textContent = S.xm === 'run' ? 'ordine dei passi' : S.xm === 'clock' ? 'la mappa, tenuta fra un passo e l’altro' : 'la curva nel tempo';
-    drawVals(res);
-    const ds = drawScore(g);
-    const distinct = new Set(g.map(a => a.v.toFixed(3))).size;
-    fillRead('read-x', [['durate', Math.round(Math.min.apply(null, ds)) + '–' + Math.round(Math.max.apply(null, ds)) + ' ms'], ['valori diversi letti', distinct > 32 ? 'più di 32' : String(distinct)], ['mappa', res.shared ? 'la stessa degli onset' : 'una seconda mappa']]);
-    $('nota-x').textContent = notaX(res.shared);
-    const lh = span(), other = res.shared ? 'm1' : 'm2';
-    const y = ['maps:', decl('m1', S.om)];
-    if (!res.shared) y.push(decl('m2', S.xm));
-    y.push('grain:', '  iot: (' + lh[0].toFixed(3) + ' + ' + (lh[1] - lh[0]).toFixed(3) + '*m1)   # al posto di density, fill_factor e distribution');
-    if (S.onP) y.push('pointer:', '  position: (' + other + ')');
-    if (S.onD) y.splice(y.length - (S.onP ? 2 : 0), 0, '  duration: (0.02 + 0.08*' + other + ')');
-    $('yaml').textContent = y.join('\n');
+  const ultimo = (lista, t) => { let i = -1; while (i + 1 < lista.length && lista[i + 1].t <= t) i++; return i < 0 ? null : lista[i]; };
+  const l1 = Suono.lettore($('l-dens'), { nome: 'onset-ritmo', rendi: () => { suono1 = g; return Suono.rifinisci([Suono.sinusoidi(g.map(a => ({ t: a.t, hz: 1200, dur: Math.min(0.012, 2 * a.iv), amp: 0.6 })), T + 0.1)]); },
+    tempo: t => { const a = t === null ? null : ultimo(suono1, t); G.cursore($('c-dens'), a ? Math.min(t, T) : null, a ? 1 / a.iv : undefined); } });
+  const l2 = Suono.lettore($('l-altri'), { nome: 'onset-grani', rendi: () => { suono2 = g; return Suono.rifinisci([Suono.grani(Suono.scena(), g.filter(a => M.tenuto(S, a)).map(a => ({ t: a.t, pos: M.posizione(S, a) * 10, dur: M.durata(S, a) })), T + 0.1)]); },
+    tempo: t => { const a = t === null ? null : ultimo(suono2, t), x = a ? Math.min(t, T) : null; G.cursore($('c-vals'), x, a ? a.v : undefined); G.cursore($('c-part'), x, a ? M.posizione(S, a) : undefined); } });
+
+  function cambia(k) {
+    if (k.includes('r') && !k.includes('rmode')) S.rmode = 'fix';            /* muovere r a mano ferma la salita */
+    if (S.hi <= S.lo) { if (k.includes('lo')) S.hi = 5 * Math.ceil((S.lo + 1) / 5); else S.lo = S.hi - 5; }   /* la massima resta sopra la minima */
+    calcola(); agg(); tutto();
+    if (k.every(c => c === 'k')) return;
+    l2.sporca(); if (!k.every(c => ['k', 'xm', 'onP', 'onD'].includes(c))) l1.sporca();
   }
-  function setR(r) { S.r = Math.round(r * 1000) / 1000; $('r').value = S.r; renderAll(); }
-
-  $('r').addEventListener('input', e => setR(+e.target.value));
-  $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setR(+b.dataset.r); });
-  ['om', 'xm', 'rmode'].forEach(name => document.querySelectorAll('input[name=' + name + ']').forEach(i => i.addEventListener('change', e => { S[name] = e.target.value; renderAll(); })));
-  [['lo', 'lo'], ['hi', 'hi'], ['fc', 'fc'], ['nit', 'n']].forEach(a => $(a[0]).addEventListener('input', e => { S[a[1]] = +e.target.value; renderAll(); }));
-  [['on-p', 'onP'], ['on-d', 'onD']].forEach(a => $(a[0]).addEventListener('change', e => { S[a[1]] = e.target.checked; renderAll(); }));
-
-  let rt = 0, lastW = 0;
-  new ResizeObserver(() => { const w = $('c-ons').clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(renderAll, 60); }).observe($('c-ons'));
-  lastW = $('c-ons').clientWidth; renderAll();
+  $('uno').addEventListener('click', () => { S.k = S.k >= g.length ? 1 : S.k + 1; agg(); tutto(); });
+  calcola(); const agg = G.lega(S, cambia); tutto(); G.sezioni(); G.osserva(tutto);
 })();
 </script>
 </body>
