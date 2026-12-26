@@ -5,172 +5,417 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Truax 1990: il caos dentro il suono</title>
 <link rel="stylesheet" href="../comune/stile.css">
-<style>#c-fas svg .ph, #c-rit svg .ph { display: none; } .esito { font-weight: 600; }</style>
+<style>
+/* con Hénon o gingerbread man r non esiste: nelle sezioni dei grani il suo posto lo prendono i loro parametri */
+.rbar:not([data-m=log]):has([data-comando=m2]:not(.spento)) .solo-r { display: none; }
+#c-fas svg .ph, #c-rit svg .ph { display: none; }
+svg .media { stroke: var(--series2); stroke-width: 1.5; }
+svg .filo-a { stroke: var(--series2); stroke-width: 1; stroke-dasharray: 3 3; }
+.k-punto2 { width: 9px; height: 9px; border-radius: 50%; background: var(--series2); }
+.k-bar2 { width: 6px; height: 12px; border-radius: 2px 2px 0 0; background: var(--series2); }
+.k-grano { width: 14px; height: 3px; background: var(--series); }
+.k-tratto { width: 0; height: 13px; border-left: 2px solid var(--series2); }
+.rbar .rmain { flex-basis: 170px; } .rbar .rbar-in { gap: 8px 14px; } #m2 { max-width: 128px; }
+@media (max-width: 720px) { .rbar label[for=m2] { display: none; } #m2 { padding-block: 0; } }
+.esito { font-weight: 600; }
+.riepilogo td { white-space: normal; vertical-align: top; }
+blockquote { margin: 0; border-left: 3px solid var(--axis); padding: 2px 0 2px 14px; max-width: 68ch; color: var(--ink-2); }
+</style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/truax1990.md</code></p>
   <h1>Il caos dentro il suono</h1>
-  <p class="lede">Altri usavano il caos per scegliere le note. Truax lo porta nel timbro: prima nella frequenza di un oscillatore, poi in quella dei grani. E fa una domanda scomoda: una mappa caotica suona davvero meglio di un sorteggio? Qui puoi provare a rispondere a orecchio.</p>
+  <p class="lede">Una mappa caotica produce numeri. Nel 1990, scrive Truax, la maggior parte dei lavori musicali le affida parametri della composizione, come l'altezza delle note. Lui la usa per il timbro, prima con un oscillatore e poi con i grani. Nello stesso articolo si chiede se una mappa valga più di un sorteggio. La pagina segue i numeri della mappa mentre diventano suono, e alla fine mette quella domanda alla prova dell'orecchio.</p>
+  <ol class="filo">
+    <li><a href="#frequenza">Un numero diventa una frequenza</a>: la mappa guida un oscillatore, un passo alla volta.</li>
+    <li><a href="#timbro">Dai gradini al timbro</a>: gli stessi passi, ma più corti di un'onda. Le note spariscono.</li>
+    <li><a href="#fasi">Il segnale contro sé stesso</a>: un disegno che dice se il suono si ripete.</li>
+    <li><a href="#grani">Un passo per ogni grano</a>: la mappa sceglie la frequenza dei grani, a una velocità intermedia.</li>
+    <li><a href="#seguente">Ogni valore e il seguente</a>: nella nuvola dei grani c'è una regola, e si può vedere.</li>
+    <li><a href="#cifre">Il caos di un calcolatore si ripete</a>: che cosa fanno alla regola le cifre finite.</li>
+    <li><a href="#cieca">La mappa o il sorteggio? Prova cieca</a>: la regola si vede; resta da sapere se si sente.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e che cosa diventano in PGE.</li>
+  </ol>
   <p class="fonte">Barry Truax, «Chaotic Non-linear Systems and Digital Synthesis: An Exploratory Study», <i>Proc. ICMC</i>, Glasgow 1990, pp. 100-103.</p>
 </header>
-<main class="wrap">
-<section>
-  <h2>1. Un oscillatore guidato dalla mappa</h2>
-  <p class="formula"><i>x</i>(<i>n</i>+1) = <i>r</i> · <i>x</i>(<i>n</i>) · [1 − <i>x</i>(<i>n</i>)]</p>
-  <p>Ogni valore della mappa è la frequenza dell'oscillatore fino al passo seguente. Conta <strong>ogni quanto</strong> si fa un passo: se è più breve del periodo dell'onda non senti più note, senti un timbro.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="1" max="4" step="0.001"><output></output></div>
-    <div class="ctl"><label class="lab" for="pas">un passo ogni</label><input type="range" id="pas" data-k="pas" data-log="0.05,200" data-d="2" data-u=" ms"><output></output></div>
-    <div class="ctl"><label class="lab" for="f0">da</label><input type="range" id="f0" data-k="f0" data-log="50,1000" data-u=" Hz"><output></output></div>
-    <div class="ctl"><label class="lab" for="f1">a</label><input type="range" id="f1" data-k="f1" data-log="100,6000" data-u=" Hz"><output></output></div>
-  </div>
-  <div class="chips">
-    <button class="chip" type="button" data-set='{"r":2.9,"pas":0.5}'>si assesta</button>
-    <button class="chip" type="button" data-set='{"r":3.2,"pas":0.5}'>periodo due: modulazione</button>
-    <button class="chip" type="button" data-set='{"r":3.83,"pas":0.5}'>periodo tre</button>
-    <button class="chip" type="button" data-set='{"r":3.9,"pas":0.5}'>caos, timbro</button>
-    <button class="chip" type="button" data-set='{"r":3.9,"pas":100}'>caos, note</button>
-  </div>
-  <div class="card">
-    <div id="l-osc"></div>
-    <div class="duo">
-      <div><h3>La forma d'onda</h3><p class="sub">I primi 30 millisecondi dopo mezzo secondo.</p><div class="chart" id="c-ond" tabindex="0"></div></div>
-      <div><h3>Lo spazio delle fasi simulato</h3><p class="sub">Il segnale contro sé stesso, ritardato di T campioni.</p><div class="chart" id="c-fas"></div></div>
+
+<div class="rbar" id="barra"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="ctl solo-qui" data-comando="m2"><label class="lab" for="m2">mappa</label><select id="m2" aria-label="mappa" data-k="m2"><option value="log">logistica</option><option value="hen">Hénon</option><option value="gb">gingerbread man</option></select></div>
+    <div class="rmain solo-r" data-comando="r"><label for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="1" max="4" step="0.001"><output></output></div>
+    <div class="ctl solo-qui" data-comando="m2" data-m="hen"><label class="lab" for="rh">A</label><input type="range" id="rh" data-k="rh" data-d="3" min="0.2" max="1.4" step="0.001"><output></output></div>
+    <div class="ctl solo-qui" data-comando="m2" data-m="gb"><label class="lab" for="g0">x(0)</label><input type="range" id="g0" data-k="g0" data-d="2" min="-2.5" max="7.5" step="0.01"><output></output></div>
+    <div class="ctl solo-qui" data-comando="m2" data-m="gb"><label class="lab" for="g1">x(1)</label><input type="range" id="g1" data-k="g1" data-d="2" min="-2.5" max="7.5" step="0.01"><output></output></div>
+    <div class="ctl solo-qui" data-comando="m2" data-m="gb"><button class="chip" type="button" id="sort">sorteggia la partenza</button></div>
+    <div class="chips solo-r" data-comando="r" aria-label="Valori tipici di r">
+      <button class="chip" type="button" data-set='{"r":2.9}'>2,9 · fermo</button><button class="chip" type="button" data-set='{"r":3.2}'>3,2 · due</button><button class="chip" type="button" data-set='{"r":3.5}'>3,5 · quattro</button><button class="chip" type="button" data-set='{"r":3.83}'>3,83 · tre</button><button class="chip" type="button" data-set='{"r":3.9}'>3,9 · caos</button>
     </div>
-    <div class="controls"><div class="ctl"><label class="lab" for="T">ritardo T</label><input type="range" id="T" data-k="T" data-u=" campioni" min="1" max="60" step="1"><output></output></div></div>
-    <h3>Lo spettro</h3><div class="chart" id="c-spe" tabindex="0"></div>
-    <dl class="read" id="read-o"></dl>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-  <p class="note">Nello spazio delle fasi un'oscillazione periodica disegna una figura chiusa. Con i raddoppi la figura si sdoppia, nel caos le linee non si richiudono più. Truax lo propone come strumento da oscilloscopio: destra e sinistra di un'uscita stereo.</p>
-</section>
+  <div class="controls altri" id="altri">
+    <div class="ctl solo-qui" data-comando="pas"><label class="lab" for="pas">un passo ogni</label><input type="range" id="pas" data-k="pas" data-log="0.05,250" data-d="2" data-u=" ms"><output></output></div>
+    <div class="ctl solo-qui" data-comando="gd"><label class="lab" for="gd">grano di</label><input type="range" id="gd" data-k="gd" data-u=" ms" min="5" max="200" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="gd"><label class="lab" for="sov">grani insieme</label><input type="range" id="sov" data-k="sov" data-d="1" min="0.5" max="8" step="0.5"><output></output></div>
+    <div class="ctl solo-qui" data-comando="cp"><label class="lab" for="cp">coppia numero</label><input type="range" id="cp" data-k="cp" min="1" max="39" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="bit"><label class="lab" for="bit">bit</label><input type="range" id="bit" data-k="bit" min="4" max="22" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="eb"><label class="lab" for="eb">eventi al secondo</label><input type="range" id="eb" data-k="eb" min="3" max="60" step="1"><output></output></div>
+    <div class="ctl" data-comando="hz"><label class="lab" for="f0">da</label><input type="range" id="f0" data-k="f0" data-log="50,2000" data-u=" Hz"><output></output></div>
+    <div class="ctl" data-comando="hz"><label class="lab" for="f1">a</label><input type="range" id="f1" data-k="f1" data-log="100,8000" data-u=" Hz"><output></output></div>
+    <div class="ctl solo-qui" data-comando="T"><label class="lab" for="T">ritardo T</label><input type="range" id="T" data-k="T" min="1" max="60" step="1" data-u=" camp."><output></output></div>
+  </div>
+</div></div>
 
-<section>
-  <h2>2. La mappa sceglie la frequenza dei grani</h2>
-  <p>Per Truax è l'applicazione più interessante. I grani durano in genere 10-50 ms, quindi la mappa avanza a una velocità di mezzo: più lenta della fase, più veloce delle note.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="m2">mappa</label><select id="m2" data-k="m2"><option value="log">logistica</option><option value="gb">gingerbread man</option><option value="hen">Hénon</option></select></div>
-    <div class="ctl" data-m="log"><label class="lab" for="r2">r</label><input type="range" id="r2" data-k="r2" data-d="3" min="2.5" max="4" step="0.001"><output></output></div>
-    <div class="ctl" data-m="hen"><label class="lab" for="rh">A</label><input type="range" id="rh" data-k="rh" data-d="3" min="0.2" max="1.4" step="0.001"><output></output></div>
-    <div class="ctl" data-m="gb"><label class="lab" for="g0">x(0)</label><input type="range" id="g0" data-k="g0" data-d="2" min="-2.5" max="7.5" step="0.01"><output></output></div>
-    <div class="ctl" data-m="gb"><label class="lab" for="g1">x(1)</label><input type="range" id="g1" data-k="g1" data-d="2" min="-2.5" max="7.5" step="0.01"><output></output></div>
-    <button class="btn" type="button" id="sort" data-m="gb">Sorteggia la partenza</button>
-  </div>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="gd">durata del grano</label><input type="range" id="gd" data-k="gd" data-u=" ms" min="5" max="200" step="1"><output></output></div>
-    <div class="ctl"><label class="lab" for="sov">grani insieme</label><input type="range" id="sov" data-k="sov" data-d="1" min="0.5" max="8" step="0.5"><output></output></div>
-    <div class="ctl"><label class="lab" for="h0">da</label><input type="range" id="h0" data-k="h0" data-log="60,2000" data-u=" Hz"><output></output></div>
-    <div class="ctl"><label class="lab" for="h1">a</label><input type="range" id="h1" data-k="h1" data-log="200,8000" data-u=" Hz"><output></output></div>
-  </div>
-  <div class="chips" data-m="gb">
-    <button class="chip" type="button" data-set='{"g0":0.5,"g1":0.5}'>periodo 6</button><button class="chip" type="button" data-set='{"g0":0,"g1":2}'>periodo 30</button><button class="chip" type="button" data-set='{"g0":0,"g1":-0.1}'>regolare, poi un'escursione</button><button class="chip" type="button" data-set='{"g0":-0.31,"g1":-0.2}'>caos</button>
-  </div>
-  <p class="formula" id="f2"></p>
-  <div class="card"><div id="l-gra"></div><div class="chart" id="c-gra" tabindex="0"></div>
-    <div class="duo"><div><h3>Ogni valore e il seguente</h3><p class="sub">I punti stanno su una figura precisa: è la firma della mappa.</p><div class="chart" id="c-rit"></div></div><div><dl class="read" id="read-g"></dl><p class="note" id="nota-g"></p></div></div></div>
-</section>
-
-<section>
-  <h2>3. La mappa o il sorteggio? Prova cieca</h2>
-  <p>Secondo Truax non è chiaro che una funzione caotica assegnata a un parametro sia più musicale di una casuale. Qui ci sono due successioni con <strong>gli stessi identici valori</strong>: in una l'ordine è quello della mappa logistica, nell'altra sono stati rimescolati. Quale delle due è la mappa?</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="rb">r</label><input type="range" id="rb" data-k="rb" data-d="2" min="3.5" max="4" step="0.01"><output></output></div>
-    <div class="ctl"><label class="lab" for="eb">eventi al secondo</label><input type="range" id="eb" data-k="eb" data-log="3,60"><output></output></div>
-  </div>
+<main class="wrap numerate">
+<section id="frequenza" data-usa="r pas hz">
+  <h2>Un numero diventa una frequenza</h2>
+  <p>La mappa da cui parte Truax, la più semplice e la più citata, è la <strong>logistica</strong>. Prende un numero <i>x</i> fra 0 e 1 e ne calcola un altro, sempre fra 0 e 1; poi ricomincia da quello.</p>
+  <p class="formula"><i>x</i>(<i>n</i>+1) = <i>r</i> · <i>x</i>(<i>n</i>) · [1 − <i>x</i>(<i>n</i>)]</p>
+  <p>Il numero <i>n</i> conta i passi. Il parametro <i>r</i> decide che cosa fanno i valori: sotto 3 si fermano su uno solo, poco oltre 3 ne alternano due, poi quattro, poi otto; dopo 3,57 comincia la zona caotica. Da dove venga tutto questo è spiegato nella <a href="may1976.html">pagina su May</a>, dove <i>r</i> si chiama <i>a</i>. Qui interessa che cosa se ne sente.</p>
+  <p>Il modo più diretto è dare i valori a un <strong>oscillatore</strong>, cioè a un'onda sinusoidale di cui si può cambiare la frequenza. A <i>x</i> = 0 corrisponde la frequenza più bassa scelta nella barra («da»), a <i>x</i> = 1 la più alta («a»), e in mezzo si sale per intervalli uguali, come su una tastiera. L'oscillatore tiene la sua frequenza finché la mappa non fa un altro passo.</p>
   <div class="card">
+    <div class="chart" id="c-gradini" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, dall'inizio del suono. Ci stanno sempre venti passi, corti o lunghi che siano.</dd>
+      <dt>in verticale</dt><dd>la frequenza dell'oscillatore.</dd>
+      <dt><i class="k-ser"></i>ogni gradino</dt><dd>un valore della mappa. È largo quanto dura un passo.</dd>
+    </dl>
+    <p class="adesso" id="ora-1"></p>
+    <div id="l-osc"></div>
+  </div>
+  <p>Con un passo ogni 250 ms ogni gradino è una nota, e la successione si segue a orecchio. È l'uso che ne fa Jeff Pressing (1988), citato da Truax: i valori della mappa diventano altezze di note successive.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con <i>r</i> = 2,9 la frequenza oscilla un po' e si ferma. I primi gradini, quelli del viaggio verso il valore finale, si chiamano <strong>transitorio</strong>. <button class="chip" type="button" data-set='{"r":2.9,"pas":250}'>imposta</button></li>
+    <li>Con 3,5 le frequenze diventano quattro e tornano sempre nello stesso ordine: un <strong>ciclo</strong> di 4. <button class="chip" type="button" data-set='{"r":3.5,"pas":250}'>imposta</button></li>
+    <li>Con 3,9 non si vede un ciclo. <button class="chip" type="button" data-set='{"r":3.9,"pas":250}'>imposta</button></li>
+  </ol></div>
+  <p class="note">I comandi restano in alto mentre scorri. In ogni sezione compaiono quelli che servono lì; uno sbiadito in quella sezione non ha effetto.</p>
+</section>
+
+<section id="timbro" data-usa="r pas hz">
+  <h2>Dai gradini al timbro</h2>
+  <p>Fin qui la mappa ha scelto note. Truax vuole che agisca dentro il suono, e osserva che il risultato dipende da ogni quanto si fa un passo. Accorcia il passo: 250 ms, poi 20, poi mezzo millisecondo. I valori della mappa sono gli stessi, cambia la fretta con cui escono.</p>
+  <div class="controls"><button class="chip" type="button" data-set='{"r":3.2,"pas":250}'>250 ms</button><button class="chip" type="button" data-set='{"r":3.2,"pas":20}'>20 ms</button><button class="chip" type="button" data-set='{"r":3.2,"pas":0.5}'>0,5 ms</button><span class="sub">con <i>r</i> = 3,2, due frequenze che si alternano</span></div>
+  <div class="card">
+    <h3>La forma d'onda</h3>
+    <div class="chart" id="c-ond" tabindex="0"></div>
+    <p class="sub">Trenta millisecondi di suono, presi dopo mezzo secondo. In orizzontale il tempo, in verticale lo spostamento dell'onda. Dove le creste sono fitte la frequenza è alta.</p>
+    <h3>Lo spettro</h3>
+    <div class="chart" id="c-spe" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>le frequenze di cui è fatto il suono, dalle gravi alle acute.</dd>
+      <dt>in verticale</dt><dd>quanta ce n'è, in decibel: 0 è una sinusoide a piena ampiezza, −40 un centesimo di quell'ampiezza.</dd>
+      <dt><i class="k-ser"></i>linea blu</dt><dd>lo spettro medio di tutto il suono. Una punta stretta è una frequenza precisa.</dd>
+      <dt><i class="k-tratto"></i>riga arancione</dt><dd>la media delle frequenze che la mappa sta scegliendo.</dd>
+    </dl>
+    <p class="adesso" id="ora-2"></p>
+    <dl class="read" id="read-o"></dl>
+    <div id="l-osc2"></div>
+  </div>
+  <p>Questi numeri valgono per le frequenze iniziali, da 200 a 2000 Hz. Con 250 ms lo spettro ha due punte, una per nota. Con mezzo millisecondo il passo è più corto dell'onda, e quelle due punte non ci sono più. La più alta sta a 956 Hz, la media delle due frequenze, e ne compaiono altre a 1000 Hz di distanza. Sono 1000 perché il ciclo di due passi dura un millisecondo e quindi torna mille volte al secondo. Una frequenza che ne fa oscillare un'altra così in fretta è una <strong>modulazione di frequenza</strong>, ed è quello che Truax ottiene oltre <i>r</i> = 3. Le altre punte vicine a queste, per esempio a 44 e a 1044 Hz, sono quelle che cadrebbero sotto lo zero: −44 e −1044 Hz si ripiegano e si sentono come 44 e 1044.</p>
+  <p>Nell'articolo questa distinzione vale quando la mappa avanza a intervalli più brevi del periodo dell'onda. Con <i>r</i> fra 1 e 3 si sente un transitorio e poi una frequenza fissa. Oltre 3 c'è il segnale modulato. Nella zona caotica ci sono «periodicità complesse», e perché non un caos vero lo dice la sezione 6.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Un ciclo di 4 torna la metà delle volte, e le punte si avvicinano: 500 Hz. <button class="chip" type="button" data-set='{"r":3.5,"pas":0.5}'>imposta</button></li>
+    <li>Nel caos, fra una punta e l'altra lo spettro si riempie. <button class="chip" type="button" data-set='{"r":3.9,"pas":0.5}'>imposta</button></li>
+    <li>Tieni <i>r</i> = 3,9 e allunga il passo un po' alla volta mentre ascolti: cerca il punto in cui ricominci a sentire note. <button class="chip" type="button" data-set='{"r":3.9,"pas":5}'>parti da 5 ms</button></li>
+  </ol></div>
+</section>
+
+<section id="fasi" data-usa="r pas hz T">
+  <h2>Il segnale contro sé stesso</h2>
+  <p>Lo spettro dice quali frequenze ci sono, ma non dice se il suono, dopo un po', torna uguale. Truax ricorda uno strumento usato per studiare i multifonici, i suoni di un legno in cui si sentono più altezze insieme: lo <strong>spazio delle fasi simulato</strong> (<i>pseudo phase space</i>). Si prende il segnale e una sua copia in ritardo di pochi campioni, T. Il primo muove un punto in orizzontale, la seconda lo muove in verticale. Se il suono si ripete, il punto ripassa sulla stessa strada e disegna una figura chiusa.</p>
+  <p>In tempo reale bastano un convertitore stereo e un oscilloscopio: il segnale diretto su un asse, quello ritardato sull'altro.</p>
+  <div class="card">
+    <div class="duo">
+      <div class="chart" id="c-fas"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <dl class="leggi">
+          <dt>in orizzontale</dt><dd>il segnale adesso.</dd>
+          <dt>in verticale</dt><dd>lo stesso segnale T campioni dopo. Un campione dura circa 0,023 ms.</dd>
+          <dt><i class="k-ser"></i>linea blu</dt><dd>il percorso del punto in 50 ms. Un giro è un'onda.</dd>
+        </dl>
+        <p class="adesso" id="ora-3"></p>
+      </div>
+    </div>
+  </div>
+  <p>Una frequenza fissa disegna un anello solo. Il ritardo T ne cambia la forma: quando vale un quarto d'onda l'anello è un cerchio, quando è molto più corto si schiaccia sulla diagonale, perché segnale e copia sono quasi uguali.</p>
+  <p>Con i cicli serve un'accortezza. La mappa torna uguale dopo 2 o 4 passi, ma il suono torna uguale solo se in quei passi entra un numero intero di onde. Altrimenti ogni ciclo riparte da un punto diverso dell'onda e gli anelli si spostano. I bottoni qui sotto scelgono la durata del passo in modo che, in media, ci stia un'onda per passo.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Un passo per onda: un anello con 2,9, due con 3,2, quattro con 3,5. È il raddoppio del periodo, disegnato. <button class="chip" type="button" data-accorda="2.9">2,9</button> <button class="chip" type="button" data-accorda="3.2">3,2</button> <button class="chip" type="button" data-accorda="3.5">3,5</button></li>
+    <li>Lo stesso con 3,9: i giri non si sovrappongono. <button class="chip" type="button" data-accorda="3.9">3,9</button></li>
+    <li>Torna a 3,2 con un passo di 0,5 ms. Il ciclo della mappa c'è ancora, la figura chiusa no. <button class="chip" type="button" data-set='{"r":3.2,"pas":0.5,"T":10}'>imposta</button></li>
+  </ol></div>
+  <p class="note">Truax parla di figure chiuse per i suoni periodici, e di raddoppi e triplicazioni del periodo per quelli caotici degli strumenti. L'accordo fra passo e onda è una precisazione della pagina: riguarda questo oscillatore, dove a raddoppiare è la mappa e non il suono.</p>
+</section>
+
+<section id="grani" data-usa="m2 r gd hz">
+  <h2>Un passo per ogni grano</h2>
+  <p>L'oscillatore serve a capire il meccanismo, ma per Truax una forma d'onda fissa è un modello povero della realtà acustica. Trova più interessante la sintesi granulare, dove il suono è fatto di frammenti brevissimi, i <strong>grani</strong>. A ogni grano la mappa fa un passo, e il valore decide la frequenza di quel grano. Chi suona controlla <i>r</i>.</p>
+  <p>Un grano dura in genere fra 10 e 50 ms. La mappa va quindi più lenta di quando pilotava la fase dell'oscillatore nella sezione 2 e più svelta delle note della sezione 1. È una zona in mezzo fra il timbro e la composizione.</p>
+  <div class="card">
+    <div class="chart" id="c-gra" tabindex="0"></div>
+    <dl class="leggi">
+      <dt><i class="k-grano"></i>ogni trattino</dt><dd>un grano. Comincia quando nasce il grano ed è lungo quanto dura: con 30 ms è poco più di un punto.</dd>
+      <dt>in orizzontale</dt><dd>il tempo, dieci secondi.</dd>
+      <dt>in verticale</dt><dd>la frequenza del grano, cioè il valore della mappa in quel passo.</dd>
+    </dl>
+    <p class="adesso" id="ora-4"></p>
+    <div id="l-gra"></div>
+  </div>
+  <p>Con <i>r</i> bassa le file di trattini sono poche e diritte, una per valore del ciclo. Nella zona caotica riempiono una fascia. Il risultato, scrive Truax, si percepisce come una tessitura caotica, paragonabile alla turbolenza.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Fai partire il suono e porta <i>r</i> da 2,9 a 3,9 con il cursore. È il gesto che Truax affida a chi suona. <button class="chip" type="button" data-set='{"m2":"log","r":2.9,"gd":30,"sov":2}'>parti da 2,9</button></li>
+    <li>Allunga i grani a 200 ms, uno alla volta: tornano le note della sezione 1. <button class="chip" type="button" data-set='{"m2":"log","r":3.9,"gd":200,"sov":1}'>imposta</button></li>
+    <li>Scendi a 15 ms con la stessa <i>r</i>. <button class="chip" type="button" data-set='{"m2":"log","r":3.9,"gd":15,"sov":2}'>imposta</button></li>
+  </ol></div>
+  <p class="note">Il comando «mappa» ha altre due scelte, spiegate nella sezione che segue. I grani di questa pagina sono sinusoidi: non riproducono il sistema di Truax.</p>
+</section>
+
+<section id="seguente" data-usa="m2 r cp hz">
+  <h2>Ogni valore e il seguente</h2>
+  <p>Nella zona caotica i trattini di prima sembrano sparsi senza regola. La regola però c'è, ed è l'equazione. Per vederla si cambia disegno: invece di mettere i valori nel tempo, si mette ogni valore contro quello che lo segue.</p>
+  <div class="card">
+    <div class="duo">
+      <div><h3>I primi quaranta grani, in fila</h3><div class="chart" id="c-fila" tabindex="0"></div></div>
+      <div><h3>Ogni valore e il seguente</h3><div class="chart" id="c-rit"></div></div>
+    </div>
+    <dl class="leggi">
+      <dt>a sinistra</dt><dd>in orizzontale il numero del grano, in verticale il valore della mappa, prima che diventi una frequenza.</dd>
+      <dt>a destra</dt><dd>in orizzontale il valore di un grano, in verticale quello del grano dopo. Ci sono tremila coppie, e il tempo non c'è più.</dd>
+      <dt><i class="k-punto2"></i>arancione</dt><dd>la stessa coppia nei due disegni: due punti a sinistra, uno solo a destra. Cambiala con «coppia numero» nella barra.</dd>
+    </dl>
+    <p class="adesso" id="ora-5"></p>
+    <dl class="read" id="read-g"></dl>
+    <div id="l-gra2"></div>
+  </div>
+  <p>Con la logistica in zona caotica i punti a destra stanno tutti su una parabola, che è l'equazione disegnata. Sopra ogni valore c'è un punto solo: se conosci un grano, conosci il seguente.</p>
+  <h3>Mappe che ricordano due valori</h3>
+  <p>Truax cita anche mappe a due variabili, fra cui quella di Hénon e il <i>gingerbread man</i>, l'omino di pan di zenzero. Potrebbero governare insieme frequenza e tempo dei grani. Nota però che in molte di queste la seconda variabile è soltanto il valore precedente della prima, a volte riscalato. Bastano allora un'equazione sola e un ritardo di un passo:</p>
+  <p class="formula" id="f2"></p>
+  <p>Adesso per calcolare un grano servono i due precedenti. A destra, sopra lo stesso valore, possono esserci più punti: conoscerne uno non basta a sapere il seguente, conoscerne due sì. E per partire ci vogliono due numeri, che secondo Truax si possono sorteggiare.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Nel <i>gingerbread man</i> la partenza decide tutto. Alcune danno un ciclo. <button class="chip" type="button" data-set='{"m2":"gb","g0":0.5,"g1":0.5}'>periodo 6</button> <button class="chip" type="button" data-set='{"m2":"gb","g0":0,"g1":2}'>periodo 30</button></li>
+    <li>Altre finiscono in una zona caotica con dei buchi, e il disegno a destra diventa l'omino. <button class="chip" type="button" data-set='{"m2":"gb","g0":-0.31,"g1":-0.2}'>caos</button></li>
+    <li>Questa resta regolare per circa 360 grani, poi scappa. Guardala nel grafico della sezione 4: con un grano ogni 15 ms succede dopo cinque secondi e mezzo. <button class="chip" type="button" data-set='{"m2":"gb","g0":0,"g1":-0.1,"gd":30,"sov":2}'>imposta</button></li>
+    <li>La mappa di Hénon con <i>A</i> = 1,4. <button class="chip" type="button" data-set='{"m2":"hen","rh":1.4}'>imposta</button> Poi torna alla <button class="chip" type="button" data-set='{"m2":"log","r":3.9}'>logistica</button></li>
+  </ol></div>
+  <p>Truax descrive partenze come la terza, «periodicità locali con escursioni caotiche». In questo caso l'escursione non viene dall'equazione. Con le frazioni esatte la successione è periodica e torna al punto di partenza dopo 126 passi. A farla scappare è il calcolatore, che non può scrivere 0,1 senza arrotondarlo.</p>
+</section>
+
+<section id="cifre" data-usa="r bit eb hz">
+  <h2>Il caos di un calcolatore si ripete</h2>
+  <p>Se gli arrotondamenti cambiano una successione, viene da chiedersi quanto sia fedele il caos calcolato. Truax ne parla a proposito dell'oscillatore: in precisione singola la zona caotica dà periodicità complesse e non un caos che non torna mai. Il motivo si vede bene togliendo cifre.</p>
+  <p>Con 8 <strong>bit</strong> un numero fra 0 e 1 può avere 256 valori e basta. La mappa logistica cade sempre su uno di quelli. Prima o poi ne ritrova uno già uscito, e siccome la regola è la stessa, da lì ripete tutto. Qui i conti sono fatti apposta con pochi bit, tagliando a ogni passo le cifre in più.</p>
+  <div class="card">
+    <h3 id="t-seq"></h3>
+    <div class="chart" id="c-seq" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>i due assi</dt><dd>il passo, e il valore della mappa.</dd>
+      <dt><i class="k-punto2"></i>punti arancioni</dt><dd>il primo valore che ritorna, ogni volta che ritorna. Fra un punto arancione e l'altro c'è un ciclo intero.</dd>
+    </dl>
+    <h3>Quanto è lungo il ciclo, bit per bit</h3>
+    <div class="chart" id="c-bit" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>con quanti bit si calcola.</dd>
+      <dt>in verticale</dt><dd>dopo quanti passi la successione ricomincia. Ogni tacca vale dieci volte quella sotto.</dd>
+      <dt><i class="k-bar2"></i>barra arancione</dt><dd>i bit scelti nella barra in alto, gli stessi del disegno sopra.</dd>
+    </dl>
+    <p class="adesso" id="ora-6"></p>
+    <dl class="read" id="read-b"></dl>
+    <div id="l-bit"></div>
+  </div>
+  <p>Con più bit il ciclo tende ad allungarsi, ma senza regolarità. A <i>r</i> = 3,9 e 14 bit è di 74 passi, con 15 è di 2: quella successione finisce su due valori che si alternano. <button class="chip" type="button" data-set='{"r":3.9,"bit":14}'>14 bit</button> <button class="chip" type="button" data-set='{"r":3.9,"bit":15}'>15 bit</button></p>
+  <p>La precisione singola di cui parla Truax ha 32 bit. Partendo da 0,1 con <i>r</i> = 3,8 la successione entra in un ciclo di 218 passi; con <i>r</i> = 3,9 in uno di 1031. A 67 grani al secondo, la velocità iniziale della sezione 4, sono poco più di 3 e 15 secondi. Le altre sezioni di questa pagina calcolano con 64 bit.</p>
+</section>
+
+<section id="cieca" data-usa="r eb hz">
+  <h2>La mappa o il sorteggio? Prova cieca</h2>
+  <p>Fin qui la regola si è vista, nel disegno di ogni valore contro il seguente. Se passi anche nel suono, e se valga la pena, è la domanda che Truax mette nell'articolo stesso (pp. 101-102):</p>
+  <blockquote lang="en">«it is not clear that an arbitrary mapping of a non-linear function is inherently more musical than, for instance, a random or stochastic function. The musicality may reside in the musical knowledge of the mapper more than in the source function.»</blockquote>
+  <p>Non è chiaro, cioè, che assegnare una mappa a un parametro sia più musicale che assegnargli numeri casuali; può darsi che la musicalità stia in chi decide l'assegnazione. Aggiunge che le note di sala possono convincere il pubblico, ma per poco.</p>
+  <p>Per confrontare la mappa con il caso bisogna che tutto il resto sia uguale. Le due successioni qui sotto hanno <strong>gli stessi identici valori</strong>, quindi le stesse frequenze, ciascuna lo stesso numero di volte. In una l'ordine è quello della mappa logistica. Nell'altra i valori sono stati rimescolati. Quale delle due è la mappa?</p>
+  <div class="card">
+    <p class="adesso" id="ora-7"></p>
     <div class="duo"><div><h3>Successione 1</h3><div id="l-1"></div></div><div><h3>Successione 2</h3><div id="l-2"></div></div></div>
     <div class="controls"><button class="btn" type="button" id="d1">La mappa è la 1</button><button class="btn" type="button" id="d2">La mappa è la 2</button><button class="btn" type="button" id="nuova">Nuova coppia</button><span class="esito" id="esito" role="status"></span></div>
-    <div id="svela" hidden><p class="sub">Ogni valore e il seguente. La mappa disegna la sua parabola, il rimescolamento una nuvola.</p><div class="duo"><div class="chart" id="c-r1"></div><div class="chart" id="c-r2"></div></div></div>
+    <div id="svela" hidden><p class="sub">Ogni valore e il seguente, come nella sezione 5. Le successioni sono disegnate nell'ordine in cui le hai ascoltate.</p><div class="duo"><div><h3>Successione 1</h3><div class="chart" id="c-r1"></div></div><div><h3>Successione 2</h3><div class="chart" id="c-r2"></div></div></div></div>
     <dl class="read" id="read-c"></dl>
   </div>
-  <p class="note">Comincia lento, poi sali a 30 o più eventi al secondo: se a quella velocità non distingui più le due, per l'orecchio contano solo <em>quali</em> valori escono, non in che ordine. È una misura utile prima di usare una mappa su un dizionario di suoni. Con poche risposte il punteggio non prova niente: a caso si indovina una volta su due.</p>
+  <p>I disegni compaiono solo dopo la risposta. Se cambi <i>r</i> o la velocità parte una coppia nuova, e le risposte si contano a parte per ogni combinazione, perché sono prove diverse.</p>
+  <dl class="leggi">
+    <dt>se le distingui</dt><dd>a quella velocità e con quella <i>r</i> l'ordine porta qualcosa che il sorteggio non dà.</dd>
+    <dt>se non le distingui</dt><dd>in quel caso contano i valori che escono e non la loro successione, e un sorteggio fra gli stessi valori vale quanto la mappa.</dd>
+    <dt>quante prove</dt><dd>a caso si indovina una volta su due. Tirando a indovinare, cinque risposte giuste su cinque capitano una volta su 32, circa il 3%. Decidi prima quante prove fare, poi guarda il punteggio. Poche prove non bastano neanche per dire che le due non si distinguono.</dd>
+  </dl>
+  <div class="prova"><strong>Da dove cominciare</strong><ul>
+    <li>Le tre <i>r</i> usate nel capitolo 7 della tesi, a otto eventi al secondo. <button class="chip" type="button" data-set='{"r":3.5,"eb":8}'>3,5</button> <button class="chip" type="button" data-set='{"r":3.57,"eb":8}'>3,57</button> <button class="chip" type="button" data-set='{"r":3.9,"eb":8}'>3,9</button></li>
+    <li>La stessa <i>r</i> a velocità diverse. <button class="chip" type="button" data-set='{"eb":4}'>4 al secondo</button> <button class="chip" type="button" data-set='{"eb":15}'>15</button> <button class="chip" type="button" data-set='{"eb":40}'>40</button></li>
+  </ul></div>
+  <p class="note">Nella tesi la domanda è ancora aperta. Le tre coppie preparate là, da PGE, vanno ascoltate, e sono un'altra prova: la mappa vi decide le attese fra i grani, qui decide la loro frequenza. Quello che senti in questa pagina non risponde per quelle.</p>
 </section>
 
-<section>
-  <h2>4. Il caos di un calcolatore si ripete</h2>
-  <p>Truax nota che in precisione singola la zona caotica dà «periodicità complesse» e non un caos che non torna mai. Con un numero finito di valori, prima o poi ne ricapita uno, e da lì tutto si ripete. Togli bit e senti il ciclo accorciarsi.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="rp">r</label><input type="range" id="rp" data-k="rp" data-d="2" min="3.6" max="3.99" step="0.01"><output></output></div>
-    <div class="ctl"><label class="lab" for="bit">bit</label><input type="range" id="bit" data-k="bit" min="4" max="22" step="1"><output></output></div>
-  </div>
-  <div class="card"><div class="chart" id="c-bit" tabindex="0"></div><div id="l-bit"></div><dl class="read" id="read-b"></dl></div>
-  <p class="foot">Suoni e grafici sono calcolati in questa pagina e non riproducono il sistema di Truax. La prova cieca e la sezione sui bit sono mie. Il seguito, con la mappa che legge un file: <a href="discipio-tisato1993.html">Il puntatore caotico</a>.</p>
+<section id="riepilogo" data-usa="">
+  <h2>Riepilogo</h2>
+  <p>Da un capo all'altro della pagina c'è una mappa che produce valori. Cambiano la velocità con cui escono, che cosa comandano e che cosa si mette sui due assi.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#frequenza">1. Gradini</a></td><td>tempo</td><td>frequenza dell'oscillatore</td><td>Che cosa sceglie la mappa, passo per passo?</td></tr>
+    <tr><td><a href="#timbro">2. Spettro</a></td><td>frequenza</td><td>ampiezza, in decibel</td><td>Di quali frequenze è fatto il timbro?</td></tr>
+    <tr><td><a href="#fasi">3. Il segnale contro sé stesso</a></td><td>segnale ora</td><td>segnale T campioni dopo</td><td>Il suono torna uguale?</td></tr>
+    <tr><td><a href="#grani">4. Grani</a></td><td>tempo</td><td>frequenza del grano</td><td>Che tessitura ne viene?</td></tr>
+    <tr><td><a href="#seguente">5. Ogni valore e il seguente</a></td><td>valore di un grano</td><td>valore del grano dopo</td><td>C'è una regola fra un grano e l'altro?</td></tr>
+    <tr><td><a href="#cifre">6. Lunghezza del ciclo</a></td><td>numero di bit</td><td>passi prima di ripetersi</td><td>Quanto dura il caos calcolato?</td></tr>
+    <tr><td><a href="#cieca">7. Prova cieca</a></td><td colspan="2">nessun grafico, si ascolta</td><td>La regola si sente?</td></tr>
+  </tbody></table></div></div>
+  <p>Per Truax una tecnica di sintesi regge nel tempo se riflette un modello di come il suono si comporta. Nel caos vede questo: un comportamento complesso che nasce da pochi fattori semplici. Alle corrispondenze arbitrarie fra frattali e parametri musicali preferisce quindi la sintesi granulare, che lavora sul micro-livello.</p>
+  <h3>In PGE</h3>
+  <p>L'idea della sezione 4 si scrive così. La mappa fa un passo a ogni grano (è il <code>clock: grain</code>, sottinteso), e il valore decide di quanto trasporre il frammento letto dal file. La formula può andare da −12 a +12 semitoni; con <code>r: 3.8</code> la mappa ne usa da −7,7 a +10,8.</p>
+  <pre class="yaml">maps:
+  m1: {type: logistic, r: 3.8}
+pitch:
+  semitones: (24*m1 - 12)</pre>
+  <p>Truax muove <i>r</i> mentre il suono scorre. PGE lavora in tempo differito: il movimento si scrive prima, con un inviluppo su <code>r</code>. Il <i>gingerbread man</i> della sezione 5 non è nel catalogo, ma l'equazione si può scrivere nello YAML. <code>transient: 0</code> fa partire i grani dai due valori scritti, senza scartare i primi 300 passi. Sono gli stessi della terza prova della sezione 5.</p>
+  <pre class="yaml">maps:
+  m1:
+    type: custom
+    x: 1 - y + abs(x)
+    y: x
+    x0: -0.1
+    y0: 0
+    transient: 0
+pitch:
+  semitones: (3*m1)</pre>
+  <p class="foot">Suoni e grafici sono calcolati in questa pagina. Sono della pagina, e non di Truax, l'accordo fra passo e onda, il calcolo a pochi bit, la prova cieca e le righe su PGE. Per provare la mappa con i grani di un file: <a href="../banchi/mappa-logistica.html">Mappa logistica e grani</a>. Il seguito, con la mappa che decide da dove leggere: <a href="discipio-tisato1993.html">Il puntatore caotico</a>.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
 <script>
 (() => {
-  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, DO = 4, DG = 10, NB = 48;
-  const S = { r: 3.9, pas: 0.5, f0: 200, f1: 2500, T: 10, m2: 'log', r2: 3.8, rh: 1.4, g0: 0, g1: -0.1, gd: 30, sov: 2, h0: 200, h1: 2400, rb: 3.8, eb: 6, rp: 3.8, bit: 8 };
-  const logHz = (a, b, v) => a * Math.pow(Math.max(b, a + 1) / a, v);
-  const quadro = h => Math.min(300, Math.max(220, h.clientWidth));
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, L = M.logistica, DO = 5, DG = 10, DB = 12, NB = 48, NG = 20, NF = 40, NS = 80;
+  const S = { r: 3.9, pas: 250, f0: 200, f1: 2000, T: 10, m2: 'log', rh: 1.4, g0: 0, g1: -0.1, gd: 30, sov: 2, cp: 10, eb: 8, bit: 8 };
+  const alta = () => Math.max(S.f1, S.f0 + 1), hz = v => S.f0 * Math.pow(alta() / S.f0, v);   /* da 0..1 a Hz, per intervalli uguali */
+  const num = v => it(v, v < 10 ? 2 : v < 100 ? 1 : 0).replace(/,0+$/, ''), Hz = v => Math.round(v) + ' Hz', quadro = h => Math.min(320, Math.max(220, h.clientWidth));
+  const NOMI = ['', 'un', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto'], assiHz = () => { const a = Math.log(S.f0), b = Math.log(alta()); return { yd: [a, b], yt: tacche(a, b, 3), yf: v => String(Math.round(Math.exp(v))) }; };
 
-  /* ---- 1. oscillatore ---- */
+  /* il regime della logistica: { per, v, media } con la frequenza media in Hz */
+  let reg = null;
+  function regime(r) { const per = M.periodo(L, r, 0.1, 64), v = M.orbita(L, 0.1, r, per || 4000, 6000); return { per, v, media: v.reduce((s, x) => s + hz(x), 0) / v.length }; }
+
+  /* ---- 1-3. oscillatore ---- */
   let osc = null;
-  function rendiOsc() { if (osc) return osc; const n = DO * SR, o = new Float32Array(n), m = S.pas * SR / 1000, hi = Math.max(S.f1, S.f0); let x = 0.1, ph = 0, next = 0, w = 0; for (let i = 0; i < n; i++) { if (i >= next) { x = M.logistica(x, S.r); w = 2 * Math.PI * (S.f0 + (hi - S.f0) * x) / SR; next += m; } ph += w; o[i] = Math.sin(ph); } return osc = Suono.rifinisci([o])[0]; }
-  function disegnaOsc() {
-    const b = rendiOsc(), i0 = SR / 2, n = Math.round(0.03 * SR), P = [];
-    const p = plot($('c-ond'), { h: 230, xd: [0, 30], yd: [-0.85, 0.85], xt: [0, 10, 20, 30], yt: [0], yf: () => '0', xl: 'millisecondi', m: { l: 24, t: 10 } }); for (let i = 0; i < n; i++) P.push([p.X(i / SR * 1000), p.Y(b[i0 + i])]);
-    mount($('c-ond'), p, poly('ln" style="stroke-width:1.3', P), [], 'Forma d’onda');
-    const h = quadro($('c-fas')); G.tela($('c-fas'), { h, xd: [-0.85, 0.85], yd: [-0.85, 0.85], xt: [0], yt: [0], xf: () => '0', yf: () => '0', xl: 'segnale ora', yl: 'segnale ' + S.T + ' campioni dopo', m: { l: 24 } }, (c, p) => { c.strokeStyle = G.col('--series'); c.globalAlpha = 0.55; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < 2200; i++) c[i ? 'lineTo' : 'moveTo'](p.X(b[i0 + i]), p.Y(b[i0 + i + S.T])); c.stroke(); }, '', [], 'Spazio delle fasi simulato');
-    const s = Suono.spettroMedio(b, 8192), f = k => k * SR / 8192, lx = v => Math.log10(v), yd = [-80, 0], ps = plot($('c-spe'), { h: 180, xd: [lx(40), lx(16000)], yd, xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lx), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], xl: 'Hz', yl: 'dB' });
-    const bd = new Map(); for (let k = 8; f(k) < 16000; k++) { const x = Math.round(ps.X(lx(f(k)))), v = 20 * Math.log10(s[k] + 1e-9); if (!bd.has(x) || bd.get(x)[0] < v) bd.set(x, [v, f(k)]); } const L = [...bd]; mount($('c-spe'), ps, poly('ln" style="stroke-width:1.4', L.map(([x, v]) => [x, ps.Y(Math.max(yd[0], v[0]))])), L.map(([x, v]) => ({ x, y: q(ps.Y(Math.max(yd[0], v[0]))), v: Math.round(v[1]) + ' Hz', s: it(v[0], 0) + ' dB' })), 'Spettro medio');
-    const per = M.periodo(M.logistica, S.r, 0.1), fm = (S.f0 + Math.max(S.f1, S.f0)) / 2, pp = 1000 / fm / S.pas;
-    fillRead('read-o', [['la mappa', per === 0 ? 'nessun ciclo fino a 64' : per === 1 ? 'un valore' : 'ciclo di ' + per], ['passi della mappa per ogni periodo dell’onda', it(pp, pp < 1 ? 2 : 1)], ['che cosa aspettarsi', S.pas > 40 ? 'note distinte' : pp < 1 ? 'fra note e timbro' : 'un timbro'], ['ciclo della mappa in Hz', per > 1 ? it(1000 / S.pas / per, 0) + ' Hz' : 'non c’è']]);
+  function rendiOsc() {   /* il cambio di frequenza cade anche fra due campioni: la fase tiene conto della frazione */
+    if (osc) return osc; const n = DO * SR, o = new Float32Array(n), m = S.pas * SR / 1000; let x = L(0.1, S.r), w = 2 * Math.PI * hz(x) / SR, ph = 0, next = m;
+    for (let i = 0; i < n; i++) { o[i] = Math.sin(ph); ph += w; while (next <= i + 1) { x = L(x, S.r); const w2 = 2 * Math.PI * hz(x) / SR; ph += (i + 1 - next) * (w2 - w); w = w2; next += m; } }
+    return osc = Suono.rifinisci([o])[0];
   }
-  const l1 = Suono.lettore($('l-osc'), { nome: 'truax-oscillatore', rendi: () => [rendiOsc()] });
+  function disegnaGradini() {
+    const v = M.orbita(L, 0.1, S.r, NG), sec = S.pas * NG > 2000, u = sec ? 1000 : 1, D = S.pas * NG / u, onde = S.pas * reg.media / 1000, a = assiHz();
+    const p = plot($('c-gradini'), Object.assign({ h: 230, xd: [0, D], xt: tacche(0, D, 5), xf: num, xl: sec ? 'secondi' : 'millisecondi', yl: 'Hz' }, a)), P = [];
+    v.forEach((x, i) => { const y = p.Y(Math.log(hz(x))); P.push([p.X(i * S.pas / u), y], [p.X((i + 1) * S.pas / u), y]); });
+    mount($('c-gradini'), p, poly('ln', P), v.map((x, i) => ({ x: q(p.X((i + 0.5) * S.pas / u)), y: q(p.Y(Math.log(hz(x)))), v: Hz(hz(x)), s: 'passo ' + (i + 1) + ' · x = ' + it(x, 3) })), 'La frequenza dell’oscillatore nei primi venti passi della mappa');
+    const { per, v: c } = reg;
+    $('ora-1').textContent = 'Adesso, con r = ' + it(S.r, 3) + ' e un passo ogni ' + num(S.pas) + ' ms: la frequenza cambia ' + num(1000 / S.pas) + ' volte al secondo, e in un passo ' + (onde < 1 ? 'non entra neanche un’onda intera (in media ' + it(onde, 2) + ').' : 'entrano in media ' + num(onde) + ' onde.') + ' Passato il transitorio, ' + (per === 0 ? 'non c’è un ciclo fino a 64 passi.' : per === 1 ? 'la frequenza resta ferma a ' + Hz(hz(c[0])) + '.' : per <= 8 ? 'le frequenze sono ' + NOMI[per] + ' e tornano sempre in quest’ordine: ' + c.map(x => Math.round(hz(x))).join(', ') + ' Hz.' : 'c’è un ciclo di ' + per + ' frequenze.');
+  }
+  const cursGrad = t => { const h = $('c-gradini'); if (!h._p) return; const sec = S.pas * NG > 2000, x = t === null ? null : sec ? t : t * 1000; G.cursore(h, x === null || x > S.pas * NG / (sec ? 1000 : 1) ? null : x); };
+  function disegnaTimbro() {
+    const b = rendiOsc(), i0 = SR / 2, n = Math.round(0.03 * SR), P = [], { per, media, v: c } = reg;
+    const p = plot($('c-ond'), { h: 170, xd: [0, 30], yd: [-0.85, 0.85], xt: [0, 10, 20, 30], yt: [0], yf: () => '0', xl: 'millisecondi', m: { l: 44, t: 10 } }); for (let i = 0; i < n; i++) P.push([p.X(i / SR * 1000), p.Y(b[i0 + i])]);
+    mount($('c-ond'), p, poly('ln" style="stroke-width:1.3', P), [], 'Forma d’onda');
+    const s = Suono.spettroMedio(b, 8192), f = k => k * SR / 8192, lx = v => Math.log10(v), yd = [-80, 0], ps = plot($('c-spe'), { h: 210, xd: [lx(40), lx(16000)], yd, xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lx), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], yf: v => it(v, 0), xl: 'Hz', yl: 'decibel' });
+    const bd = new Map(); for (let k = 8; f(k) < 16000; k++) { const x = Math.round(ps.X(lx(f(k)))), v = 20 * Math.log10(s[k] + 1e-9); if (!bd.has(x) || bd.get(x)[0] < v) bd.set(x, [v, f(k)]); }
+    const li = [...bd], xm = q(ps.X(lx(media)));
+    mount($('c-spe'), ps, '<line class="media" x1="' + xm + '" x2="' + xm + '" y1="' + ps.m.t + '" y2="' + (ps.h - ps.m.b) + '"/>' + poly('ln" style="stroke-width:1.4', li.map(([x, v]) => [x, ps.Y(Math.max(yd[0], v[0]))])), li.map(([x, v]) => ({ x, y: q(ps.Y(Math.max(yd[0], v[0]))), v: Hz(v[1]), s: it(v[0], 0) + ' dB' })), 'Spettro medio dell’oscillatore');
+    const giri = per > 1 ? 1000 / S.pas / per : 0, onde = S.pas * media / 1000;
+    $('ora-2').textContent = 'Adesso, con r = ' + it(S.r, 3) + ' e un passo ogni ' + num(S.pas) + ' ms: ' + (per === 1 ? 'la frequenza si ferma, e lo spettro ha una punta sola, a ' + Hz(media) + '.' : giri >= 20 ? 'il ciclo di ' + per + ' torna ' + num(giri) + ' volte al secondo. Le punte stanno a ' + num(giri) + ' Hz una dall’altra, contando dalla media, ' + Hz(media) + '.' : S.pas > 40 ? 'i passi sono lunghi, e lo spettro somma le note che si succedono' + (per > 1 && per <= 4 ? ': ' + c.map(x => Math.round(hz(x))).join(', ') + ' Hz.' : '.') : per > 1 ? 'il ciclo di ' + per + ' torna solo ' + num(giri) + ' volte al secondo, e le punte sono troppo vicine per distinguerle qui.' : 'la mappa non torna su un ciclo, e fra le punte lo spettro si riempie.');
+    fillRead('read-o', [['frequenza media', Hz(media)], ['onde in un passo', onde < 1 ? it(onde, 2) : num(onde)], ['il passo è', onde < 1 ? 'più corto di un’onda' : 'più lungo di un’onda'], ['il ciclo torna', per > 1 ? num(giri) + ' volte al secondo' : per === 1 ? 'valore fermo' : 'nessun ciclo fino a 64']]);
+  }
+  function disegnaFasi() {
+    const b = rendiOsc(), i0 = SR / 2, h = 320, destra = Math.max(14, $('c-fas').clientWidth - 24 - (h - 58)), { per, media } = reg, onde = S.pas * media / 1000, k = per * onde, intero = Math.abs(k - Math.round(k)) < 0.01;
+    G.tela($('c-fas'), { h, xd: [-0.85, 0.85], yd: [-0.85, 0.85], xt: [0], yt: [0], xf: () => '0', yf: () => '0', xl: 'segnale ora', yl: 'segnale ' + S.T + ' campioni dopo', m: { l: 24, r: destra } }, (c, p) => { c.strokeStyle = G.col('--series'); c.globalAlpha = 0.75; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 2205; i++) c[i ? 'lineTo' : 'moveTo'](p.X(b[i0 + i]), p.Y(b[i0 + i + S.T])); c.stroke(); }, '', [], 'Il segnale contro la sua copia ritardata');
+    $('ora-3').textContent = 'Adesso, con r = ' + it(S.r, 3) + ' e un passo ogni ' + num(S.pas) + ' ms: ' + (per === 1 ? 'la frequenza è ferma a ' + Hz(media) + ', e il punto rifà sempre lo stesso anello.' : S.pas >= 50 ? 'in 50 ms la mappa cambia frequenza al massimo una volta, quindi vedi uno o due anelli. Accorcia il passo.' : per === 0 ? 'la mappa non torna su un ciclo, e il punto non ritrova la strada di prima.' : 'in un ciclo della mappa entrano ' + (intero ? Math.round(k) + ' onde, un numero intero: la figura si chiude in ' + Math.round(k) + (Math.round(k) === 1 ? ' giro.' : ' giri.') : it(k, 2) + ' onde. Non è un numero intero, e ogni ciclo riparte da un altro punto dell’onda.')) + ' Il ritardo T è ' + it(S.T / SR * media, 2) + ' di un’onda media.';
+  }
+  const osci = nome => ({ nome, rendi: () => [rendiOsc()], tempo: cursGrad }), l1 = Suono.lettore($('l-osc'), osci('truax-oscillatore')), l1b = Suono.lettore($('l-osc2'), osci('truax-oscillatore'));
+  document.querySelectorAll('[data-accorda]').forEach(b => b.addEventListener('click', () => { S.r = +b.dataset.accorda; S.T = 10; S.pas = Math.min(250, Math.max(0.05, 1000 / regime(S.r).media)); agg(); cambia(['r', 'pas', 'T']); }));
 
-  /* ---- 2. grani ---- */
+  /* ---- 4-5. grani ---- */
   const MAP = {
-    log: { lim: [0, 1], t: '<i>x</i>(<i>n</i>+1) = <i>r</i> · <i>x</i>(<i>n</i>) · [1 − <i>x</i>(<i>n</i>)]', n: 'La parabola è l’equazione stessa: ogni valore ha un solo successore possibile.', g: n => M.orbita(M.logistica, 0.1, S.r2, n) },
-    gb: { lim: [-3, 8], t: '<i>x</i>(<i>n</i>+1) = 1 − <i>x</i>(<i>n</i>−1) + |<i>x</i>(<i>n</i>)|', n: 'Servono due valori iniziali, e decidono tutto: alcuni danno un ciclo, altri una zona caotica con i buchi. La sagoma intera è l’omino di pan di zenzero.', g: n => { let s = [S.g1, S.g0]; const o = [S.g0, S.g1]; while (o.length < n) { s = M.gingerbread(s); o.push(s[0]); } return o; } },
-    hen: { lim: [-1.35, 1.35], t: '<i>x</i>(<i>n</i>+1) = 1 − <i>A x</i>(<i>n</i>)² + 0,3 · <i>x</i>(<i>n</i>−1)', n: 'Come nel gingerbread man, la seconda variabile è solo il valore di prima: una sola equazione con un ritardo.', g: n => { let s = [0, 0]; const o = []; while (o.length < n) { s = M.henon(s, S.rh, 0.3); o.push(s[0]); } return o; } }
+    log: { lim: [0, 1], nome: 'logistica', t: '<i>x</i>(<i>n</i>+1) = <i>r</i> · <i>x</i>(<i>n</i>) · [1 − <i>x</i>(<i>n</i>)] &nbsp; (logistica: un valore solo)', g: n => M.orbita(L, 0.1, S.r, n) },
+    gb: { lim: [-3, 8], nome: 'gingerbread man', t: '<i>x</i>(<i>n</i>+1) = 1 − <i>x</i>(<i>n</i>−1) + |<i>x</i>(<i>n</i>)| &nbsp; (<i>gingerbread man</i>)', g: n => { let s = [S.g1, S.g0]; const o = [S.g0, S.g1]; while (o.length < n) { s = M.gingerbread(s); o.push(s[0]); } return o; } },
+    hen: { lim: [-1.35, 1.35], nome: 'Hénon', t: '<i>x</i>(<i>n</i>+1) = 1 − <i>A x</i>(<i>n</i>)² + 0,3 · <i>x</i>(<i>n</i>−1) &nbsp; (Hénon)', g: n => { let s = [0, 0]; const o = []; while (o.length < n) { s = M.henon(s, S.rh, 0.3); o.push(s[0]); } return o; } }
   };
-  let val = [], gr = [];
-  function grani() { const E = MAP[S.m2], passo = S.gd / 1000 / S.sov, n = Math.floor(DG / passo); val = E.g(Math.max(n, 3000)); gr = val.slice(0, n).map((v, i) => ({ t: i * passo, hz: logHz(S.h0, S.h1, Math.min(1, Math.max(0, (v - E.lim[0]) / (E.lim[1] - E.lim[0])))), dur: S.gd / 1000, v })); }
-  function ritorno(host, v, lim, h) { const f = x => it(x, 1); G.tela(host, { h, xd: lim, yd: lim, xt: tacche(lim[0], lim[1], 2), yt: tacche(lim[0], lim[1], 2), xf: f, yf: f, xl: 'un valore', yl: 'il seguente' }, (c, p) => { c.fillStyle = G.col('--series'); const g = v.length < 400 ? 4 : 1.6; for (let i = 0; i + 1 < v.length; i++) c.fillRect(p.X(v[i]) - g / 2, p.Y(v[i + 1]) - g / 2, g, g); }, '', [], 'Ogni valore e il seguente'); }
+  let val = [], gr = [], passoG = 0;
+  function grani() { const { lim, g } = MAP[S.m2]; passoG = S.gd / 1000 / S.sov; const n = Math.floor(DG / passoG); val = g(Math.max(n, 3000)); gr = val.slice(0, n).map((v, i) => ({ t: i * passoG, hz: hz(Math.min(1, Math.max(0, (v - lim[0]) / (lim[1] - lim[0])))), dur: S.gd / 1000, v })); }
+  function ritorno(host, v, lim, h, sopra) { const f = x => it(x, 1); return G.tela(host, { h, xd: lim, yd: lim, xt: tacche(lim[0], lim[1], 2), yt: tacche(lim[0], lim[1], 2), xf: f, yf: f, xl: 'un valore', yl: 'il seguente' }, (c, p) => { c.fillStyle = G.col('--series'); const g = v.length < 500 ? 4 : 1.8; for (let i = 0; i + 1 < v.length; i++) c.fillRect(p.X(v[i]) - g / 2, p.Y(v[i + 1]) - g / 2, g, g); }, sopra || '', [], 'Ogni valore e il seguente'); }
+  const conQuale = () => S.m2 === 'log' ? 'la logistica e r = ' + it(S.r, 3) : S.m2 === 'hen' ? 'la mappa di Hénon e A = ' + it(S.rh, 3) : 'il gingerbread man e la partenza ' + it(S.g0, 2) + ' e ' + it(S.g1, 2);
   function disegnaGrani() {
-    const E = MAP[S.m2]; document.querySelectorAll('[data-m]').forEach(e => { e.hidden = e.dataset.m !== S.m2; }); $('f2').innerHTML = E.t; $('nota-g').textContent = E.n; grani();
-    const hi = Math.max(S.h1, S.h0 + 1), lg = Math.log, o = { h: 260, xd: [0, DG], yd: [lg(S.h0), lg(hi)], xt: tacche(0, DG, 5), yt: tacche(lg(S.h0), lg(hi), 3), yf: v => String(Math.round(Math.exp(v))), xl: 'secondi', yl: 'Hz' }, p0 = plot($('c-gra'), o);
-    G.tela($('c-gra'), o, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.8; for (const g of gr) c.fillRect(p.X(g.t), p.Y(lg(g.hz)) - 1.2, Math.max(1.5, p.X(g.t + g.dur) - p.X(g.t)), 2.4); }, '', gr.slice(0, 5000).map((g, i) => ({ x: q(p0.X(g.t)), y: q(p0.Y(lg(g.hz))), v: Math.round(g.hz) + ' Hz', s: 'grano ' + (i + 1) + ' · x = ' + it(g.v, 3) })), 'Grani nel piano tempo e frequenza', 'xy');
-    ritorno($('c-rit'), val.slice(0, 3000), E.lim, quadro($('c-rit')));
-    const ds = new Set(val.slice(100, 1100).map(v => v.toFixed(4))).size; fillRead('read-g', [['grani', String(gr.length)], ['passi della mappa al secondo', it(gr.length / DG, 0)], ['valori diversi in mille passi', ds >= 990 ? 'quasi tutti' : String(ds)]]);
+    document.querySelectorAll('[data-m]:not(#barra)').forEach(e => { e.hidden = e.dataset.m !== S.m2; }); $('barra').dataset.m = S.m2; grani();
+    const lg = Math.log, o = Object.assign({ h: 260, xd: [0, DG], xt: tacche(0, DG, 5), xl: 'secondi', yl: 'Hz' }, assiHz()), p0 = plot($('c-gra'), o);
+    G.tela($('c-gra'), o, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.8; for (const g of gr) c.fillRect(p.X(g.t), p.Y(lg(g.hz)) - 1.2, Math.max(1.5, p.X(g.t + g.dur) - p.X(g.t)), 2.4); }, '', gr.slice(0, 5000).map((g, i) => ({ x: q(p0.X(g.t)), y: q(p0.Y(lg(g.hz))), v: Hz(g.hz), s: 'grano ' + (i + 1) + ' · x = ' + it(g.v, 3) })), 'Grani nel piano tempo e frequenza', 'xy');
+    $('ora-4').textContent = 'Adesso, con ' + conQuale() + ': nasce un grano ogni ' + num(passoG * 1000) + ' ms, quindi la mappa fa ' + num(1 / passoG) + ' passi al secondo. Ogni grano dura ' + S.gd + ' ms' + (S.sov === 1 ? ', e il seguente comincia quando finisce.' : S.sov < 1 ? ', poi c’è un silenzio lungo uguale.' : ', e in media ne suonano ' + num(S.sov) + ' insieme.');
+    disegnaCoppia();
+  }
+  function disegnaCoppia() {
+    const { lim, t } = MAP[S.m2], i = S.cp - 1, h = quadro($('c-rit')), a = val[i], b = val[i + 1]; $('f2').innerHTML = S.m2 === 'log' ? MAP.gb.t : t;
+    const p = plot($('c-fila'), { h, xd: [0, NF + 1], yd: lim, xt: [1, 10, 20, 30, 40], yt: tacche(lim[0], lim[1], 2), yf: x => it(x, 1), xl: 'grano', yl: 'valore' }), xy = val.slice(0, NF).map((v, j) => [p.X(j + 1), p.Y(v)]);
+    mount($('c-fila'), p, poly('ln soft', xy) + xy.map((c, j) => '<circle class="' + (j === i || j === i + 1 ? 'dot2' : 'dot small') + '" r="' + (j === i || j === i + 1 ? 5 : 3) + '" cx="' + q(c[0]) + '" cy="' + q(c[1]) + '"/>').join(''), xy.map((c, j) => ({ x: q(c[0]), y: q(c[1]), v: it(val[j], 3), s: 'grano ' + (j + 1) })), 'I valori dei primi quaranta grani');
+    const p2 = plot($('c-rit'), { h, xd: lim, yd: lim, xt: [], yt: [], xl: '', yl: '' }), X = q(p2.X(a)), Y = q(p2.Y(b));
+    ritorno($('c-rit'), val.slice(0, 3000), lim, h, '<line class="filo-a" x1="' + X + '" x2="' + X + '" y1="' + Y + '" y2="' + (h - p2.m.b) + '"/><line class="filo-a" x1="' + p2.m.l + '" x2="' + X + '" y1="' + Y + '" y2="' + Y + '"/><circle class="dot2" r="5" cx="' + X + '" cy="' + Y + '"/>');
+    const ds = new Set(val.slice(100, 1100).map(v => v.toFixed(4))).size;
+    $('ora-5').textContent = 'Adesso, con ' + conQuale() + ': il grano ' + S.cp + ' vale ' + it(a, 3) + ' e il seguente vale ' + it(b, 3) + '. A destra la coppia è il punto arancione, ' + it(a, 3) + ' in orizzontale e ' + it(b, 3) + ' in verticale.' + (ds <= 64 ? ' I valori a regime sono pochi, e i punti cadono quasi tutti uno sull’altro.' : '');
+    fillRead('read-g', [['mappa', MAP[S.m2].nome], ['valori diversi fra il grano 101 e il 1100', ds >= 990 ? 'quasi tutti' : String(ds)], ['per calcolare un grano servono', S.m2 === 'log' ? 'il grano prima' : 'i due grani prima']]);
   }
   $('sort').addEventListener('click', () => { const f = () => Math.round((Math.random() * 8 - 2) * 100) / 100; do { S.g0 = f(); S.g1 = f(); } while (MAP.gb.g(2000).some(v => v < -3 || v > 8)); agg(); cambia(['g0']); });
-  const l2 = Suono.lettore($('l-gra'), { nome: 'truax-grani', rendi: () => Suono.rifinisci([Suono.sinusoidi(gr, DG + 0.3)]), tempo: t => G.cursore($('c-gra'), t) });
+  const cursGra = t => { G.cursore($('c-gra'), t); const i = t === null ? null : Math.floor(t / passoG); G.cursore($('c-fila'), i === null || i >= NF ? null : i + 1, i === null || i >= NF ? undefined : val[i]); };
+  const gran = { nome: 'truax-grani', rendi: () => Suono.rifinisci([Suono.sinusoidi(gr, DG + 0.3)]), tempo: cursGra }, l2 = Suono.lettore($('l-gra'), gran), l2b = Suono.lettore($('l-gra2'), gran);
 
-  /* ---- 3. prova cieca ---- */
-  let cieca = null, punti = [0, 0];
-  function coppia() {
-    const x0 = 0.05 + 0.9 * Math.random(), a = M.orbita(M.logistica, x0, S.rb, Math.max(NB, Math.round(S.eb * 8)), 500), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
-    const mappa = Math.random() < 0.5 ? 0 : 1; cieca = { v: mappa ? [b, a] : [a, b], mappa, risposto: false }; $('svela').hidden = true; $('esito').textContent = ''; $('d1').disabled = $('d2').disabled = false; c1.ferma(); c2.ferma(); c1.sporca(); c2.sporca(); conta();
+  /* ---- 6. bit ---- */
+  const passoBit = b => { const Q = Math.pow(2, b); return x => Math.floor(S.r * x * (1 - x) * Q) / Q; }, via = b => Math.floor(0.3 * Math.pow(2, b)) / Math.pow(2, b);
+  function ciclo(b) { const f = passoBit(b), visto = new Map(); let x = via(b), i = 0; while (!visto.has(x)) { visto.set(x, i++); x = f(x); } return { arrivo: visto.get(x), lungo: i - visto.get(x) }; }
+  const orbBit = n => { const f = passoBit(S.bit), o = []; let x = via(S.bit); for (let i = 0; i < n; i++) { o.push(x); x = f(x); } return o; };
+  let cic = {};
+  const passi = n => n + (n === 1 ? ' passo' : ' passi');
+  function disegnaBit() {
+    if (cic.r !== S.r) { cic = { r: S.r, v: [] }; for (let b = 4; b <= 22; b++) cic.v.push(ciclo(b)); }
+    const c = cic.v[S.bit - 4], o = orbBit(NS), e0 = i => i >= c.arrivo && (i - c.arrivo) % c.lungo === 0;
+    $('t-seq').textContent = 'I primi ottanta passi con ' + S.bit + ' bit';
+    const ps = plot($('c-seq'), { h: 190, xd: [-1, NS], yd: [0, 1], xt: [0, 20, 40, 60, 80], yt: [0, 0.5, 1], yf: v => it(v, 1), xl: 'passo', yl: 'valore' }), xy = o.map((v, i) => [ps.X(i), ps.Y(v)]);
+    mount($('c-seq'), ps, poly('ln soft', xy) + xy.map((k, i) => '<circle class="' + (e0(i) ? 'dot2' : 'dot small') + '" r="' + (e0(i) ? 4.5 : 3) + '" cx="' + q(k[0]) + '" cy="' + q(k[1]) + '"/>').join(''), o.map((v, i) => ({ x: q(xy[i][0]), y: q(xy[i][1]), v: it(v, 4), s: 'passo ' + i })), 'I primi ottanta passi della mappa calcolata con pochi bit');
+    const lg = Math.log10, top = Math.ceil(lg(Math.max(10, ...cic.v.map(c => c.lungo + 1)))), p = plot($('c-bit'), { h: 200, xd: [3.5, 22.5], yd: [0, top], xt: [4, 8, 12, 16, 20], yt: tacche(0, top, top), yf: v => String(Math.pow(10, v)), xl: 'bit', yl: 'lunghezza del ciclo, in passi' }), w = (p.w - p.m.l - p.m.r) / 19; let s = ''; const pts = [];
+    cic.v.forEach((c, i) => { const y = p.Y(lg(c.lungo)), x = p.X(i + 4), h = Math.max(2, p.h - p.m.b - y); s += '<rect class="' + (i + 4 === S.bit ? 'bar2' : 'bar') + '" x="' + q(x - w / 2 + 2) + '" y="' + q(p.h - p.m.b - h) + '" width="' + q(w - 4) + '" height="' + q(h) + '" rx="2"/>'; pts.push({ x: q(x), y: q(y), v: 'ciclo di ' + c.lungo, s: (i + 4) + ' bit · dopo ' + passi(c.arrivo) }); });
+    mount($('c-bit'), p, s, pts, 'Lunghezza del ciclo per numero di bit');
+    $('ora-6').textContent = 'Adesso, con r = ' + it(S.r, 3) + ' e ' + S.bit + ' bit: ' + (c.lungo === 1 ? 'dopo ' + passi(c.arrivo) + ' la successione si ferma su un valore.' : 'dopo ' + passi(c.arrivo) + ' la successione entra in un ciclo di ' + c.lungo + '. ' + (reg.per ? 'Con questa r un ciclo, di ' + (reg.per === 1 ? 'un valore' : reg.per) + ', c’è anche senza togliere bit.' : c.arrivo + c.lungo >= NS ? 'Il ritorno cade oltre gli ottanta passi del disegno.' : 'A ' + S.eb + ' eventi al secondo torna uguale ogni ' + num(c.lungo / S.eb) + ' s.'));
+    fillRead('read-b', [['valori possibili', String(Math.pow(2, S.bit))], ['ciclo', passi(c.lungo)], ['comincia dopo', passi(c.arrivo)], ['a ' + S.eb + ' eventi al secondo torna ogni', num(c.lungo / S.eb) + ' s']]);
   }
-  const conta = () => fillRead('read-c', [['risposte giuste', punti[0] + ' su ' + punti[1]], ['eventi per successione', String(cieca.v[0].length)]]);
-  const suonoC = k => () => Suono.rifinisci([Suono.sinusoidi(cieca.v[k].map((x, i) => ({ t: i / S.eb, hz: logHz(200, 2000, x), dur: Math.min(0.25, 1.4 / S.eb) })), cieca.v[k].length / S.eb + 0.3)]);
+  const eventi = v => v.map((x, i) => ({ t: i / S.eb, hz: hz(x), dur: Math.min(0.25, 1.4 / S.eb) }));
+  const l4 = Suono.lettore($('l-bit'), { nome: 'caos-a-pochi-bit', rendi: () => Suono.rifinisci([Suono.sinusoidi(eventi(orbBit(DB * S.eb)), DB + 0.3)]), tempo: t => { const i = t === null ? NS : Math.floor(t * S.eb), h = $('c-seq'); G.cursore(h, i >= NS ? null : i, i >= NS ? undefined : h._pts && orbBit(NS)[i]); } });
+
+  /* ---- 7. prova cieca: niente, prima della risposta, deve dire quale delle due è la mappa ---- */
+  let cieca = null, chiave = ''; const punti = new Map(), tot = [0, 0];
+  function coppia() {
+    const x0 = 0.05 + 0.9 * Math.random(), a = M.orbita(L, x0, S.r, Math.max(NB, S.eb * 8), 2000), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    const mappa = Math.random() < 0.5 ? 0 : 1, nv = new Set(a.map(v => v.toFixed(3))).size; cieca = { v: mappa ? [b, a] : [a, b], mappa, risposto: false }; chiave = S.r.toFixed(3) + '/' + S.eb;
+    $('svela').hidden = true; $('esito').textContent = ''; $('d1').disabled = $('d2').disabled = nv === 1; c1.ferma(); c2.ferma(); c1.sporca(); c2.sporca();
+    $('ora-7').textContent = 'Adesso, con r = ' + it(S.r, 3) + ' e ' + S.eb + ' eventi al secondo: ' + (nv === 1 ? 'la mappa sta ferma su un valore, e rimescolare valori uguali non cambia niente. Per la prova serve una r sopra 3.' : 'ogni successione ha ' + a.length + ' eventi e dura ' + num(a.length / S.eb) + ' s. I valori diversi sono ' + (nv <= 8 ? NOMI[nv] : nv) + ', gli stessi nelle due.');
+    conta();
+  }
+  /* probabilità di avere almeno k risposte giuste su n tirando a indovinare */
+  const perCaso = (k, n) => { let c = 1, s = 0; for (let i = 0; i <= n; i++) { if (i >= k) s += c; c = c * (n - i) / (i + 1); } return s / Math.pow(2, n); };
+  const conta = () => { const [k, n] = punti.get(chiave) || [0, 0]; fillRead('read-c', [['giuste con questa r e questa velocità', k + ' su ' + n], ['a caso, almeno così bene', n ? it(100 * perCaso(k, n), perCaso(k, n) < 0.1 ? 1 : 0) + '%' : 'nessuna prova'], ['giuste in tutto', tot[0] + ' su ' + tot[1]]]); };
+  const suonoC = k => () => Suono.rifinisci([Suono.sinusoidi(eventi(cieca.v[k]), cieca.v[k].length / S.eb + 0.3)]);
   const c1 = Suono.lettore($('l-1'), { nome: 'successione-1', rendi: suonoC(0) }), c2 = Suono.lettore($('l-2'), { nome: 'successione-2', rendi: suonoC(1) });
-  function rispondi(k) { if (cieca.risposto) return; cieca.risposto = true; const ok = k === cieca.mappa; punti[1]++; if (ok) punti[0]++; $('esito').textContent = (ok ? 'Giusto' : 'No') + ': la mappa era la ' + (cieca.mappa + 1) + '.'; $('d1').disabled = $('d2').disabled = true; $('svela').hidden = false; svela(); conta(); }
+  function rispondi(k) { if (cieca.risposto) return; cieca.risposto = true; const ok = k === cieca.mappa, p = punti.get(chiave) || [0, 0]; p[1]++; tot[1]++; if (ok) { p[0]++; tot[0]++; } punti.set(chiave, p); $('esito').textContent = (ok ? 'Giusto' : 'No') + ': la mappa era la ' + (cieca.mappa + 1) + '.'; $('d1').disabled = $('d2').disabled = true; $('svela').hidden = false; svela(); conta(); }
   const svela = () => { if (!$('svela').hidden) [$('c-r1'), $('c-r2')].forEach((h, k) => ritorno(h, cieca.v[k], [0, 1], 220)); };
   $('d1').addEventListener('click', () => rispondi(0)); $('d2').addEventListener('click', () => rispondi(1)); $('nuova').addEventListener('click', coppia);
 
-  /* ---- 4. bit ---- */
-  const passoBit = b => { const Q = Math.pow(2, b); return x => Math.floor(S.rp * x * (1 - x) * Q) / Q; };
-  function ciclo(b) { const f = passoBit(b), visto = new Map(); let x = Math.floor(0.3 * Math.pow(2, b)) / Math.pow(2, b), i = 0; while (!visto.has(x)) { visto.set(x, i++); x = f(x); } return { arrivo: visto.get(x), lungo: i - visto.get(x) }; }
-  let cic = {};
-  function disegnaBit() {
-    if (cic.r !== S.rp) { cic = { r: S.rp, v: [] }; for (let b = 4; b <= 22; b++) cic.v.push(ciclo(b)); }
-    const lg = Math.log10, top = Math.ceil(lg(Math.max(10, ...cic.v.map(c => c.lungo)))), p = plot($('c-bit'), { h: 200, xd: [3.5, 22.5], yd: [0, top], xt: [4, 8, 12, 16, 20], yt: tacche(0, top, top), yf: v => String(Math.pow(10, v)), xl: 'bit', yl: 'lunghezza del ciclo, in passi' }), w = (p.w - p.m.l - p.m.r) / 19; let s = ''; const pts = [];
-    cic.v.forEach((c, i) => { const y = p.Y(lg(c.lungo)), x = p.X(i + 4), h = Math.max(2, p.h - p.m.b - y); s += '<rect class="bar' + (i + 4 === S.bit ? '' : ' ref') + '" x="' + q(x - w / 2 + 2) + '" y="' + q(p.h - p.m.b - h) + '" width="' + q(w - 4) + '" height="' + q(h) + '" rx="2"/>'; pts.push({ x: q(x), y: q(y), v: 'ciclo di ' + c.lungo, s: (i + 4) + ' bit · dopo ' + c.arrivo + ' passi' }); });
-    mount($('c-bit'), p, s, pts, 'Lunghezza del ciclo per numero di bit'); const c = cic.v[S.bit - 4]; fillRead('read-b', [['valori possibili', String(Math.pow(2, S.bit))], ['ciclo', c.lungo + (c.lungo === 1 ? ' passo' : ' passi')], ['comincia dopo', c.arrivo + ' passi'], ['a 12 eventi al secondo torna ogni', it(c.lungo / 12, 1) + ' s']]);
-  }
-  const l4 = Suono.lettore($('l-bit'), { nome: 'caos-a-pochi-bit', rendi: () => { const f = passoBit(S.bit), g = []; let x = Math.floor(0.3 * Math.pow(2, S.bit)) / Math.pow(2, S.bit); for (let i = 0; i < 144; i++) { g.push({ t: i / 12, hz: logHz(200, 2000, x), dur: 0.1 }); x = f(x); } return Suono.rifinisci([Suono.sinusoidi(g, 12.2)]); } });
-
+  function disegnaOsc() { reg = regime(S.r); disegnaGradini(); disegnaTimbro(); disegnaFasi(); }
   function cambia(k) {
-    const ha = (...a) => k.some(x => a.includes(x));
-    if (ha('r', 'pas', 'f0', 'f1')) { osc = null; l1.sporca(); } if (ha('r', 'pas', 'f0', 'f1', 'T')) disegnaOsc();
-    if (ha('m2', 'r2', 'rh', 'g0', 'g1', 'gd', 'sov', 'h0', 'h1')) { disegnaGrani(); l2.sporca(); }
-    if (ha('rb', 'eb')) coppia(); if (ha('rp', 'bit')) { disegnaBit(); l4.sporca(); }
+    const ha = (...a) => k.some(x => a.includes(x)), log = S.m2 === 'log';
+    if (ha('r', 'pas', 'f0', 'f1')) { osc = null; disegnaOsc(); l1.sporca(); l1b.sporca(); } else if (ha('T')) disegnaFasi();
+    if (ha('m2', 'rh', 'g0', 'g1', 'gd', 'sov', 'f0', 'f1') || (ha('r') && log)) { disegnaGrani(); l2.sporca(); l2b.sporca(); } else if (ha('cp')) disegnaCoppia();
+    if (ha('r', 'bit', 'eb')) disegnaBit(); if (ha('r', 'bit', 'eb', 'f0', 'f1')) l4.sporca();
+    if (ha('r', 'eb')) coppia(); else if (ha('f0', 'f1')) { c1.sporca(); c2.sporca(); }
   }
-  const agg = G.lega(S, cambia), tutto = () => { disegnaOsc(); disegnaGrani(); disegnaBit(); svela(); }; coppia(); tutto(); G.osserva(tutto);
+  const agg = G.lega(S, cambia), tutto = () => { disegnaOsc(); disegnaGrani(); disegnaBit(); svela(); }; tutto(); coppia(); G.sezioni(); G.osserva(tutto);
 })();
 </script>
 </body>
