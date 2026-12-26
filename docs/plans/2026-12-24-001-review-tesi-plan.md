@@ -327,6 +327,15 @@ La figura e il capitolo 10 si fanno nel blocco 6. Introduzione, aperture e concl
 
 Il rischio di questa scelta è che l'unità resti detta e non mostrata. Lo riducono i due casi qui sotto e la storia di `stream6-2`, che è documentata e può entrare in una frase nel capitolo 11: il lessico viene da granulation-studies; il 22 ottobre PGE-ui taglia `stream6` in due (`5fe3f6c`); la seconda parte ha grani di 1 ms e fattore di riempimento 4, cioè 4 000 grani al secondo nominali, esattamente il vecchio tetto della densità del caso due.
 
+**Corretto il 25 dicembre (blocco 6)**, dopo aver riletto i repository. Dove la tabella e l'elenco qui sotto dicono altro, vale questo:
+
+- granulation-studies è fermo ad `ace4ce8` dal 25 dicembre, non più a `1188dbc`.
+- PGE-ui non dà un errore «immediato» a ogni cambiamento: lo dà se cambia ciò che i test di parità confrontano, alla prima CI di PGE-ui. Con la prima parte delle mappe caotiche è rimasto verde (PGE-ui, issue 215); con la seconda un test è diventato rosso durante il lavoro, e il motore è stato corretto prima della pull request (issue 216).
+- PGE-ls non ripiega più in silenzio: dal 13 novembre (pull request 79) dichiara ogni ripiego, e la sua CI fallisce se manca un nome.
+- Il caso della densità nasce dal brano: è `stream9` di `prova.yml`. Le issue a valle sono tre, non solo quella di gl-ls: PGE-ls 51 e PGE-ui 170 sono chiuse. I sei test sono caduti anche in *mare-nostrum* (`7f8a4eb`).
+
+Nel capitolo PGE-ls viene prima dei due casi, così il lettore sa già che cos'è una diagnosi, e il capitolo si chiude con la densità.
+
 Contenuto del capitolo 10, seconda metà, preceduto da un capoverso che riprende la figura:
 
 1. **Chi dipende da chi**, in un capoverso, con il rimando alla figura dell'introduzione.

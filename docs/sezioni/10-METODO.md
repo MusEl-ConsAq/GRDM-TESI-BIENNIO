@@ -1,4 +1,4 @@
-# Metodo di sviluppo
+# Metodo ed ecosistema
 
 PGE è uno strumento per comporre, ma è anche un progetto software che dura da quasi undici mesi, con una storia da ricostruire. Il primo commit risale al 17 dicembre 2025 e quello descritto in questa tesi, `ace4ce8`, al 12 novembre 2026: 1 392 commit, trenta versioni rilasciate dalla 1.0.0 del 23 marzo alla 9.1.0 del 27 settembre. <!-- TODO(giulio): numero e data della release nuova? Con quella le versioni diventano almeno trentuno, e i conteggi di questo capitolo si rifanno. --> Il pacchetto conta circa 30 300 righe di Python, e la suite di test circa 95 500, con 195 file di test e 9 578 test eseguiti per default. Un rapporto di oltre tre righe di test per ogni riga di codice non è un vanto: è la conseguenza di un metodo, e questo capitolo lo descrive.
 
@@ -48,13 +48,23 @@ Un controllo automatico verifica la riga, e una regola del repository impone che
 
 Lo stesso spirito si estende oltre il repository. Il motore è incluso come sottomodulo di git nel repository del paper, a un commit fisso, e ne rigenera gli esempi. Quando il motore avanza, una regola chiede se aggiornare il puntatore, e la risposta non è automatica: alcune modifiche non toccano gli esempi.
 
+## Sette repository, un lavoro solo
+
+<!-- Blocco 10, #15: la figura dell'ecosistema (docs/images/ecosistema.pdf) sarà nell'introduzione. Qui va il rimando: «La figura N mostra chi legge chi». -->
+
+Per scrivere un brano il motore non basta. Ci vuole un posto in cui disporre gli stream nel tempo, e un posto in cui ascoltare un parametro alla volta prima di metterlo nel brano. Nel lavoro che questa tesi raccoglie ogni strumento ha un repository suo, e i repository sono sette. PythonGranularEngine è il motore. PGE-ui è l'editor grafico in cui *mare-nostrum* è stato scritto. PGE-ls e gl-ls sono due *language server*, programmi che controllano un file mentre lo si scrive: il primo lo YAML del motore, il secondo gli `study.yml`, cioè gli studi. granulation-studies contiene gli studi e il diario d'ascolto, *mare-nostrum* il brano e il suo laboratorio, cim2026-granular-engine-paper il paper [@DeMattia2026Cim] con i suoi esempi. Il capitolo 11 racconta come studi, editor e brano si sono passati il lavoro. Questa parte racconta come restano d'accordo quando uno cambia.
+
+I legami sono di quattro tipi. Il brano, gli studi e il paper includono il motore come sottomodulo di git, cioè fermo a un commit: il brano a `1188dbc`, del 13 ottobre, gli studi ad `ace4ce8` dal 25 dicembre, il paper alla 9.1.0 (`38459d1`). PGE-ui e PGE-ls lo leggono dal vivo; alcune parti le ricopiano, e un test confronta le copie con l'originale. gl-ls invece non importa niente: gira dentro l'editor di testo e non deve eseguire il codice del progetto aperto. Tiene perciò una copia scritta a mano di ciò che sanno il motore e granulation-studies, con i nomi delle chiavi, i limiti dei parametri e la grammatica delle espressioni. Il quarto legame non passa dal motore. *mare-nostrum* è nato il 4 settembre come copia di granulation-studies, senza la sua storia, e per git i due repository non hanno niente in comune: una correzione fatta in uno non passa all'altro con un merge. Passa come issue, e sono le sedici «Da mare-nostrum» di cui parla il capitolo 11.
+
+<!-- TODO(giulio): perché repository separati e non uno solo? Nei repository c'è scritto soltanto perché gl-ls non importa il motore (gira nell'editor, non deve eseguire il codice del progetto aperto). Se per gli altri c'è una ragione, va in una frase qui. -->
+
 ## Il language server PGE-ls
 
-Un linguaggio dichiarativo si scrive meglio con un editor che lo capisce. PGE-ls è un *language server* per lo YAML di PGE, secondo il Language Server Protocol [@microsoft2016lsp]: un processo che l'editor interroga e che risponde con completamenti, descrizioni e diagnosi. Si attiva sui file `PGE_*.yaml` e fornisce completamento delle chiavi e dei valori, descrizioni al passaggio del cursore, diagnosi degli errori, modelli per gli inviluppi e la navigazione verso i file audio citati. Ha client per VSCode (un'estensione), per Neovim e per Pulsar, ed è un repository a sé, con 188 commit e circa 15 900 righe di Python.
+Un linguaggio dichiarativo si scrive meglio con un editor che lo capisce. PGE-ls segue il Language Server Protocol [@microsoft2016lsp]: si attiva sui file `PGE_*.yaml`, e l'editor lo interroga per avere completamenti, descrizioni al passaggio del cursore, diagnosi degli errori, modelli per gli inviluppi e la navigazione verso i file audio citati. Ha client per VSCode, Neovim e Pulsar. Al commit `bf30624` conta 188 commit e circa 15 900 righe di Python.
 
-L'architettura è semplice. Un server (con la libreria `pygls`) riceve il testo del documento a ogni richiesta e lo passa a tre fornitori senza stato (completamento, descrizione, diagnosi). Tutti si appoggiano a un analizzatore YAML *tollerante*, che non solleva mai eccezioni su un documento incompleto, perché un testo in scrittura è quasi sempre incompleto. La conoscenza dello schema (che parametri esistono, in che intervallo, quali si escludono a vicenda) viene da un unico ponte verso il motore. Il ponte funziona in due modi: importa lo schema dal motore vivo, in sviluppo, oppure legge una copia congelata in un file JSON, in distribuzione, dove il pacchetto dell'estensione non può contare sul motore.
+Il documento passa da un analizzatore YAML *tollerante*, che non solleva mai eccezioni, perché un testo in scrittura è quasi sempre incompleto. Ciò che il server sa dello schema (che parametri esistono, in che intervallo, quali si escludono a vicenda) viene da un unico ponte verso il motore. In sviluppo il ponte importa lo schema dal motore vivo. Nell'estensione distribuita, che non può contare sul motore, legge una copia congelata in un file JSON.
 
-Un esempio di diagnosi mostra che cosa il server sa. Dato questo documento:
+Dato questo documento:
 
 ```yaml
 streams:
@@ -69,22 +79,82 @@ streams:
       semitones: 80
 ```
 
-il server segnala tre problemi, qui riportati abbreviati e con a capo aggiunti:
+il server segnala tre problemi, qui abbreviati e con a capo aggiunti (motore ad `ace4ce8`):
 
 ```
-6  Warning  Exclusive group 'density_mode': 'fill_factor' ha priorita'
-            e sara' usato. Rimuovere gli altri: density.
-5  Warning  Exclusive group 'density_mode': 'density' verra' ignorato
-            perche' 'fill_factor' ha priorita' piu' alta.
+6  Warning  Exclusive group 'density_mode': 'fill_factor' ha
+            priorita' e sara' usato. Rimuovere gli altri: density.
+5  Warning  Exclusive group 'density_mode': 'density' verra'
+            ignorato perche' 'fill_factor' ha priorita' piu' alta.
 10 Error    'pitch.semitones': valore 80.0 fuori range [-36, 36].
 ```
 
-Le due segnalazioni di gruppo esclusivo dicono la stessa cosa, dai due lati: `density` e `fill_factor` sono due modi di specificare la stessa grandezza (capitolo 5), e quando ci sono entrambi il motore ne usa uno e ignora l'altro. Il server avverte della scelta, perché è sospetta ma non è un errore. Il valore fuori dall'intervallo del pitch è invece un errore: il motore lo rifiuterebbe.
+Le prime due segnalazioni dicono la stessa cosa dai due lati: `density` e `fill_factor` specificano la stessa grandezza (capitolo 5), e quando ci sono entrambi il motore usa il secondo. È una scelta sospetta, non un errore, e il server avverte. Il valore fuori dall'intervallo è invece un errore: il motore lo rifiuterebbe.
 
-### Il costo di avere due repository
+## Come ci si accorge di un cambiamento
 
-Il language server è anche un caso di studio sul costo del disegno dichiarativo. Il server contiene alcune parti del motore *copiate a mano*: i nomi delle strategie di voce, gli accordi, i limiti delle unità di altezza, i nomi delle finestre. Sono copie statiche, perché non sempre si può importare lo schema dal motore, e una copia può divergere dall'originale senza che nessun altro test se ne accorga: la suite normale verifica i valori ricopiandoli nelle prove, non importandoli dal motore.
+Quando il motore cambia, la notizia non arriva a tutti nello stesso modo.
 
-Il rimedio è un test di *parità*. Importa il sorgente vero del motore e lo confronta con le copie. Se il motore non c'è, il test si salta in locale; sulla macchina di integrazione il repository del motore viene clonato e il test gira davvero. Nel suo commento sono elencati tre scarti che avrebbe trovato: tre strategie di pan rinominate nel motore e non nel server, un limite minimo del rapporto di altezza passato da 0,125 a 0,001, un alias di finestra (`triangle`) assente dal server. Ciascuno era un errore silenzioso: il server avrebbe dichiarato errore su YAML validi, o taciuto su YAML sbagliati.
+| Chi | Come dipende dal motore | Se il motore cambia |
+|---|---|---|
+| *mare-nostrum*, granulation-studies, paper | sottomodulo fermo a un commit | niente, finché non si sposta il commit |
+| PGE-ui | lo legge, e i test di parità lo interrogano | la CI diventa rossa, se è cambiato qualcosa che i test confrontano |
+| PGE-ls | come PGE-ui, con una copia di riserva | come PGE-ui |
+| gl-ls | copia a mano | niente: il confronto esiste, ma la sua CI lo salta |
+| questa tesi | script eseguiti su un commit dichiarato | gli script si fermano, quando li si lancia sul motore nuovo |
 
-Anche il test di parità ha un limite, e conviene dichiararlo. Copre le superfici che si è deciso di elencare, e non le altre. Un esempio, rilevato scrivendo questo capitolo: il server segnala come mancante il campo `onset` di uno stream, mentre il motore lo tratta come facoltativo, e uno stream senza `onset` comincia a tempo zero. Nessun elenco di parità lo includeva. Il difetto è reale e minore: un avviso in più su un file valido. Mostra, però, il principio che regge il metodo di questa sezione. Una regola scritta ma non verificata invecchia, e il costo del disegno dichiarativo è mantenere allineati gli strumenti che lo leggono. Per questo il repository del motore ha una regola, già vista, che chiede a ogni modifica della superficie pubblica di dichiarare l'impatto su ciascuno dei tre repository che la leggono, e ne apre uno specifico per ciascuno.
+Con il sottomodulo si sceglie di non accorgersene. Fra il motore del brano e quello che questa tesi descrive c'è un mese di lavoro, e il brano si rende ancora con il suo. L'aggiornamento è a sua volta un commit, fatto quando lo si decide e con la suite del repository a dire che cosa si rompe. Il paper non ha una suite: lì vale la regola già vista, che chiede ogni volta se aggiornare.
+
+PGE-ui riscrive in JavaScript alcune regole del motore, per mostrare un limite o disegnare una curva mentre si lavora. Queste copie avevano già i loro test, che però le confrontavano con sé stesse, e il documento dei test di parità ricorda che cosa faceva un errore: «Produceva un'anteprima plausibile e sbagliata». Ora un processo Python importa dal motore vero e risponde alle domande dei test. La CI di PGE-ui scarica il ramo principale del motore, quindi una modifica fatta là può rendere rossa una pull request dell'editor che non c'entra niente.
+
+Anche PGE-ls ha un test di *parità*. Nel suo commento sono elencati tre scarti che avrebbe trovato: tre strategie di pan rinominate nel motore e non nel server, il limite minimo del rapporto di altezza passato da 0,125 a 0,001, un alias di finestra (`triangle`) che il server non conosceva. Erano errori silenziosi: il server avrebbe segnalato YAML validi, o taciuto su YAML sbagliati. Fino a novembre poteva tacere anche il test. Se una costante del motore cambiava nome, il ponte ripiegava sulla propria copia senza dirlo, e il test si saltava come davanti a un motore più vecchio. Le correzioni sono due. Dal 10 novembre il motore ha un registro di ciò che PGE-ls legge, gemello di quello descritto per PGE-ui, e una rinomina fallisce già nel motore. Dal 13 novembre PGE-ls dichiara ogni ripiego, e nella sua CI un nome che manca è un errore.
+
+gl-ls ha soltanto la copia. I test che la confrontano con i sorgenti veri girano solo quando li trovano: il confronto dei limiti vuole che gli si indichi dov'è granulation-studies, e la CI non scarica né gli studi né il motore. Senza, al commit `202d5b4`, 936 test passano e 71 si saltano, e l'esito è verde.
+
+Anche questa tesi legge il motore. I numeri dei capitoli sono controllati da script, e quando la descrizione è passata ad `ace4ce8` due script su otto si sono fermati, ciascuno su un'affermazione che non era più vera.
+
+Tutti questi controlli confrontano cose che qualcuno ha già elencato, e di una chiave nata ieri non sanno niente. Per le chiavi nuove c'è una regola scritta, in un file che Claude legge quando lavora al motore (`.claude/rules/cross-repo-impact.md`): per ogni modifica che si vede da fuori si valuta l'effetto su PGE-ls, PGE-ui e gl-ls, uno per uno, e dove c'è si apre una issue in quel repository. granulation-studies ha una regola uguale per gl-ls. I due casi che seguono mostrano gli uni e l'altra al lavoro.
+
+## Una funzione nuova: le mappe caotiche
+
+Il 10 novembre 2026, alle 21:23, la prima parte delle mappe caotiche (capitolo 7) è pronta sul suo ramo. La pull request non è ancora aperta. In quarantanove secondi compaiono tre issue, una in PGE-ls, una in PGE-ui, una in gl-ls. La pull request del motore arriva due minuti dopo.
+
+Le tre issue sono diverse, perché ciascuna misura che cosa fa quel repository davanti allo stesso YAML. gl-ls ha un vocabolario chiuso, e una chiave che non conosce è un refuso. Uno studio con una mappa logistica sull'attesa e sulla durata riceve quattro avvisi, su `maps`, `m1`, `r` e `iot`, benché lo YAML sia giusto. PGE-ui non perde niente. Apre il file, lo salva, e la mappa è ancora lì. I suoi gesti però trattano l'espressione come un numero: se si passa la durata del grano da secondi a millisecondi l'unità cambia e il testo resta, e lo stesso testo vale mille volte meno. PGE-ls tace. Davanti a una mappa di tipo `lorenz`, che non esiste, non dice niente, mentre il motore si ferma con un errore.
+
+I test di parità di PGE-ui e PGE-ls sono verdi, e a ragione: niente di ciò che confrontano è cambiato. I rossi arrivano con la seconda parte del lavoro, e sono due. In PGE-ui un test pretende che ogni limite di un parametro abbia sei campi. Sul ramo il motore ne aveva aggiunto un settimo, e il test falliva su tutti e 22 i parametri: una volta unito, avrebbe reso rossa ogni pull request dell'editor. Il campo è stato tolto dal motore prima ancora di proporre la modifica. L'altro rosso è una virgola. Il motore riconosce con un'espressione regolare le formule da calcolare al caricamento, e la virgola serve ad accettare `(max(3, 7))`. PGE-ls ha una copia di quell'espressione regolare, e un test la confronta carattere per carattere. La seconda parte entra nel motore il 12 novembre alle 16:11; alle 17:15 la virgola è anche in PGE-ls.
+
+Di tutto il resto si occupano le issue. Il 13 novembre gl-ls conosce le mappe alle 9:22, PGE-ui alle 14:29. Per PGE-ls c'è una pull request (la 80) aperta il 12 novembre, e il 25 dicembre è ancora aperta: sul suo ramo `lorenz` è un errore, sul ramo principale il server continua a tacere. Il brano ne è rimasto fuori, perché il motore che ha fissato è del 13 ottobre e non ha le mappe. Gli studi sono passati ad `ace4ce8` il 25 dicembre, per le tre coppie da ascoltare di cui parla il capitolo 7.
+
+## Un limite tolto: la densità
+
+Il secondo caso comincia dal brano. `stream9` chiede un fattore di riempimento 4 con grani che all'inizio durano 0,4 millisecondi, cioè 10 000 grani al secondo. Il motore si fermava a 4 000. Tagliava il quoziente fra i due valori senza un errore né una riga di log, e a quel limite il fattore di riempimento reale è 1,6. Il 17 settembre 2026 il difetto diventa una issue del motore, la 272, che nasce da quello stream, nel progetto `prova` da cui viene il brano (capitolo 11). Il 21 il limite non c'è più. Nella misura della pull request i grani della prima voce di `stream9` passano da 461 003 a 764 199.
+
+La sera del 17 settembre le issue a valle sono di nuovo tre, in quaranta secondi, e descrivono tre difetti diversi. PGE-ui legge dal motore che il massimo manca e tiene il proprio, perché per altri parametri un massimo assente vuol dire questo: la manopola si fermerebbe a 4 000. PGE-ls legge la stessa cosa e ne conclude che i limiti non si conoscono, così smette di controllare anche il minimo, e `density: 0` passa. Tutti e due leggevano il valore giusto e gli davano un senso vecchio. Sono corretti entro la fine di settembre.
+
+Nel brano e negli studi non succede niente, finché il commit del sottomodulo resta fermo. Quando si sposta falliscono sei test, gli stessi in tutti e due, perché si aspettano 4 000. Succede al brano il 28 settembre e agli studi in ottobre, e il commit che sposta il motore corregge anche i test. Quello del brano avverte: «Il brano cambia suono».
+
+gl-ls ha il numero scritto a mano, e c'è ancora. Finché granulation-studies usava il motore vecchio i due erano d'accordo. Dal 21 ottobre, quando l'aggiornamento degli studi entra nel ramo principale, non lo sono più. Questo studio si rende, a 10 000 grani al secondo, e gl-ls lo segna come errore:
+
+```yaml
+study_id: prova
+base:
+  onset: 0
+  duration: 6
+  sample: corpus.wav
+  density: 10000
+axes:
+  volume:
+    baseline: -6
+    values: [-12, -6]
+stack: {}
+```
+
+```
+6  Error  density: 10000 fuori bounds [0.01, 4000] per 'density'.
+```
+
+La stessa densità, scritta in uno stream del motore, per PGE-ls va bene; `density: 0` è di nuovo un errore, «fuori range ≥ 0.01».
+
+La CI di gl-ls è verde. Il test che se ne accorgerebbe c'è, e quando trova gli studi e il loro motore fallisce scrivendo `gl-ls (0.01, 4000), engine (0.01, None)`, ma nella CI si salta. Il 13 novembre una pull request che correggeva un altro limite ha notato la differenza e l'ha lasciata dov'era, perché non era il suo argomento. A ricordarla resta la issue 51 di gl-ls, scritta il 17 settembre e ancora aperta il 25 dicembre.
+
+Negli studi e nel brano il 4 000 era scritto in un test, e nessuno ha potuto spostare il motore senza correggerlo. In gl-ls era scritto in una copia, e dopo più di tre mesi l'editor segnala ancora come errore di chi scrive un limite che il motore non ha più. Nessun controllo lo dice. Lo dice una issue, come per le mappe caotiche che mancano a PGE-ls, e la regola arriva fin lì: correggere resta un lavoro da fare.
