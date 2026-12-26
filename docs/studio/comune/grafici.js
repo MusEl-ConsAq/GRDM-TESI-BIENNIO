@@ -160,10 +160,20 @@ const G = (() => {
       vai($('sez-su'), sez[k - 1], 'Sezione prima'); vai($('sez-giu'), sez[k + 1], 'Sezione dopo');
       const usa = sez[k].dataset.usa; for (const c of com) { const no = usa !== undefined && !usa.split(' ').includes(c.dataset.comando); c.classList.toggle('spento', no); c.title = no ? 'Non cambia i grafici di questa sezione' : ''; }
     }
+    /* su schermo largo la barra e' alta sempre come nella sezione che ha piu' comandi, cosi' la pagina non salta */
+    let larga = 0;
+    function pareggia() {
+      larga = innerWidth; barra.style.minHeight = ''; if (larga <= 720) return;
+      const prima = com.map(c => c.classList.contains('spento')); let m = 0;
+      for (const s of sez) { const usa = s.dataset.usa; com.forEach(c => c.classList.toggle('spento', usa !== undefined && !usa.split(' ').includes(c.dataset.comando))); m = Math.max(m, barra.offsetHeight); }
+      com.forEach((c, i) => c.classList.toggle('spento', prima[i])); barra.style.minHeight = m + 'px';
+    }
+    /* su schermo stretto l'altezza cambia: dopo un salto si rimette il titolo sotto la barra nuova */
+    addEventListener('hashchange', () => setTimeout(() => { const s = $(location.hash.slice(1)); if (s && sez.includes(s)) s.scrollIntoView(); }, 60));
     document.querySelectorAll('.piu').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String($(b.getAttribute('aria-controls')).classList.toggle('aperti')))));
     const presto = () => { if (!inCoda) { inCoda = true; requestAnimationFrame(guarda); } };
     new ResizeObserver(() => { document.documentElement.style.setProperty('--barra', barra.offsetHeight + 'px'); presto(); }).observe(barra);
-    addEventListener('scroll', presto, { passive: true }); addEventListener('resize', presto); guarda();
+    addEventListener('scroll', presto, { passive: true }); addEventListener('resize', () => { if (innerWidth !== larga) pareggia(); presto(); }); guarda(); pareggia(); document.fonts.ready.then(pareggia);
   }
   const ritardato = (fn, ms) => { let h = 0; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
   const tacche = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);

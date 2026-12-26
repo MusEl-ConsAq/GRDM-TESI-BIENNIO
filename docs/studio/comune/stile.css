@@ -63,6 +63,7 @@ code { background: var(--out); padding: 1px 5px; border-radius: 4px; }
 .bsez .t { font-weight: 600; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bsez nav { margin-left: auto; display: flex; gap: 14px; font-size: 13px; white-space: nowrap; }
 .bsez nav a[aria-disabled="true"] { color: var(--muted); text-decoration: none; pointer-events: none; opacity: .5; }
+html { overflow-anchor: none; }   /* se la barra cambia altezza fra due sezioni, il browser non deve spostare la pagina: il titolo oscillerebbe */
 section[id] { scroll-margin-top: calc(var(--barra, 60px) + 16px); }
 /* un comando che nella sezione corrente non cambia il grafico: resta usabile */
 .spento { opacity: .4; } .spento:hover, .spento:focus-within { opacity: 1; }

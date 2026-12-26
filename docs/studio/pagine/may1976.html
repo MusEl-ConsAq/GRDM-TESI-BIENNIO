@@ -265,7 +265,7 @@ grain:
     return o.map(x => ({ x, p: pendenza(x, n) }));
   }
   /* il ciclo a regime: { per, v } con i valori nell'ordine in cui escono; per = 0 se non ce n'è uno fino a 64 */
-  function regime() { const per = Mappe.periodo(f, S.a, X0(), 64); return { per, v: orbita(f, X0(), S.a, per || 0, 6000) }; }
+  function regime() { const per = Mappe.periodo(f, S.a, X0(), 64); return { per, v: orbita(f, X0(), S.a, per || 0, 300000) }; }
   const elenco = v => v.length > 8 ? v.slice(0, 8).map(x => it(x, 3)).join(' · ') + ' · …' : v.map(x => it(x, 3)).join(' · ');
 
   function disegnaConto() {
@@ -292,7 +292,7 @@ grain:
     const { I, x, y } = curvaERetta('c-tela', 1, 'La regola, la retta a 45 gradi e il percorso dei passi'), s1 = I[0], l = s1 ? s1.p : 0;
     $('passo-ora').textContent = S.passi === 0 ? 'Zero passi: siamo sull’asse, in X₀ = ' + it(X0(), 3) + '. Premi +1 nella barra.' : 'Passo ' + S.passi + ': entra ' + it(x, 3) + ', la curva dà ' + it(y, 3) + '. Di lato fino alla retta, e ' + it(y, 3) + ' è il prossimo ingresso.';
     fillRead('read-1', [['punto fisso X*', s1 ? it(s1.x, 4) : 'solo 0'], ['pendenza in X*', s1 ? it(s1.p, 3) : it(S.a, 3) + ' in 0'], ['a regime', ciclo.per === 0 ? 'nessun ciclo fino a 64' : ciclo.per === 1 ? 'un valore' : 'ciclo di ' + ciclo.per]]);
-    $('nota-1').textContent = 'Adesso, con ' + F().p + ' = ' + it(S.a, 3) + ': ' + (!s1 ? 'la curva sta tutta sotto la retta, X* non c’è e la successione si spegne a zero.' : 'la pendenza in X* è ' + it(l, 3) + '. ' + (Math.abs(l) < 1 ? (l > 0 ? 'Sta fra 0 e 1: a ogni passo la distanza si riduce, restando dallo stesso lato.' : 'Sta fra −1 e 0: a ogni passo la distanza si riduce, saltando da un lato all’altro.') : 'È più ripida di −1: a ogni passo la distanza cresce, e la successione finisce altrove.'));
+    $('nota-1').textContent = 'Adesso, con ' + F().p + ' = ' + it(S.a, 3) + ': ' + (!s1 ? 'la curva sta tutta sotto la retta, X* non c’è e la successione si spegne a zero.' : 'la pendenza in X* è ' + it(l, 3) + '. ' + (Math.abs(Math.abs(l) - 1) < 1e-6 ? 'È proprio il confine: la distanza non si riduce più a ogni passo di una quota fissa, ma sempre meno, e fermarsi richiede migliaia di passi.' : Math.abs(l) < 1 ? (l > 0 ? 'Sta fra 0 e 1: a ogni passo la distanza si riduce, restando dallo stesso lato.' : 'Sta fra −1 e 0: a ogni passo la distanza si riduce, saltando da un lato all’altro.') : 'È più ripida di −1: a ogni passo la distanza cresce, e la successione finisce altrove.'));
   }
   function disegnaSerie() {
     const host = $('c-serie'), top = ymax(); serie = [X0(), ...orbita(f, X0(), S.a, NS - 1)];
