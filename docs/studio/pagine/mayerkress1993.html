@@ -5,108 +5,533 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mayer-Kress 1993: un circuito caotico che suona</title>
 <link rel="stylesheet" href="../comune/stile.css">
-<style>#c-att svg .ph { display: none; } td.scelto { font-weight: 600; } #tab tr { cursor: pointer; } #tab tr:hover td { background: var(--wash); }</style>
+<style>
+/* il lettore del suono a regime sta nella barra, su una riga sola */
+.rbar .lettore { flex: 2 1 480px; flex-wrap: nowrap; padding: 0; min-width: 0; }
+.rbar .lettore input.pos { flex: 1 1 60px; } .rbar .lettore output { min-width: 10ch; } .rbar .lettore .vol { width: 56px; }
+.rbar .lettore .chk, .rbar .lettore .wav { white-space: nowrap; }
+.rbar .controls.altri { min-height: 43px; } .rbar .controls.altri input[type=range] { width: 76px; }
+#p1, #p2 { width: 64px; }
+@media (max-width: 720px) { .rbar .lettore { flex: 1 1 190px; } .rbar .wrap:has(.altri.aperti) .lettore { flex-basis: 100%; } .rbar .wrap:not(:has(.altri.aperti)) .lettore :is(.chk, .wav) { display: none; } .rbar .wrap:has(.altri.aperti) .lettore { flex-wrap: wrap; } }
+svg .cur { fill: var(--series2); stroke: var(--surface); }
+.orbita svg .ph { display: none; }
+svg .scia { fill: none; stroke: var(--series2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .tira { stroke: var(--series2); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .resp { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+svg .attr { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+svg .asse3 { stroke: var(--ink-2); stroke-width: 1; }
+.k-resp { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); }
+.k-attr { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.k-ora { width: 9px; height: 9px; border-radius: 50%; background: var(--series2); }
+.schema { width: 100%; max-width: 520px; height: auto; display: block; margin-inline: auto; }
+.schema .f { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.schema .b { fill: var(--wash); stroke: var(--series); stroke-width: 1.8; }
+.schema text { font-size: 13px; fill: var(--ink-2); } .schema .v { fill: var(--ink); font-weight: 600; font-size: 14px; }
+#c-res { cursor: crosshair; }
+#tab tbody tr { cursor: pointer; } #tab tbody tr:hover td { background: var(--wash); }
+.riepilogo td { white-space: normal; vertical-align: top; }
+</style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/mayerkress1993.md</code></p>
   <h1>Un circuito caotico che suona</h1>
-  <p class="lede">Il circuito di Chua è fatto di pochi componenti e di un resistore che non segue la legge di Ohm. Girando una sola manopola passa da una nota a un rumore. In mezzo ci sono suoni che gli autori paragonano a un fagotto.</p>
+  <p class="lede">Il circuito di Chua ha pochi componenti e una manopola, la resistenza <i>R</i>. Secondo dove la si mette, la sua tensione si ripete, non si ripete mai oppure si ferma. Se la si manda a un altoparlante si sentono una nota, un rumore, il silenzio. Gli autori hanno trovato anche una scala di suoni che paragonano a un fagotto.</p>
+  <ol class="filo">
+    <li><a href="#circuito">Il circuito</a>: di che cosa è fatto, e perché non si spegne da solo.</li>
+    <li><a href="#grandezze">Tre grandezze nel tempo</a>: che cosa cambia dentro, istante per istante.</li>
+    <li><a href="#orbita">L'orbita e l'attrattore</a>: le stesse grandezze disegnate senza l'asse del tempo.</li>
+    <li><a href="#onda">Dal disegno all'onda</a>: come si torna dall'orbita a qualcosa che si ascolta.</li>
+    <li><a href="#suono">Nota e rumore</a>: che cosa si sente secondo la forma dell'orbita.</li>
+    <li><a href="#resistenze">Tutte le resistenze</a>: note e rumore in un disegno solo.</li>
+    <li><a href="#fagotto">La scala del fagotto</a>: le note che stanno in mezzo al caos.</li>
+    <li><a href="#proiezione">Da che parte si guarda l'orbita</a>: un altro timbro con la stessa altezza.</li>
+    <li><a href="#caduta">La caduta in un punto</a>: il suono di un'orbita che si ferma.</li>
+    <li><a href="#modulazione">Muovere <i>R</i> mentre suona</a>: che cosa succede se l'orbita non fa in tempo a sistemarsi.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e che cosa c'entra PGE.</li>
+  </ol>
   <p class="fonte">G. Mayer-Kress, I. Choi, N. Weber, R. Bargar e A. Hübler, «Musical Signals from Chua's Circuit», <i>IEEE Trans. Circuits and Systems II</i> 40(10), 1993, pp. 688-695.</p>
 </header>
-<div class="rbar"><div class="wrap rbar-in"><div class="rmain"><label for="R">R</label><input type="range" id="R" data-k="R" data-d="2" data-u=" Ω" min="1780" max="2100" step="0.25"><output></output></div><div id="lett" style="flex:1 1 420px"></div></div></div>
-<main class="wrap">
-<section>
-  <h2>1. L'attrattore e la sua onda</h2>
-  <p class="formula"><i>C</i>₁ d<i>v</i>₁/d<i>t</i> = <i>G</i>(<i>v</i>₂ − <i>v</i>₁) − <i>g</i>(<i>v</i>₁) &nbsp;&nbsp; <i>C</i>₂ d<i>v</i>₂/d<i>t</i> = <i>G</i>(<i>v</i>₁ − <i>v</i>₂) + <i>i</i>₃ &nbsp;&nbsp; <i>L</i> d<i>i</i>₃/d<i>t</i> = −(<i>v</i>₂ + <i>R</i>₀<i>i</i>₃)</p>
-  <p><i>G</i> è 1/<i>R</i>, e <i>g</i> è la corrente nel resistore non lineare. Il suono è la tensione <i>v</i>₁, senza altri filtri né inviluppi. Le piccole oscillazioni sono giri che si allargano; quella grande è il salto che riporta l'orbita all'inizio.</p>
-  <div class="chips">
-    <button class="chip" type="button" data-set='{"R":1925}'>cinque giri: fagotto</button><button class="chip" type="button" data-set='{"R":1985}'>fra due finestre</button><button class="chip" type="button" data-set='{"R":1850}'>caos</button><button class="chip" type="button" data-set='{"R":2030}'>periodo uno</button><button class="chip" type="button" data-set='{"R":2090}'>si spegne</button>
+
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="rmain"><label for="R">R</label><input type="range" id="R" data-k="R" data-d="2" data-u=" Ω" min="1780" max="2300" step="0.25"><output for="R"></output></div>
+    <div id="lett"></div>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-  <div class="card"><div class="duo">
-    <div><h3>Lo spazio delle fasi</h3><p class="sub">Tensione v₁ in orizzontale, v₂ in verticale.</p><div class="chart" id="c-att"></div></div>
-    <div><h3>Il resistore non lineare</h3><p class="sub">Corrente contro tensione. I punti in cui la retta si spezza non sono simmetrici: da questa asimmetria, dicono gli autori, nasce il fagotto.</p><div class="chart" id="c-g" tabindex="0"></div></div></div>
-    <h3>L'onda</h3><div class="chart" id="c-ond"></div><h3>Lo spettro</h3><div class="chart" id="c-spe" tabindex="0"></div><dl class="read" id="read-a"></dl></div>
-</section>
-<section>
-  <h2>2. La scala del fagotto</h2>
-  <p>Aumentando la resistenza si aggiunge un giro alla volta fra un salto e l'altro: gli autori la chiamano sequenza di <strong>aggiunta di periodo</strong>. Ogni giro in più allunga il ciclo, e l'altezza scende. Non sono i rapporti interi della scala armonica: il terzo suono ha il doppio delle oscillazioni del primo, ma non sta un'ottava sotto. Dai numeri della figura 3 (243 e 132 Hz) manca circa un semitono e mezzo. Il testo dell'articolo dice invece un'ottava più un tono, che è la distanza fra il primo suono e il quarto.</p>
-  <div class="card"><div class="tablebox"><table id="tab"><thead><tr><th>giri per ciclo</th><th>R nell'articolo</th><th>altezza nell'articolo</th><th>R qui</th><th>altezza misurata qui</th></tr></thead><tbody></tbody></table></div><div class="chart" id="c-fag"></div><div id="l-fag"></div></div>
-  <p class="note">Clicca una riga per sentirla da sola nella sezione 1. Le resistenze sono più alte di quelle dell'articolo: gli autori segnalano lo stesso scarto, di alcuni punti percentuali, fra il loro circuito e la loro simulazione. Degli altri suoni della figura 3 (otto, nove e dieci giri) qui ho trovato solo finestre strettissime, e li ho lasciati fuori.</p>
-</section>
-<section>
-  <h2>3. Da che parte lo guardi</h2>
-  <p>L'orbita vive in tre dimensioni, ma il suono ne ha una. Scegliere l'angolo da cui proiettarla vuol dire dosare oscillazioni piccole e grandi, cioè scegliere un timbro. L'altezza non cambia.</p>
-  <div class="controls"><div class="ctl"><label class="lab" for="ang">da v₁ a i₃</label><input type="range" id="ang" data-k="ang" data-u="°" min="0" max="180" step="1"><output></output></div></div>
-  <div class="card"><div class="chart" id="c-pro"></div><div id="l-pro"></div><dl class="read" id="read-p"></dl></div>
-</section>
-<section>
-  <h2>4. Il suono del cadere in un punto</h2>
-  <p>Alla scienza interessa dove un sistema finisce; alla musica anche come ci arriva, scrivono gli autori. Quando c'è un punto che attira, l'orbita ci cade a spirale: la spirale è un suono che si smorza, simile a una percussione. La partenza e la resistenza ne decidono durata e timbro. Qui i punti che attirano sono due, uno positivo e uno negativo: a parità di resistenza, è la partenza a scegliere in quale cadere.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="Rp">R</label><input type="range" id="Rp" data-k="Rp" data-d="1" data-u=" Ω" min="2045" max="2150" step="0.5"><output></output></div>
-    <div class="ctl"><label class="lab" for="p1">v₁ iniziale</label><input type="range" id="p1" data-k="p1" data-d="1" data-u=" V" min="-7" max="4" step="0.1"><output></output></div>
-    <div class="ctl"><label class="lab" for="p2">v₂ iniziale</label><input type="range" id="p2" data-k="p2" data-d="1" data-u=" V" min="-4" max="4" step="0.1"><output></output></div>
+  <div class="controls altri" id="altri">
+    <div class="ctl" data-comando="partenza"><label class="lab" for="p1">partenza v₁</label><input type="range" id="p1" data-k="p1" data-d="1" data-u=" V" min="-7" max="4" step="0.1"><output></output></div>
+    <div class="ctl" data-comando="partenza"><label class="lab" for="p2">v₂</label><input type="range" id="p2" data-k="p2" data-d="1" data-u=" V" min="-4" max="4" step="0.1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="ist"><label class="lab" for="ist">istante</label><input type="range" id="ist" data-k="ist" data-d="1" data-u=" ms" min="0" max="40" step="0.1"><output></output><button class="btn" type="button" id="gira">gira</button></div>
+    <div class="ctl solo-qui" data-comando="ang"><label class="lab" for="ang">angolo</label><input type="range" id="ang" data-k="ang" data-u="°" min="0" max="180" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="mod"><label class="lab" for="fm">R oscilla a</label><input type="range" id="fm" data-k="fm" data-log="0.5,1000" data-u=" Hz" data-d="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="mod"><label class="lab" for="am">fino a ±</label><input type="range" id="am" data-k="am" data-u=" Ω" min="0" max="400" step="5"><output></output></div>
+    <div class="chips solo-qui" data-comando="tipici" aria-label="Valori tipici"><button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0}'>fagotto</button><button class="chip" type="button" data-set='{"R":1850,"p1":-0.1,"p2":0}'>caos</button><button class="chip" type="button" data-set='{"R":2040,"p1":-0.1,"p2":0}'>nota</button><button class="chip" type="button" data-set='{"R":2090,"p1":-0.1,"p2":0}'>silenzio</button></div>
   </div>
-  <div class="card"><div class="chart" id="c-per"></div><div id="l-per"></div><dl class="read" id="read-c"></dl></div>
-</section>
-<section>
-  <h2>5. Muovere la resistenza mentre suona</h2>
-  <p>Gli autori hanno costruito un resistore comandato dal computer, più veloce delle frequenze udibili. Nella figura 1 lo fanno oscillare a 300 Hz con ampiezza crescente: se cambia troppo in fretta, l'attrattore non viene mai raggiunto e si ascolta solo il transitorio.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="fm">oscillazione di R</label><input type="range" id="fm" data-k="fm" data-log="0.5,1000" data-u=" Hz" data-d="1"><output></output></div>
-    <div class="ctl"><label class="lab" for="am">ampiezza finale</label><input type="range" id="am" data-k="am" data-u=" Ω" min="0" max="400" step="5"><output></output></div>
-    <div class="ctl"><label class="lab" for="Rm">attorno a</label><input type="range" id="Rm" data-k="Rm" data-u=" Ω" min="1800" max="2300" step="5"><output></output></div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="circuito" data-usa="tipici">
+  <h2>Il circuito</h2>
+  <p>Il circuito di Chua non ha un ingresso: lo si accende e la corrente comincia a girare. Due condensatori si riempiono e si svuotano come due vasi, e il livello nel vaso è la tensione. Una bobina fa da volano, perché la corrente che la attraversa non può cambiare di colpo. Fra i due condensatori c'è una resistenza regolabile, <i>R</i>, che decide quanto in fretta l'uno influenza l'altro.</p>
+  <div class="card">
+    <svg class="schema" viewBox="0 0 460 206" role="img" aria-label="Schema: bobina con R zero, condensatore C2, resistenza R, condensatore C1 e resistore non lineare">
+      <path class="f" d="M50 40H205M275 40H418M50 40V54M50 114V124M50 156V178H418M150 40V100M150 109V178M330 40V100M330 109V178M418 40V78M418 132V178M134 100H166M134 109H166M314 100H346M314 109H346M50 54c14 0 14 15 0 15c14 0 14 15 0 15c14 0 14 15 0 15c14 0 14 15 0 15M42 124h16v32h-16zM205 32h70v16h-70zM216 60l46-38M262 22l-9 2M262 22l-3 9M24 104V66M24 66l-4 8M24 66l4 8"/>
+      <rect class="b" x="398" y="78" width="40" height="54" rx="4"/>
+      <text x="233" y="16" text-anchor="middle" class="v">R</text><text x="70" y="90">L</text><text x="66" y="145">R₀</text><text class="v" x="4" y="90">i₃</text>
+      <text x="172" y="109">C₂</text><text class="v" x="150" y="28" text-anchor="middle">v₂</text><text x="352" y="109">C₁</text><text class="v" x="330" y="28" text-anchor="middle">v₁</text><text class="v" x="418" y="110" text-anchor="middle">g</text>
+      <text x="230" y="199" text-anchor="middle">massa: 0 volt</text>
+    </svg>
+    <dl class="leggi">
+      <dt>v₁ e v₂</dt><dd>le tensioni sui due condensatori C₁ e C₂. La prima è quella che si ascolta.</dd>
+      <dt>i₃</dt><dd>la corrente nella bobina L. R₀ è la piccola resistenza in serie alla bobina.</dd>
+      <dt>R</dt><dd>la manopola di questa pagina, da 1780 a 2300 ohm.</dd>
+      <dt>g</dt><dd>il resistore non lineare, il componente disegnato qui sotto.</dd>
+    </dl>
   </div>
-  <div class="card"><div class="chart" id="c-mod"></div><div id="l-mod"></div></div>
-  <p class="foot">Circuito simulato in questa pagina con i valori dell'articolo e due correzioni: il segno meno nella terza equazione, che manca nel testo stampato e senza il quale l'orbita esplode, e <i>R</i>₀ = 6,6 Ω invece di 66. Con 66 la sequenza del fagotto non l'ho trovata, con 6,6 sì. La pendenza del resistore oltre le ultime spezzate è letta dalla figura 2. I valori esatti della modulazione non sono nell'articolo.</p>
+  <h3>Il componente che dà energia</h3>
+  <p>Con i soli componenti normali il circuito vibrerebbe un momento e poi si spegnerebbe, come una corda pizzicata. In un resistore comune la corrente è proporzionale alla tensione: sul grafico sarebbe una retta in salita, e l'energia andrebbe tutta in calore. Il resistore non lineare ha invece una curva spezzata, e per un lungo tratto la corrente va in senso contrario alla tensione. Lì il componente restituisce energia. La prende da un amplificatore alimentato, e così mantiene l'oscillazione.</p>
+  <div class="card">
+    <div class="chart" id="c-g" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>la tensione v₁ ai capi del resistore non lineare.</dd>
+      <dt>in verticale</dt><dd>la corrente che lo attraversa, in milliampere.</dd>
+      <dt><i class="k-ser"></i>curva blu</dt><dd>il resistore non lineare. I puntini sono i quattro punti in cui si spezza.</dd>
+      <dt><i class="k-band"></i>fascia</dt><dd>le tensioni alle quali dà energia. Fuori dalla fascia la consuma, e questo impedisce all'oscillazione di crescere senza fine.</dd>
+      <dt><i class="k-line"></i>retta grigia</dt><dd>la corrente che il resto del circuito gli può fornire quando tutto è fermo. Dipende da R.</dd>
+      <dt><i class="k-resp"></i>punto vuoto</dt><dd>curva e retta coincidono: il circuito potrebbe stare fermo lì, ma una spinta minima lo allontana.</dd>
+      <dt><i class="k-attr"></i>punto pieno</dt><dd>anche qui può stare fermo, e se è vicino ci torna.</dd>
+    </dl>
+    <p class="adesso" id="nota-g"></p>
+  </div>
+  <p>Gli incroci fra la retta e la curva si leggono come nella pagina su <a href="may1976.html#regola">May</a>: un incrocio è un posto in cui si può restare, e bisogna chiedersi se attira o respinge. Per quasi tutta la corsa della manopola qui respingono tutti e tre. Il circuito non può fermarsi e non può scappare, quindi continua a muoversi.</p>
+  <p>Di solito nel circuito di Chua la curva è simmetrica. Gli autori alimentano l'amplificatore con due tensioni diverse, e la parte destra si accorcia: si spezza a 2,25 V, mentre a sinistra arriva a −7,76. Cambiando queste tensioni hanno trovato i suoni di fagotto (p. 693).</p>
+  <p class="note">I comandi restano in alto mentre scorri. «Partenza» è lo stato del circuito quando lo si accende. Quando un comando è sbiadito non cambia i grafici della sezione in cui sei. Il bottone Ascolta della barra suona sempre v₁ con la R e la partenza scelte, dopo che il circuito si è sistemato.</p>
+</section>
+
+<section id="grandezze" data-usa="partenza ist tipici">
+  <h2>Tre grandezze nel tempo</h2>
+  <p>Per sapere tutto di questo circuito in un certo istante bastano tre numeri: v₁, v₂ e i₃. Insieme sono il suo <strong>stato</strong>. Nelle mappe delle altre pagine lo stato è un numero, e la regola dà il valore del passo dopo. Qui i passi non ci sono. La regola dice quanto in fretta sta cambiando ciascuna delle tre grandezze, dati i valori che hanno adesso. Un sistema così si chiama <strong>flusso</strong>.</p>
+  <p class="formula"><i>C</i>₁ · velocità di <i>v</i>₁ = <i>G</i>(<i>v</i>₂ − <i>v</i>₁) − <i>g</i>(<i>v</i>₁)<br><i>C</i>₂ · velocità di <i>v</i>₂ = <i>G</i>(<i>v</i>₁ − <i>v</i>₂) + <i>i</i>₃<br><i>L</i> · velocità di <i>i</i>₃ = −(<i>v</i>₂ + <i>R</i>₀<i>i</i>₃)</p>
+  <dl class="leggi">
+    <dt>prima riga</dt><dd>C₁ si riempie con la corrente che arriva da C₂ attraverso R, meno quella che prende il resistore non lineare. G è 1/R: con R grande passa meno corrente.</dd>
+    <dt>seconda riga</dt><dd>C₂ perde ciò che va verso C₁ e riceve la corrente della bobina.</dd>
+    <dt>terza riga</dt><dd>la corrente nella bobina cambia in senso contrario alla tensione v₂. È il ritardo che permette di oscillare.</dd>
+  </dl>
+  <p>Per disegnarlo il computer fa tanti passi piccolissimi, 220 500 per ogni secondo di suono. Qui sotto ci sono i primi 40 millisecondi, dall'accensione. L'<b>istante</b> scelto in alto è segnato sui tre grafici.</p>
+  <div class="card">
+    <h3>v₁, la tensione che si ascolta</h3><div class="chart" id="c-t1" tabindex="0"></div>
+    <h3>v₂, la tensione sull'altro condensatore</h3><div class="chart" id="c-t2" tabindex="0"></div>
+    <h3>i₃, la corrente nella bobina</h3><div class="chart" id="c-t3" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, in millesimi di secondo. È lo stesso per i tre grafici.</dd>
+      <dt>in verticale</dt><dd>i valori della grandezza, in volt o in milliampere.</dd>
+      <dt><i class="k-ora"></i>punto arancione</dt><dd>il valore all'istante scelto. I tre punti insieme sono lo stato del circuito in quel momento.</dd>
+    </dl>
+    <p class="adesso" id="nota-t"></p>
+  </div>
+  <p>Con il fagotto (<i>R</i> = 1925 Ω) si parte da −0,1 V, quasi niente, e dopo una trentina di millisecondi il disegno di v₁ si ripete uguale: quattro oscillazioni che crescono, poi una molto più grande. La parte iniziale, prima che si ripeta, è il <strong>transitorio</strong>. Il resto è il <strong>regime</strong>.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Metti il fagotto e premi «gira»: l'istante avanza da solo, 400 volte più lento del vero. <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0,"ist":0}'>imposta</button></li>
+    <li>Parti da zero esatto. Il circuito sta su uno dei tre punti fermi e nessuno lo spinge: non succede niente. <button class="chip" type="button" data-set='{"R":1925,"p1":0,"p2":0}'>v₁ = 0</button> Spostalo di un decimo di volt e parte. <button class="chip" type="button" data-set='{"R":1925,"p1":0.1,"p2":0}'>v₁ = 0,1</button></li>
+  </ol></div>
+  <p class="note">Le equazioni sono la (1) dell'articolo con due correzioni di questa pagina. Nel testo stampato manca il segno meno della terza riga, e senza quel segno la simulazione esplode. Il valore stampato di <i>R</i>₀ è 66 Ω, ma con 66 la scala del fagotto non l'ho trovata, con 6,6 sì.</p>
+</section>
+
+<section id="orbita" data-usa="partenza ist tipici">
+  <h2>L'orbita e l'attrattore</h2>
+  <p>I tre grafici mostrano la stessa cosa da tre lati, e tenerli insieme a occhio è difficile. Si può usare un punto solo: a ogni istante lo si mette all'altezza v₁ e alla distanza orizzontale v₂. Con il passare del tempo il punto si muove e lascia una traccia, l'<strong>orbita</strong>. Il piano su cui si muove si chiama spazio delle fasi. Lo stato ha tre numeri, quindi l'orbita vera è una curva nello spazio, e questa è la sua ombra su un foglio.</p>
+  <div class="card">
+    <div class="duo">
+      <div class="chart orbita" id="c-orb" tabindex="0"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <dl class="leggi">
+          <dt>in orizzontale</dt><dd>v₂, in volt.</dd>
+          <dt>in verticale</dt><dd>v₁, in volt. Il tempo non ha un asse: si vede solo se segui il punto.</dd>
+          <dt><i class="k-line"></i>linea grigia</dt><dd>i primi 40 millisecondi, dalla partenza scelta.</dd>
+          <dt><i class="k-ser"></i>linea blu</dt><dd>dove l'orbita resta a regime: l'attrattore.</dd>
+          <dt><i class="k-ora"></i>arancione</dt><dd>l'istante scelto, con l'ultimo millisecondo e mezzo di percorso.</dd>
+          <dt><i class="k-resp"></i>punti vuoti</dt><dd>gli incroci della sezione 1: ci potrebbe stare fermo, ma respingono.</dd>
+          <dt><i class="k-attr"></i>punti pieni</dt><dd>gli incroci che attirano. Compaiono sopra i 2045 Ω circa.</dd>
+        </dl>
+        <dl class="read" id="read-orb"></dl>
+      </div>
+    </div>
+    <p class="adesso" id="nota-orb"></p>
+  </div>
+  <p>Segui l'orbita del fagotto. Attorno al punto fermo in basso, a −3,58 V, fa dei giri che si allargano: il massimo di v₁ è distante dal punto 1,41 volt, al giro dopo 1,73, poi 2,14. Ogni volta circa il 24% in più. Quando il giro è abbastanza largo il resistore non lineare cambia pendenza, l'orbita sale fino a +1,55 V, torna indietro e rientra vicino al punto. Da lì ricomincia.</p>
+  <p>La figura su cui l'orbita finisce, e da cui non esce più, si chiama <strong>attrattore</strong>. Può essere un punto, e allora tutto si ferma. Può essere una curva chiusa come questa, e il moto si ripete. Può essere una curva che non si chiude mai e riempie una fascia: è l'attrattore caotico.</p>
+  <h3>Partenze diverse, arrivi diversi</h3>
+  <p>Per molte partenze l'arrivo è lo stesso. A volte però nello stesso circuito, con la stessa <i>R</i>, ci sono due o tre attrattori, e la partenza sceglie. Gli autori lo paragonano agli strumenti a fiato, dove la stessa pressione d'aria può dare note diverse secondo che cosa è successo un attimo prima (p. 690).</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con il fagotto parti da −0,1 e poi da −6. Il tratto grigio cambia, la figura blu è la stessa. <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0}'>da −0,1</button> <button class="chip" type="button" data-set='{"R":1925,"p1":-6,"p2":-1}'>da −6</button></li>
+    <li>Stesso circuito, partenza molto lontana: l'orbita resta su un anello esterno e la nota sale da 110 a 614 Hz. <button class="chip" type="button" data-set='{"R":1925,"p1":4,"p2":-4}'>imposta</button></li>
+    <li>Con <i>R</i> = 2030 Ω due decimi di volt bastano a cambiare suono: 285 Hz da una parte, 591 dall'altra. Tieni premuto Ascolta e passa dall'uno all'altro. <button class="chip" type="button" data-set='{"R":2030,"p1":-0.1,"p2":0}'>da −0,1</button> <button class="chip" type="button" data-set='{"R":2030,"p1":0.1,"p2":0}'>da 0,1</button></li>
+    <li>Il caos: la linea blu riempie una fascia. <button class="chip" type="button" data-set='{"R":1850,"p1":-0.1,"p2":0}'>imposta</button></li>
+  </ol></div>
+</section>
+
+<section id="onda" data-usa="partenza ist tipici">
+  <h2>Dal disegno all'onda</h2>
+  <p>Un altoparlante ha una membrana che va avanti e indietro: a ogni istante gli serve un numero solo. L'orbita ne ha tre. Il modo più semplice di ricavarne uno è guardare soltanto a che altezza si trova il punto, cioè v₁, e ignorare il resto. È quello che si vede nella figura 3 dell'articolo, dove ogni suono è disegnato come v₁ nel tempo.</p>
+  <p>Nel disegno a sinistra il punto gira. A destra la sua altezza viene riportata nel tempo, da sinistra a destra. La linea tratteggiata mostra che è la stessa.</p>
+  <div class="card">
+    <div class="duo">
+      <div><h3>L'orbita</h3><div class="chart orbita" id="c-pa" tabindex="0"></div></div>
+      <div><h3>L'altezza del punto nel tempo</h3><div class="chart" id="c-pb" tabindex="0"></div></div>
+    </div>
+    <dl class="leggi">
+      <dt>a sinistra</dt><dd>v₂ in orizzontale, v₁ in verticale: è l'orbita della sezione 3, dalla partenza.</dd>
+      <dt>a destra</dt><dd>il tempo in orizzontale, v₁ in verticale, con la stessa scala. È la forma d'onda.</dd>
+      <dt><i class="k-ora"></i>arancione</dt><dd>lo stesso istante nei due disegni.</dd>
+    </dl>
+    <p class="adesso" id="nota-p"></p>
+  </div>
+  <p>Un giro dell'orbita diventa un'oscillazione dell'onda. I giri piccoli attorno al punto fermo danno le oscillazioni piccole; il giro grande che li interrompe dà il picco alto. Non ci sono altri passaggi: niente filtri, niente inviluppi. La forma dell'orbita decide la forma dell'onda, e quindi il timbro.</p>
+  <p>Premi «gira» nella barra e guarda le due parti insieme. Poi premi Ascolta: è lo stesso movimento a velocità vera, preso quando il transitorio è finito.</p>
+</section>
+
+<section id="suono" data-usa="partenza tipici">
+  <h2>Nota e rumore</h2>
+  <p>Se l'orbita è una curva chiusa, l'onda si ripete. Quante volte si ripete in un secondo è l'altezza della nota. Il fagotto fa cinque giri prima di tornare al punto di partenza, in tutto 9,05 millisecondi, e quindi suona a 110,5 Hz. Se l'orbita non si chiude mai, non c'è un'altezza precisa.</p>
+  <p>La forma d'onda non basta a distinguere bene i due casi. Lo <strong>spettro</strong> sì: dice quanta energia c'è a ogni frequenza.</p>
+  <div class="card">
+    <h3>L'onda a regime</h3><div class="chart" id="c-ond"></div>
+    <h3>Lo spettro</h3><div class="chart" id="c-spe" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>nell'onda</dt><dd>68 millisecondi di v₁, dopo il transitorio.</dd>
+      <dt>nello spettro</dt><dd>in orizzontale la frequenza, dal grave all'acuto; in verticale l'energia, in decibel. 20 decibel in meno vogliono dire un'ampiezza dieci volte più piccola.</dd>
+      <dt>righe sottili</dt><dd>un suono che si ripete. Stanno tutte a distanza uguale, e la distanza è l'altezza.</dd>
+      <dt>gobbe piene</dt><dd>rumore: ci sono tutte le frequenze di quella zona.</dd>
+    </dl>
+    <p class="adesso" id="nota-s"></p>
+    <dl class="read" id="read-a"></dl>
+  </div>
+  <p>Con il fagotto guarda la quinta riga, a 552 Hz: è la più alta di tutte. È la frequenza dei singoli giri, cinque volte quella del ciclo. L'orecchio sente la nota grave del ciclo, colorata da una zona forte più in alto.</p>
+  <h3>Il rumore che nasce da una nota</h3>
+  <p>Il rumore può arrivare in modi diversi, e gli autori ne distinguono i caratteri (p. 689). Uno lo puoi seguire qui. Parti da un'orbita di un giro solo e abbassa <i>R</i>: il ciclo raddoppia, poi raddoppia ancora, come nella pagina su May, e infine diventa caos. A ogni raddoppio compaiono righe <em>sotto</em> la nota iniziale, che resta riconoscibile. La chiamano <strong>tenore</strong>, perché una frequenza che ha le altre sotto di sé è il contrario di una fondamentale.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Un giro, 574 Hz: il tenore. <button class="chip" type="button" data-set='{"R":2040,"p1":-0.1,"p2":0}'>2040 Ω</button> Due giri, 285 Hz. <button class="chip" type="button" data-set='{"R":2030,"p1":-0.1,"p2":0}'>2030</button> Quattro giri, 142 Hz. <button class="chip" type="button" data-set='{"R":2026,"p1":-0.1,"p2":0}'>2026</button> Caos, con la riga attorno a 562 Hz che si vede ancora. <button class="chip" type="button" data-set='{"R":2015,"p1":-0.1,"p2":0}'>2015</button></li>
+    <li>Un caos più largo, fra due note del fagotto. <button class="chip" type="button" data-set='{"R":1985,"p1":-0.1,"p2":0}'>1985</button> <button class="chip" type="button" data-set='{"R":1850,"p1":-0.1,"p2":0}'>1850</button></li>
+    <li>L'altro attrattore, quello che si raggiunge partendo da sopra lo zero. <button class="chip" type="button" data-set='{"R":2030,"p1":0.1,"p2":0}'>imposta</button></li>
+  </ol></div>
+  <p>Gli altri due modi non sono in questa pagina. Nell'<strong>intermittenza</strong> l'altezza resta ferma e il rumore la interrompe a tratti. Nella <strong>rottura del toro</strong> si sentono due altezze insieme senza un rapporto semplice, come in un multifonico.</p>
+</section>
+
+<section id="resistenze" data-usa="partenza tipici">
+  <h2>Tutte le resistenze</h2>
+  <p>Finora ogni orbita è stata presa da sola. Per sapere dove sono le note e dove il rumore si può fare come con la mappa di May: provare tutte le <i>R</i> e metterle una accanto all'altra. Resta da scegliere che cosa segnare, perché v₁ passa per tutti i valori intermedi. Si segnano solo i <strong>massimi</strong>, uno per giro. Così il flusso diventa una successione di numeri, come quelle delle mappe.</p>
+  <div class="card">
+    <div class="chart" id="c-res"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>la resistenza R.</dd>
+      <dt>in verticale</dt><dd>i massimi di v₁ a regime, partendo ogni volta dalla partenza scelta in alto.</dd>
+      <dt>pochi punti</dt><dd>un ciclo con altrettanti giri: una nota.</dd>
+      <dt>colonna fitta</dt><dd>i massimi non si ripetono: caos.</dd>
+      <dt>riga verticale</dt><dd>la R della barra. I punti arancioni sono i massimi del suo ciclo. Un clic sul disegno sceglie un'altra R.</dd>
+    </dl>
+    <p class="adesso" id="nota-r"></p>
+  </div>
+  <p>Leggilo da destra. Sopra i 2045 Ω c'è una linea sola: l'orbita è ferma, e la linea segna il valore a cui si è fermata. Appena sotto comincia a girare, con un giro subito ampio: per questo la linea fa un salto. Poi si sdoppia a circa 2035, poi ancora, e verso 2024 si riempie: è la strada dei raddoppi della sezione prima.</p>
+  <p>Più a sinistra, dentro la parte fitta, ci sono strisce chiare con pochi punti. Contali: sette, poi sei, cinque, quattro, tre, due. Sono le <strong>finestre</strong> dove si nascondono i suoni di fagotto, e fra una e l'altra torna il rumore.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Metti <i>R</i> sulla finestra dei due giri e scendi con la freccia sinistra della tastiera, ascoltando. Attorno a 1831 Ω i giri del ciclo diventano quattro, a 1830 otto, poi torna il caos. Anche nel circuito vero, accanto alle finestre, gli autori hanno trovato i cicli con il doppio dei giri (p. 693). <button class="chip" type="button" data-set='{"R":1832.5,"p1":-0.1,"p2":0}'>1832,5</button> <button class="chip" type="button" data-set='{"R":1831,"p1":-0.1,"p2":0}'>1831</button> <button class="chip" type="button" data-set='{"R":1830,"p1":-0.1,"p2":0}'>1830</button></li>
+    <li>Cambia il segno della partenza. Fino a 1990 il disegno è quasi lo stesso; più a destra compare l'altro attrattore. <button class="chip" type="button" data-set='{"p1":0.1,"p2":0}'>da 0,1</button> <button class="chip" type="button" data-set='{"p1":-0.1,"p2":0}'>da −0,1</button></li>
+  </ol></div>
+</section>
+
+<section id="fagotto" data-usa="tipici">
+  <h2>La scala del fagotto</h2>
+  <p>Le finestre stanno in fila, e passando dall'una all'altra <i>R</i> cresce e si aggiunge un giro alla volta. Gli autori la chiamano sequenza di <strong>aggiunta di periodo</strong>. Nel raddoppio di prima il ciclo passava da uno a due a quattro giri; qui da due a tre a quattro.</p>
+  <div class="card">
+    <div class="chart" id="c-fag"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>68 millisecondi, come nella figura 3 dell'articolo.</dd>
+      <dt>ogni riga</dt><dd>v₁ in una finestra diversa. Conta i picchi piccoli fra due picchi grandi: ce n'è uno in più ogni volta.</dd>
+    </dl>
+    <div id="l-fag"></div>
+    <div class="tablebox"><table id="tab"><thead><tr><th>giri per ciclo</th><th>R nell'articolo</th><th>altezza nell'articolo</th><th>R qui</th><th>altezza qui</th><th>giri al secondo, qui</th></tr></thead><tbody></tbody></table></div>
+    <p class="sub">Un clic su una riga la imposta nella barra e la suona.</p>
+  </div>
+  <p>Ogni giro in più allunga il ciclo, quindi l'altezza scende. L'ultima colonna dice perché il timbro resta simile: i giri vanno sempre più o meno alla stessa velocità, fra 524 e 559 al secondo. Scende la nota, e la zona forte dello spettro resta dov'è.</p>
+  <p>I gradini non sono quelli della serie armonica. Il suono con quattro giri ha il doppio delle oscillazioni di quello con due, ma non sta un'ottava sotto. Dai numeri della figura 3, 243 e 132 Hz, all'ottava manca circa un semitono e mezzo. Il testo dell'articolo parla di un'ottava più un tono (p. 692), che è invece la distanza fra il primo suono e il quarto, 108 Hz. Sembra una svista.</p>
+  <p class="note">Le resistenze qui sono dall'8 al 10% più alte di quelle misurate sul circuito. Anche gli autori trovano uno scarto nello stesso verso, di «several percent», fra circuito e simulazione. La figura 3 ha altri tre suoni, con otto, nove e dieci giri: qui ho trovato solo finestre strettissime, e li ho lasciati fuori. Come avvertono gli autori, questi suoni sono fermi: somigliano alla parte tenuta di una nota di fagotto, senza attacco né fraseggio.</p>
+</section>
+
+<section id="proiezione" data-usa="partenza ist ang">
+  <h2>Da che parte si guarda l'orbita</h2>
+  <p>Nella sezione 4 abbiamo preso l'altezza del punto e buttato via il resto. L'orbita però è un oggetto nello spazio, e lo si può inclinare prima di guardarne l'altezza. La figura è la stessa e il punto la percorre nello stesso tempo, quindi il ciclo dura uguale. Cambia quanto pesano i giri piccoli rispetto a quello grande.</p>
+  <p>L'<b>angolo</b> della barra fa questo. A 0° si ascolta solo v₁, a 90° solo i₃, in mezzo una miscela delle due. A 180° c'è di nuovo v₁, a testa in giù.</p>
+  <div class="card">
+    <div class="duo">
+      <div><h3>L'orbita inclinata</h3><div class="chart orbita" id="c-qa" tabindex="0"></div></div>
+      <div><h3>L'altezza del punto nel tempo</h3><div class="chart" id="c-qb" tabindex="0"></div></div>
+    </div>
+    <dl class="leggi">
+      <dt>a sinistra</dt><dd>l'orbita a regime vista dal lato di v₁ e i₃. Le due rette sottili sono gli assi di v₁ e di i₃, che ruotano con il disegno. Le due grandezze sono riscalate alla stessa ampiezza, perché volt e ampere non si possono sommare, e il disegno non ha unità.</dd>
+      <dt>a destra</dt><dd>l'altezza del punto: è l'onda che si ascolta con il bottone qui sotto.</dd>
+      <dt><i class="k-ora"></i>arancione</dt><dd>lo stesso istante nei due disegni, contato qui da quando l'orbita è a regime.</dd>
+    </dl>
+    <div id="l-pro"></div>
+    <p class="adesso" id="nota-q"></p>
+    <dl class="read" id="read-p"></dl>
+  </div>
+  <p>Gli autori la chiamano una base geometrica per il missaggio (p. 693). In un altro esempio dell'articolo, la figura 4, v₁ è brillante e i₃ molto più scura. Nel fagotto si ritrova: sopra i 1500 Hz la i₃ ha circa 20 decibel in meno di v₁.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Confronta le due grandezze. <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0,"ang":0}'>v₁, 0°</button> <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0,"ang":90}'>i₃, 90°</button></li>
+    <li>A 30° il giro grande pesa di più, e la prima riga dello spettro, quella a 110 Hz, è solo 5 decibel sotto la più forte. A 60° i cinque giri diventano quasi uguali e la prima riga scende di 33: resta soprattutto la frequenza dei giri. <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0,"ang":30}'>30°</button> <button class="chip" type="button" data-set='{"R":1925,"p1":-0.1,"p2":0,"ang":60}'>60°</button></li>
+  </ol></div>
+</section>
+
+<section id="caduta" data-usa="partenza tipici">
+  <h2>La caduta in un punto</h2>
+  <p>Resta il caso che finora era «silenzio». Sopra i 2045 Ω circa i due punti fermi laterali smettono di respingere e attirano. L'orbita ci cade dentro girando, sempre più stretta, e poi non succede più niente. Il silenzio arriva però dopo un suono, che si smorza come una percussione.</p>
+  <p>Qui dunque si ascolta il transitorio, che nelle altre sezioni veniva scartato. Gli autori ne fanno un punto generale: alla scienza interessano soprattutto gli stati stazionari, alla musica i transitori (p. 689). Il tempo che l'orbita impiega a fermarsi fa da inviluppo, il modo in cui ci arriva dà il timbro.</p>
+  <div class="controls"><button class="chip" type="button" data-set='{"R":2058,"p1":-6,"p2":-1}'>caduta lunga, 2058 Ω</button><button class="chip" type="button" data-set='{"R":2090,"p1":-6,"p2":-1}'>più corta, 2090</button><button class="chip" type="button" data-set='{"R":2150,"p1":-6,"p2":-1}'>un colpo, 2150</button></div>
+  <div class="card">
+    <div class="duo">
+      <div><h3>L'orbita dall'accensione</h3><div class="chart orbita" id="c-ca" tabindex="0"></div></div>
+      <div><h3>L'onda</h3><div class="chart" id="c-per"></div></div>
+    </div>
+    <dl class="leggi">
+      <dt>a sinistra</dt><dd>v₂ in orizzontale, v₁ in verticale, 400 millisecondi dalla partenza scelta.</dd>
+      <dt>a destra</dt><dd>gli stessi 400 millisecondi: tempo in orizzontale, v₁ in verticale.</dd>
+      <dt><i class="k-attr"></i>punto pieno</dt><dd>un punto fermo che attira.</dd>
+      <dt><i class="k-resp"></i>punto vuoto</dt><dd>un punto fermo che respinge.</dd>
+      <dt><i class="k-ora"></i>arancione</dt><dd>la partenza.</dd>
+    </dl>
+    <div id="l-per"></div>
+    <p class="adesso" id="nota-c"></p>
+    <dl class="read" id="read-c"></dl>
+  </div>
+  <p>Un punto dove tutto si ferma ha quindi un'altezza. Vicino al punto l'orbita fa sempre lo stesso numero di giri al secondo e a ogni giro si avvicina della stessa proporzione. I due numeri si calcolano dalle equazioni, e il riquadro li confronta con quello che succede davvero.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>A parità di <i>R</i> la partenza sceglie il punto: da −0,1 si cade in basso, da 0,1 in alto. <button class="chip" type="button" data-set='{"R":2090,"p1":-0.1,"p2":0}'>da −0,1</button> <button class="chip" type="button" data-set='{"R":2090,"p1":0.1,"p2":0}'>da 0,1</button></li>
+    <li>Con 2058 Ω e una partenza lontana non si cade affatto: attorno al punto c'è ancora un anello che attira. <button class="chip" type="button" data-set='{"R":2058,"p1":4,"p2":-4}'>imposta</button></li>
+    <li>Tieni 2090 e muovi le due partenze. L'altezza resta quasi ferma, l'attacco cambia. <button class="chip" type="button" data-set='{"R":2090,"p1":3,"p2":-2}'>imposta una partenza</button></li>
+  </ol></div>
+</section>
+
+<section id="modulazione" data-usa="partenza mod">
+  <h2>Muovere R mentre suona</h2>
+  <p>Se il transitorio è interessante, lo si può prolungare: basta cambiare <i>R</i> di continuo, così che l'orbita insegua un attrattore che si sposta. Gli autori hanno costruito una resistenza comandata dal computer, che cambia valore in 10 milionesimi di secondo. Nella loro figura 1 oscilla a 300 Hz, sempre più ampia, per due secondi.</p>
+  <p>Qui <i>R</i> parte dal valore della barra e gli oscilla attorno. Nella barra ci sono la velocità e l'ampiezza che l'oscillazione raggiunge alla fine.</p>
+  <div class="controls"><button class="chip" type="button" data-set='{"R":2150,"p1":-0.1,"p2":0,"fm":300,"am":400}'>300 Hz, attorno a 2150 Ω</button><button class="chip" type="button" data-set='{"R":2000,"p1":0.1,"p2":0,"fm":300,"am":200}'>300 Hz, attorno a 2000 Ω</button><button class="chip" type="button" data-set='{"R":1900,"p1":-0.1,"p2":0,"fm":1,"am":100}'>1 Hz, attraverso le finestre</button></div>
+  <div class="card">
+    <h3>La resistenza</h3><div class="chart" id="c-mr"></div>
+    <h3>La tensione v₁</h3><div class="chart" id="c-mv"></div>
+    <h3>Lo spettrogramma</h3><div class="chart" id="c-mod"></div>
+    <div id="l-mod"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, due secondi, uguale nei tre grafici.</dd>
+      <dt>primo e secondo</dt><dd>quando l'oscillazione è veloce le singole onde non si distinguono: la macchia blu va dal minimo al massimo.</dd>
+      <dt>spettrogramma</dt><dd>lo spettro della sezione 5 istante per istante. In verticale la frequenza, e dove il blu è più pieno c'è più energia. Righe ferme sono una nota, una nebbia è rumore.</dd>
+    </dl>
+  </div>
+  <p>Con 300 Hz attorno a 2150 Ω il punto fermo attirerebbe, ma <i>R</i> si muove troppo in fretta perché l'orbita ci arrivi. Il circuito viene trascinato: per circa un secondo e mezzo si sente solo l'altezza dell'oscillazione, 300 Hz, sempre più forte. Poi l'ampiezza è troppa, l'onda si rompe e compaiono frequenze sotto i 100 Hz. L'andamento somiglia a quello descritto dagli autori: volume che cresce ad altezza ferma, e verso la fine un salto verso il basso, nel loro caso di un rapporto 4:3 circa. I valori esatti del loro esempio non sono nell'articolo.</p>
+  <p>Con un'oscillazione lenta succede il contrario. A 1 Hz l'orbita ha tutto il tempo di adattarsi, e il suono attraversa le finestre della sezione 6: brevi tratti con un'altezza riconoscibile, separati dal rumore.</p>
+</section>
+
+<section id="riepilogo" data-usa="partenza tipici">
+  <h2>Riepilogo</h2>
+  <p>Il circuito è sempre lo stesso, e i grafici mostrano sempre v₁, v₂ e i₃. Cambia che cosa si mette sui due assi, e quindi la domanda a cui il disegno risponde.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#circuito">1. Il circuito</a></td><td>tensione v₁</td><td>corrente</td><td>Dove prende energia, e dove potrebbe stare fermo?</td></tr>
+    <tr><td><a href="#grandezze">2. Tre grandezze</a></td><td>tempo</td><td>v₁, v₂, i₃</td><td>Che cosa succede istante per istante?</td></tr>
+    <tr><td><a href="#orbita">3. L'orbita</a></td><td>v₂</td><td>v₁</td><td>Dove va a finire?</td></tr>
+    <tr><td><a href="#onda">4. L'onda</a></td><td>tempo</td><td>v₁</td><td>Che cosa arriva all'altoparlante?</td></tr>
+    <tr><td><a href="#suono">5. Lo spettro</a></td><td>frequenza</td><td>energia</td><td>È una nota o un rumore?</td></tr>
+    <tr><td><a href="#resistenze">6. Tutte le resistenze</a></td><td>R</td><td>massimi di v₁</td><td>Che cosa cambia girando la manopola?</td></tr>
+    <tr><td><a href="#fagotto">7. Il fagotto</a></td><td>tempo</td><td>v₁, una riga per finestra</td><td>Che cosa si aggiunge da una nota all'altra?</td></tr>
+    <tr><td><a href="#proiezione">8. L'orbita inclinata</a></td><td>i₃ e v₁ mescolate</td><td>v₁ e i₃ mescolate</td><td>Quanto pesa il giro grande?</td></tr>
+    <tr><td><a href="#caduta">9. La caduta</a></td><td>v₂, poi tempo</td><td>v₁</td><td>Quanto ci mette a fermarsi?</td></tr>
+    <tr><td><a href="#modulazione">10. R che si muove</a></td><td>tempo</td><td>R, v₁, frequenza</td><td>Che cosa succede se non si ferma mai?</td></tr>
+  </tbody></table></div></div>
+  <h3>In PGE</h3>
+  <p>Il circuito di Chua in PGE non c'è, e non lo si può scrivere come mappa <code>custom</code>: una mappa di PGE ha al massimo due variabili, e avanza a passi. I flussi continui sono dichiarati fuori dal lavoro sulle mappe (<code>docs/explanation/mappe-caotiche.md</code>). C'è anche una differenza di ruolo. Qui il caos fa la forma d'onda, in PGE decide i valori dei grani: attesa, posizione, altezza.</p>
+  <p>Il legame pratico passa dal file audio. Ogni lettore della pagina ha «salva WAV», e quel file può fare da <code>sample</code>. Con il suono a 1 Hz della sezione 10 si ha in due secondi una raccolta di note e rumori dello stesso circuito; una mappa può scegliere da dove leggere ogni grano. Il caos sta allora in due posti, dentro il materiale e nell'ordine in cui lo si legge.</p>
+  <pre class="yaml">streams:
+  - stream_id: "chua"
+    duration: 20
+    sample: "chua-resistenza-mossa.wav"
+    maps:
+      m1: {type: logistic, r: 3.7}
+    pointer:
+      position: (m1)        # 0 è l'inizio del file, 1 la fine
+    grain:
+      duration: 0.05</pre>
+  <p>Vicina all'idea della sezione 8 c'è la mappa <code>henon</code>, che ha due variabili, <code>m1</code> e <code>m1.y</code>. Attenzione però: in Hénon <code>m1.y</code> è 0,3 volte il valore precedente di <code>m1</code>. Presa da sola dà la stessa successione, più piccola e in ritardo di un grano. Per averne una diversa bisogna mescolarle, per esempio <code>(m1 + 2*m1.y)</code>.</p>
+  <p class="foot">Grafici e suoni sono calcolati in questa pagina, con i valori dell'articolo e le due correzioni dette nella sezione 2. La pendenza del resistore oltre le ultime spezzate è letta dalla figura 2. Il disegno della sezione 6, il confronto con May e le righe su PGE non sono degli autori.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
 <script>
 (() => {
-  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, lg = Math.log10;
-  const S = { R: 1925, ang: 0, Rp: 2058, p1: -6, p2: -1, fm: 300, am: 200, Rm: 2000 };
-  const FAG = [[2, 1695, 243, 1832.5], [3, 1712, 169, 1874.5], [4, 1737, 132, 1902], [5, 1757, 108, 1925], [6, 1773, 91, 1947], [7, 1788, 78, 1967.5]];
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, K = M.CH, lg = Math.log10;
+  const S = { R: 1925, p1: -0.1, p2: 0, ist: 8, ang: 0, fm: 300, am: 400 };
+  const MS = 40, NT = Math.round(MS / 1000 * SR) + 1, N1 = 4 * SR, NC = Math.round(0.4 * SR), N68 = Math.round(0.068 * SR);
+  const FAG = [[2, 1695, 243, 1832.5], [3, 1712, 169, 1874.5], [4, 1737, 132, 1903], [5, 1757, 108, 1925], [6, 1773, 91, 1947], [7, 1788, 78, 1967.5]];
   const NOMI = ['do', 'do♯', 're', 'mi♭', 'mi', 'fa', 'fa♯', 'sol', 'la♭', 'la', 'si♭', 'si'], nota = f => { const m = Math.round(69 + 12 * Math.log2(f / 440)); return NOMI[m % 12] + (Math.floor(m / 12) - 1); };
-  const fin = b => Suono.rifinisci([Suono.senzaContinua(Float32Array.from(b))])[0];
-  /* picchi per ciclo e altezza, dai massimi dell'onda */
+  const fin = b => Suono.rifinisci([Suono.senzaContinua(Float32Array.from(b))])[0], VIA = () => [S.p1, S.p2, 0], ohm = v => it(v, 2).replace(/,?0+$/, '') + ' Ω';
+  const conR = () => 'Adesso, con R = ' + it(S.R, 2).replace(/,00$/, '') + ' Ω: ';
+  /* estremi di v con un po' di margine, e tacche tonde fra a e b */
+  const est = (v, n, m) => { let a = Infinity, z = -Infinity; for (let i = 0; i < n; i++) { if (v[i] < a) a = v[i]; if (v[i] > z) z = v[i]; } const k = Math.max(m || 0.1, (z - a) * 0.07); return [a - k, z + k]; };
+  const unisci = (a, b) => [Math.min(a[0], b[0]), Math.max(a[1], b[1])];
+  const attorno = F => [Math.min(...F.map(e => e.v)) - 0.4, Math.max(...F.map(e => e.v)) + 0.4];
+  function tonde([a, b], n) { const d = (b - a) / n, e = Math.pow(10, Math.floor(lg(d))), p = [1, 2, 5, 10].map(k => k * e).reduce((u, w) => Math.abs(lg(w / d)) < Math.abs(lg(u / d)) ? w : u), o = []; for (let v = Math.ceil(a / p) * p; v <= b + 1e-9; v += p) o.push(Math.abs(v) < 1e-9 ? 0 : v); o.dec = Math.max(0, -Math.floor(lg(p) + 1e-9)); return o; }
+  /* massimi dell'onda: quanti prima di ripetersi, e quante volte al secondo */
   function ciclo(x) {
-    const pk = []; let lo = Infinity, hi = -Infinity; for (let i = 1; i < x.length - 1; i++) if (x[i] > x[i - 1] && x[i] >= x[i + 1]) { pk.push(i); lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
-    let a = Infinity, z = -Infinity; for (const v of x) { if (v < a) a = v; if (v > z) z = v; } if (z - a < 0.02 || pk.length < 6) return { fermo: true, v: x[x.length - 1] };
-    const tol = 0.02 * Math.max(0.05, hi - lo) + 0.01; for (let p = 1; p <= 20; p++) { let ok = pk.length > 3 * p; for (let i = 0; i + p < pk.length && ok; i++) if (Math.abs(x[pk[i + p]] - x[pk[i]]) > tol) ok = false; if (ok) { const n = Math.floor((pk.length - 1) / p); return { p, f: SR * n / (pk[n * p] - pk[0]) }; } } return { caos: true, f: SR * (pk.length - 1) / (pk[pk.length - 1] - pk[0]) };
+    const pk = []; let a = Infinity, z = -Infinity; for (let i = 1; i < x.length - 1; i++) { if (x[i] > x[i - 1] && x[i] >= x[i + 1]) pk.push(i); if (x[i] < a) a = x[i]; if (x[i] > z) z = x[i]; }
+    if (z - a < 0.02 || pk.length < 6) return { fermo: true, v: x[x.length - 1], m: [x[x.length - 1]] };
+    const giri = SR * (pk.length - 1) / (pk[pk.length - 1] - pk[0]);
+    for (let p = 1; p <= 20; p++) { let ok = pk.length > 3 * p; for (let i = 0; i + p < pk.length && ok; i++) if (Math.abs(x[pk[i + p]] - x[pk[i]]) > 0.02) ok = false; if (ok) { const n = Math.floor((pk.length - 1) / p), f = SR * n / (pk[n * p] - pk[0]); return { p, f, giri: f * p, m: pk.slice(0, p).map(i => x[i]) }; } }
+    return { caos: true, giri, m: [] };
   }
-  const onda = (id, b, da, n, h, unita) => { const o = { h, xd: [0, n / SR * 1000], yd: null, xt: tacche(0, n / SR * 1000, 4), xf: v => it(v, 0), yt: [0], yf: () => '0', xl: 'millisecondi', m: { t: 8 } }; let m = 0.001, lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { lo = Math.min(lo, b[da + i]); hi = Math.max(hi, b[da + i]); } m = Math.max(0.01, (hi - lo) * 0.05); o.yd = [Math.min(0, lo) - m, Math.max(0, hi) + m]; if (unita) { o.yt = [...new Set([lo, 0, hi].map(v => +v.toFixed(1)))]; o.yf = v => it(v, 1); o.yl = unita; o.m = { t: 22 }; } G.tela($(id), o, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / SR * 1000), p.Y(b[da + i])); c.stroke(); }, '', [], 'Forma d’onda'); };
-  /* ---- 1 e 3 ---- */
-  let D = null, out = null; const N1 = 4 * SR;
-  function simula() { D = M.chua(S.R, N1, null, 20000); D.c = ciclo(D.v1.subarray(0, SR)); out = fin(D.v1); }
-  function disegna1() {
-    const n = 22050, x = D.v1, y = D.v2, est = v => { let a = Infinity, z = -Infinity; for (let i = 0; i < n; i++) { if (v[i] < a) a = v[i]; if (v[i] > z) z = v[i]; } const m = Math.max(0.3, (z - a) * 0.06); return [a - m, z + m]; }, X = est(x), Y = est(y);
-    G.tela($('c-att'), { h: 280, xd: X, yd: Y, xt: tacche(X[0], X[1], 2), yt: tacche(Y[0], Y[1], 2), xf: v => it(v, 1), yf: v => it(v, 1), xl: 'v₁, volt', yl: 'v₂, volt' }, (c, p) => { c.strokeStyle = G.col('--series'); c.globalAlpha = 0.5; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(x[i]), p.Y(y[i])); c.stroke(); }, '', [], 'Attrattore');
-    const V = tacche(-9, 3.6, 300), pg = plot($('c-g'), { h: 240, xd: [-9.2, 3.8], yd: [-1.6, 3.8], xt: [-8, -6, -4, -2, 0, 2], yt: [-1, 0, 1, 2, 3], xl: 'volt', yl: 'milliampere' }), P = V.map(v => [pg.X(v), pg.Y(M.chuaG(v) * 1000)]).filter(a => a[1] > pg.m.t - 4), cr = M.CH;
-    mount($('c-g'), pg, poly('ln', P) + [cr.h1, cr.b1, cr.b2, cr.h2].map(v => '<circle class="dot2" r="4.5" cx="' + q(pg.X(v)) + '" cy="' + q(pg.Y(M.chuaG(v) * 1000)) + '"/>').join(''), [cr.h1, cr.b1, cr.b2, cr.h2].map(v => ({ x: q(pg.X(v)), y: q(pg.Y(M.chuaG(v) * 1000)), v: it(v, 2) + ' V', s: 'punto di spezzata · ' + it(M.chuaG(v) * 1000, 2) + ' mA' })), 'Caratteristica del resistore non lineare');
-    onda('c-ond', x, 0, Math.round(0.068 * SR), 180, 'volt');
-    const s = Suono.spettroMedio(out, 16384), hz = k => k * SR / 16384, ps = plot($('c-spe'), { h: 160, xd: [lg(30), lg(12000)], yd: [-80, 0], xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lg), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -40, 0], xl: 'Hz', yl: 'dB' }), mm = new Map(); for (let k = 12; hz(k) < 12000; k++) { const a = Math.round(ps.X(lg(hz(k)))), v = Math.max(-80, 20 * lg(s[k] + 1e-9)); if (!mm.has(a) || mm.get(a)[0] < v) mm.set(a, [v, hz(k)]); } const L = [...mm].sort((a, b) => a[0] - b[0]);
+  /* i punti in cui il circuito potrebbe stare fermo, e che cosa succede lì vicino: s = crescita al secondo, hz = giri al secondo */
+  function fermi(R) {
+    const f = v => -v / (R + K.R0) - M.chuaG(v), o = []; let a = -9.4963, fa = f(a);
+    for (let i = 1; i <= 1300; i++) { const b = -9.4963 + i * 0.01, fb = f(b); if (fa * fb < 0) { let l = a, h = b, g = fa; for (let k = 0; k < 50; k++) { const m = (l + h) / 2, y = f(m); if (g * y <= 0) h = m; else { l = m; g = y; } } o.push((l + h) / 2); } a = b; fa = fb; }
+    return o.map(v => {
+      const E = 1 / R, g = (M.chuaG(v + 1e-6) - M.chuaG(v - 1e-6)) / 2e-6, A = -(E + g) / K.C1, D = -E / K.C2, H = -K.R0 / K.L, bd = E * E / K.C1 / K.C2, w = 1 / K.L / K.C2;
+      const p2 = -(A + D + H), p1 = A * D + A * H + D * H - bd + w, p0 = -(A * (D * H + w) - bd * H); let l = -2 * (Math.abs(p2) + Math.sqrt(Math.abs(p1)) + Math.cbrt(Math.abs(p0)));
+      for (let i = 0; i < 300; i++) l -= (((l + p2) * l + p1) * l + p0) / ((3 * l + 2 * p2) * l + p1);
+      const t = p2 + l, dis = t * t / 4 - (p1 + l * t); return { v, v2: v * K.R0 / (R + K.R0), i3: -v / (R + K.R0), s: dis < 0 ? -t / 2 : -t / 2 + Math.sqrt(dis), hz: dis < 0 ? Math.sqrt(-dis) / 2 / Math.PI : 0, attira: l < 0 && t > 0 && p1 + l * t > 0 };
+    });
+  }
+  const pallini = (p, F, xo) => F.map(e => '<circle class="' + (e.attira ? 'attr' : 'resp') + '" r="5" cx="' + q(p.X(xo(e))) + '" cy="' + q(p.Y(e.v)) + '"/>').join('');
+  const puntiF = (p, F, xo) => F.map(e => ({ x: q(p.X(xo(e))), y: q(p.Y(e.v)), v: 'v₁ = ' + it(e.v, 2) + ' V', s: e.attira ? 'punto fermo che attira' : 'punto fermo che respinge' }));
+  const traccia = (c, p, x, y, n, colore, w) => { c.strokeStyle = G.col(colore); c.lineWidth = w || 1; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(x ? x[i] : i / SR * 1000), p.Y(y[i])); c.stroke(); };
+  const TIRA = '<polyline class="scia"/><line class="tira" x1="-9" x2="-9"/>';
+
+  let T = null, D = null, F = [], out = null, pr = null;
+  function simula() { T = M.chua(S.R, NC, VIA(), 0); D = M.chua(S.R, N1, VIA(), 20000); D.c = ciclo(D.v1.subarray(0, SR)); F = fermi(S.R); T.mA = T.i3.map(v => v * 1000); out = D.c.fermo ? new Float32Array(N1) : fin(D.v1); }
+  const parte = () => T.v1[0] === 0 && T.v2[0] === 0;
+
+  /* ---- 1: resistore non lineare e retta del resto del circuito ---- */
+  function disegnaG() {
+    const p = plot($('c-g'), { h: 270, xd: [-9.6, 3.4], yd: [-2, 5], xt: [-8, -6, -4, -2, 0, 2], yt: [-1, 0, 1, 2, 3, 4], xl: 'tensione v₁, volt', yl: 'corrente, milliampere' }), g = v => M.chuaG(v) * 1000, sp = [K.h1, K.b1, K.b2, K.h2];
+    const z = (a, b) => { for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; } return a; }, za = z(-9.5, -7.8), zb = z(2.3, 3.4), V = tacche(-9.6, 3.4, 400).filter(v => g(v) >= -2 && g(v) <= 5);
+    let b = '<rect class="band" x="' + q(p.X(za)) + '" y="' + p.m.t + '" width="' + q(p.X(zb) - p.X(za)) + '" height="' + (p.h - p.m.t - p.m.b) + '"/>' + poly('guide', [-9.6, 3.4].map(v => [p.X(v), p.Y(-v / (S.R + K.R0) * 1000)])) + poly('ln', V.map(v => [p.X(v), p.Y(g(v))]));
+    b += sp.map(v => '<circle class="dot small" r="3.5" cx="' + q(p.X(v)) + '" cy="' + q(p.Y(g(v))) + '"/>').join('') + F.map(e => '<circle class="' + (e.attira ? 'attr' : 'resp') + '" r="5.5" cx="' + q(p.X(e.v)) + '" cy="' + q(p.Y(g(e.v))) + '"/>').join('');
+    mount($('c-g'), p, b, [...sp.map(v => ({ x: q(p.X(v)), y: q(p.Y(g(v))), v: it(v, 2) + ' V', s: 'la curva si spezza · ' + it(g(v), 2) + ' mA' })), ...F.map(e => ({ x: q(p.X(e.v)), y: q(p.Y(g(e.v))), v: it(e.v, 2) + ' V', s: e.attira ? 'punto fermo che attira' : 'punto fermo che respinge' }))], 'Corrente nel resistore non lineare secondo la tensione', 'xy');
+    const at = F.filter(e => e.attira);
+    $('nota-g').textContent = conR() + 'curva e retta si incrociano a ' + F.map(e => it(e.v, 2)).join(', ') + ' V. ' + (at.length ? 'Quelli a ' + at.map(e => it(e.v, 2)).join(' e ') + ' V attirano: il circuito può fermarsi lì.' : 'Respingono tutti e tre: il circuito non può fermarsi.');
+  }
+  /* ---- 2 ---- */
+  function disegnaTempo() {
+    for (const [id, a, u, d, h] of [['c-t1', T.v1, 'volt', 2, 190], ['c-t2', T.v2, 'volt', 2, 130], ['c-t3', T.mA, 'milliampere', 2, 130]]) {
+      const yd = est(a, NT), yt = tonde(yd, 4), p = plot($(id), { h, xd: [0, MS], yd, xt: [0, 10, 20, 30, 40], yt, yf: v => it(v, yt.dec), xl: 'millisecondi', yl: u }), P = [], pts = [];
+      for (let i = 0; i < NT; i += 2) { const x = p.X(i / SR * 1000), y = p.Y(a[i]); P.push([x, y]); if (i % 8 === 0) pts.push({ x: q(x), y: q(y), v: it(a[i], d) + (u === 'volt' ? ' V' : ' mA'), s: it(i / SR * 1000, 1) + ' ms' }); }
+      mount($(id), p, poly('ln" style="stroke-width:1.6', P), pts, 'Andamento nel tempo'); $(id)._a = a;
+    }
+  }
+  /* ---- 3 ---- */
+  function disegnaOrbita() {
+    const n = D.c.fermo ? 2 : 22050, xd = unisci(est(T.v2, NT), est(D.v2, n)), yd = unisci(unisci(est(T.v1, NT), est(D.v1, n)), attorno(F)), xt = tonde(xd, 4), yt = tonde(yd, 6), host = $('c-orb'), o = { h: Math.min(430, Math.max(330, host.clientWidth)), xd, yd, xt, yt, xf: v => it(v, xt.dec), yf: v => it(v, yt.dec), xl: 'v₂, volt', yl: 'v₁, volt' }, p = plot(host, o);
+    G.tela(host, o, (c, p) => { traccia(c, p, T.v2, T.v1, NT, '--ref', 1.2); if (!D.c.fermo) { c.globalAlpha = D.c.caos ? 0.55 : 0.9; traccia(c, p, D.v2, D.v1, D.c.caos ? n : Math.min(n, 4410), '--series', D.c.caos ? 0.8 : 1.6); } }, pallini(p, F, e => e.v2) + TIRA, puntiF(p, F, e => e.v2), 'Orbita nel piano v2, v1', 'xy'); host._x = T.v2; host._a = T.v1;
+    const c = D.c; fillRead('read-orb', [['punti fermi, v₁', F.map(e => it(e.v, 2)).join(' · ') + ' V'], ['a regime', c.fermo ? 'fermo' : c.caos ? 'non si ripete' : c.p === 1 ? 'un giro' : 'ciclo di ' + c.p + ' giri']]);
+    $('nota-orb').textContent = conR().replace(':', ' e partenza ' + it(S.p1, 1) + ' e ' + it(S.p2, 1) + ' V:') + (parte() ? 'il circuito sta esattamente sul punto fermo a zero e non se ne va, anche se quel punto respinge. In un circuito vero basterebbe un disturbo.' : c.fermo ? 'l’attrattore è un punto, v₁ = ' + it(c.v, 2) + ' V. L’orbita ci cade dentro e si ferma.' : c.caos ? 'l’attrattore è caotico. L’orbita fa circa ' + it(c.giri, 0) + ' giri al secondo e non ne ripete mai uno.' : 'l’attrattore è una curva chiusa di ' + (c.p === 1 ? 'un giro' : c.p + ' giri') + ', percorsa ' + it(c.f, 0) + ' volte al secondo.');
+  }
+  /* ---- 4 e 8: orbita a sinistra e la sua altezza nel tempo a destra, con la stessa scala verticale ---- */
+  function coppia(idA, idB, x, y, extra, xl, yl, raggio) {
+    const A = $(idA), B = $(idB), h = 320, k = raggio && raggio * (Math.max(220, A.clientWidth) - 58) / (h - 58), xd = k ? [-k, k] : est(x, NT), yd = k ? [-raggio, raggio] : est(y, NT), xt = k ? [0] : tonde(xd, 4), yt = k ? [0] : tonde(yd, 6);  if (k) xt.dec = yt.dec = 0; const oa = { h, xd, yd, xt, yt, xf: v => it(v, xt.dec), yf: v => it(v, yt.dec), xl, yl }, pa = plot(A, oa);
+    G.tela(A, oa, (c, p) => traccia(c, p, x, y, NT, '--series', 1.2), (extra ? extra(pa) : '') + TIRA, [], 'Orbita'); A._x = x; A._a = y;
+    G.tela(B, { h, xd: [0, MS], yd, xt: [0, 10, 20, 30, 40], yt, yf: v => it(v, yt.dec), xl: 'millisecondi', yl }, (c, p) => traccia(c, p, null, y, NT, '--series', 1.5), '<line class="tira" x1="-9" x2="-9"/>', [], 'La stessa altezza nel tempo'); B._a = y;
+  }
+  function disegna4() { coppia('c-pa', 'c-pb', T.v2, T.v1, null, 'v₂, volt', 'v₁, volt'); }
+  function segnaIstante() {
+    const i = Math.min(NT - 1, Math.round(S.ist / 1000 * SR)), da = Math.max(0, i - Math.round(0.0015 * SR));
+    for (const id of ['c-t1', 'c-t2', 'c-t3', 'c-pb', 'c-qb']) { const h = $(id); G.cursore(h, S.ist, h._a[i]); }
+    for (const id of ['c-orb', 'c-pa', 'c-qa']) { const h = $(id), p = h._p, P = []; G.cursore(h, h._x[i], h._a[i]); for (let k = da; k <= i; k++) P.push(q(p.X(h._x[k])) + ',' + q(p.Y(h._a[k]))); h.querySelector('.scia').setAttribute('points', P.join(' ')); }
+    for (const [a, b] of [['c-pa', 'c-pb'], ['c-qa', 'c-qb']]) { const A = $(a), B = $(b), pa = A._p, pb = B._p, y = q(pa.Y(A._a[i])), l = (h, x1, x2) => { const e = h.querySelector('.tira'); e.setAttribute('x1', q(x1)); e.setAttribute('x2', q(x2)); e.setAttribute('y1', y); e.setAttribute('y2', y); }; l(A, pa.X(A._x[i]), pa.w); l(B, 0, pb.X(S.ist)); }
+    $('nota-t').textContent = 'A ' + it(S.ist, 1) + ' millisecondi lo stato è: v₁ = ' + it(T.v1[i], 2) + ' V, v₂ = ' + it(T.v2[i], 2) + ' V, i₃ = ' + it(T.mA[i], 2) + ' mA.';
+    $('nota-p').textContent = 'A ' + it(S.ist, 1) + ' millisecondi il punto è all’altezza ' + it(T.v1[i], 2) + ' V in tutti e due i disegni.' + (D.c.fermo || D.c.caos ? '' : ' A regime l’onda ripete lo stesso disegno ogni ' + it(1000 / D.c.f, 2) + ' ms.');
+  }
+  /* ---- 5 ---- */
+  function onda(id, b, n, h, unita) { const yd = est(b, n), yt = tonde(yd, 4); G.tela($(id), { h, xd: [0, n / SR * 1000], yd, xt: n === N68 ? [0, 20, 40, 60] : [0, 100, 200, 300, 400], yt, yf: v => it(v, yt.dec), xl: 'millisecondi', yl: unita }, (c, p) => traccia(c, p, null, b, n, '--series', 1.4), '', [], 'Forma d’onda'); }
+  function disegna5() {
+    onda('c-ond', D.v1, N68, 180, 'volt'); const c = D.c, zitto = c.fermo;
+    const s = Suono.spettroMedio(out, 16384), hz = k => k * SR / 16384, ps = plot($('c-spe'), { h: 180, xd: [lg(30), lg(12000)], yd: [-80, 0], xt: [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(lg), xf: v => String(Math.round(Math.pow(10, v))), yt: [-80, -60, -40, -20, 0], xl: 'hertz', yl: 'decibel' }), mm = new Map(); for (let k = 12; hz(k) < 12000; k++) { const a = Math.round(ps.X(lg(hz(k)))), v = Math.max(-80, 20 * lg(s[k] + 1e-9)); if (!mm.has(a) || mm.get(a)[0] < v) mm.set(a, [v, hz(k)]); } const L = [...mm].sort((a, b) => a[0] - b[0]);
     mount($('c-spe'), ps, poly('ln" style="stroke-width:1.3', L.map(([a, v]) => [a, ps.Y(v[0])])), L.map(([a, v]) => ({ x: a, y: q(ps.Y(v[0])), v: Math.round(v[1]) + ' Hz', s: it(v[0], 0) + ' dB' })), 'Spettro');
-    const c = D.c; fillRead('read-a', c.fermo ? [['esito', 'fermo a ' + it(c.v, 2) + ' V: silenzio']] : c.caos ? [['esito', 'nessun ciclo fino a 20 massimi'], ['oscillazioni piccole', it(c.f, 0) + ' al secondo']] : [['massimi per ciclo', String(c.p)], ['altezza', it(c.f, 1) + ' Hz'], ['nota più vicina', nota(c.f)]]);
+    let k = 1; s.forEach((v, i) => { if (v > s[k]) k = i; });
+    fillRead('read-a', zitto ? [['a regime', 'fermo a ' + it(c.v, 2) + ' V: silenzio']] : c.caos ? [['a regime', 'nessun ciclo fino a 20 giri'], ['giri al secondo, in media', it(c.giri, 0)], ['frequenza più forte', it(hz(k), 0) + ' Hz']] : [['giri per ciclo', String(c.p)], ['altezza', it(c.f, 1) + ' Hz'], ['nota più vicina', nota(c.f)], ['frequenza più forte', it(hz(k), 0) + ' Hz']]);
+    $('nota-s').textContent = conR() + (zitto ? 'l’orbita è ferma e lo spettro è vuoto. Il suono c’è solo all’inizio, prima che si fermi: è la sezione 9.' : c.caos ? 'l’onda non si ripete e lo spettro è pieno anche fra una frequenza e l’altra. La parte più forte sta attorno a ' + it(hz(k), 0) + ' Hz, vicino ai ' + it(c.giri, 0) + ' giri al secondo dell’orbita.' : 'l’onda si ripete ' + it(c.f, 1) + ' volte al secondo' + (c.p === 1 ? ', una per giro. Le righe sono ai multipli di ' : ', e ogni volta fa ' + c.p + ' giri. Le righe sono ai multipli di ') + it(c.f, 1) + ' Hz.');
   }
   const l1 = Suono.lettore($('lett'), { nome: 'chua', ciclo: false, rendi: () => [out] });
-  let pr = null; function proietta() { const a = S.ang * Math.PI / 180, n = N1, sc = v => { let m = 0, e = 0; for (const x of v) m += x / n; for (const x of v) e += (x - m) ** 2 / n; return [m, Math.sqrt(e) || 1]; }, [m1, s1] = sc(D.v1), [m3, s3] = sc(D.i3), o = new Float32Array(n), vivo = !D.c.fermo; for (let i = 0; i < n && vivo; i++) o[i] = Math.cos(a) * (D.v1[i] - m1) / s1 + Math.sin(a) * (D.i3[i] - m3) / s3; pr = Suono.rifinisci([o])[0]; onda('c-pro', pr, Math.round(0.2 * SR), Math.round(0.05 * SR), 150); const c = vivo ? Suono.centroide(pr, SR, 8192) : 0; fillRead('read-p', [['proiezione', S.ang === 0 ? 'solo v₁' : S.ang === 90 ? 'solo i₃' : S.ang === 180 ? 'v₁ rovesciata' : it(Math.cos(a), 2) + ' · v₁ + ' + it(Math.sin(a), 2) + ' · i₃'], ['baricentro dello spettro', it(c, 0) + ' Hz']]); }
-  const l3 = Suono.lettore($('l-pro'), { nome: 'chua-proiezione', ciclo: true, rendi: () => [pr] });
-  /* ---- 2 ---- */
-  const fag = FAG.map(a => { const x = M.chua(a[3], SR, null, 40000).v1; return { a, x, c: ciclo(x) }; });
-  fag.forEach(({ a, c }) => { const tr = document.createElement('tr'); [[a[0]], [a[1] + ' Ω'], [a[2] + ' Hz'], [it(a[3], 1) + ' Ω'], [it(c.f, 1) + ' Hz · ' + nota(c.f)]].forEach(t => { const td = document.createElement('td'); td.className = 'num'; td.textContent = t[0]; tr.appendChild(td); }); tr.addEventListener('click', () => { S.R = a[3]; agg(); cambia(['R']); l1.suona(0); }); $('tab').tBodies[0].appendChild(tr); });
-  function disegnaFag() { const n = Math.round(0.068 * SR); G.tela($('c-fag'), { h: 380, xd: [0, 68], yd: [0, 6], xt: [0, 20, 40, 60], yt: [], xl: 'millisecondi', m: { l: 60, t: 6 } }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1.2; fag.forEach(({ x }, k) => { const y0 = 5 - k; c.beginPath(); for (let i = 0; i < n; i++) c[i ? 'lineTo' : 'moveTo'](p.X(i / SR * 1000), p.Y(y0 + 0.1 + 0.8 * (x[i] + 8) / 10)); c.stroke(); }); }, '', [], 'I sei suoni di fagotto'); const sv = $('c-fag').querySelector('svg'), p = $('c-fag')._p; sv.insertAdjacentHTML('beforeend', fag.map((f, k) => '<text x="4" y="' + q(p.Y(5.5 - k)) + '" dy="0.3em">' + f.a[0] + ' giri</text>').join('')); }
+  /* ---- 6: massimi di v1 per ogni R, calcolati un po' per volta ---- */
+  const RA = 1780, RB = 2100, COL = 640; let mappa = [], giro = 0, chiave = '';
+  function calcolaMappa() {
+    const ch = S.p1 + ' ' + S.p2; if (ch === chiave) return; chiave = ch; mappa = []; const g = ++giro, via = VIA();
+    const pezzo = () => { if (g !== giro) return; const t = performance.now(); while (mappa.length < COL && performance.now() - t < 14) { const x = M.chua(RA + (RB - RA) * mappa.length / (COL - 1), 2600, via, mappa.length > COL * 0.79 ? 30000 : 5000).v1, m = []; let a = x[0], z = x[0]; for (let i = 1; i < x.length - 1; i++) { if (x[i] < a) a = x[i]; if (x[i] > z) z = x[i]; if (x[i] > x[i - 1] && x[i] >= x[i + 1]) m.push(x[i]); } mappa.push(z - a < 0.05 ? [x[x.length - 1]] : m); } if (mappa.length < COL) { if (mappa.length % 80 < 14) disegnaMappa(); setTimeout(pezzo, 0); } else disegnaMappa(); };
+    pezzo();
+  }
+  function disegnaMappa() {
+    const p = G.tela($('c-res'), { h: 360, xd: [RA, RB], yd: [-6.5, 3], xt: $('c-res').clientWidth < 500 ? [1800, 1900, 2000, 2100] : [1800, 1850, 1900, 1950, 2000, 2050, 2100], yt: [-6, -4, -2, 0, 2], yf: v => it(v, 0), xl: 'R, ohm', yl: 'massimi di v₁, volt' }, (c, p) => { c.fillStyle = G.col('--ink'); c.globalAlpha = 0.5; const w = Math.max(1, (p.w - p.m.l - p.m.r) / COL); mappa.forEach((m, j) => { const x = p.m.l + (p.w - p.m.l - p.m.r) * j / (COL - 1); for (const v of m) c.fillRect(x - w / 2, p.Y(v) - 0.6, w, 1.2); }); }, '<line class="mark" id="res-a" x1="-9" x2="-9"/><g id="res-c"></g>', [], 'Massimi della tensione al variare della resistenza'); $('c-res')._p = p; segnaR();
+  }
+  function segnaR() {
+    const p = $('c-res')._p, l = $('res-a'), dentro = S.R <= RB, x = dentro ? q(p.X(S.R)) : -9, c = D.c; l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', p.m.t); l.setAttribute('y2', p.h - p.m.b);
+    $('res-c').innerHTML = dentro ? c.m.map(v => '<circle class="dot2" r="4.5" cx="' + x + '" cy="' + q(p.Y(v)) + '"/>').join('') : '';
+    $('nota-r').textContent = conR() + (dentro ? '' : 'siamo a destra del disegno. ') + (c.fermo ? 'l’orbita è ferma, e nella colonna c’è un punto solo, ' + it(c.v, 2) + ' V.' : c.caos ? 'la colonna è fitta, i massimi non si ripetono.' : c.p === 1 ? 'un massimo solo, ' + it(c.m[0], 2) + ' V: a ogni giro si torna allo stesso punto.' : 'nella colonna ci sono ' + c.p + ' massimi, dal basso ' + [...c.m].sort((a, b) => a - b).slice(0, 8).map(v => it(v, 2)).join(' · ') + (c.p > 8 ? ' · …' : '') + ' V.');
+  }
+  { const h = $('c-res'), dove = e => { const p = h._p; return Math.min(RB, Math.max(RA, Math.round(4 * p.invX(e.clientX - h.getBoundingClientRect().left)) / 4)); };
+    h.addEventListener('pointermove', e => G.etichetta('R = ' + ohm(dove(e)), 'clic per sceglierla', e.clientX, e.clientY)); h.addEventListener('pointerleave', G.nascondi); h.addEventListener('click', e => { S.R = dove(e); agg(); cambia(['R']); }); }
+  /* ---- 7 ---- */
+  const fag = FAG.map(a => { const x = M.chua(a[3], SR, [-0.1, 0, 0], 40000).v1; return { a, x, c: ciclo(x) }; });
+  fag.forEach(({ a, c }) => { const tr = document.createElement('tr'); [a[0], a[1] + ' Ω', a[2] + ' Hz', it(a[3], 1) + ' Ω', it(c.f, 1) + ' Hz · ' + nota(c.f), it(c.giri, 0)].forEach(t => { const td = document.createElement('td'); td.className = 'num'; td.textContent = t; tr.appendChild(td); }); tr.addEventListener('click', () => { Object.assign(S, { R: a[3], p1: -0.1, p2: 0 }); agg(); aggiorna1(); calcolaMappa(); g5(); l1.suona(0); }); $('tab').tBodies[0].appendChild(tr); });
+  function disegnaFag() { const p = G.tela($('c-fag'), { h: 380, xd: [0, 68], yd: [0, 6], xt: [0, 20, 40, 60], yt: [], xl: 'millisecondi', m: { l: 60, t: 6 } }, (c, p) => fag.forEach(({ x }, k) => traccia(c, p, null, x.subarray(0, N68).map(v => 5.1 - k + 0.8 * (v + 8) / 10), N68, '--series', 1.2)), '', [], 'I sei suoni di fagotto'); $('c-fag').querySelector('svg').insertAdjacentHTML('beforeend', fag.map((f, k) => '<text x="4" y="' + q(p.Y(5.5 - k)) + '" dy="0.3em">' + f.a[0] + ' giri</text>').join('')); }
   const l2 = Suono.lettore($('l-fag'), { nome: 'chua-fagotto', rendi: () => { const d = 0.7, o = new Float32Array(Math.round((fag.length * d + 0.1) * SR)); fag.forEach(({ x }, k) => { const n = Math.round(d * SR), b = Suono.senzaContinua(x.slice(0, n)); for (let i = 0; i < n; i++) o[k * n + i] = b[i] * Math.min(1, i / 400, (n - i) / 2500); }); return Suono.rifinisci([o]); } });
-  /* ---- 4 ---- */
-  let per = null; function percuoti() { const n = SR, x = M.chua(S.Rp, n, [S.p1, S.p2, 0], 0).v1, f = x[n - 1]; let a = 0, t = n; for (let i = 0; i < n; i++) a = Math.max(a, Math.abs(x[i] - f)); let vivo = 0; for (let i = n - 2000; i < n; i++) vivo = Math.max(vivo, Math.abs(x[i] - f)); for (let i = n - 1; i >= 0; i--) if (Math.abs(x[i] - f) > a / 1000) { t = i; break; } const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = x[i] - f; per = { o: Suono.rifinisci([o])[0], x }; onda('c-per', x, 0, Math.round(0.4 * SR), 180, 'volt'); let g = 0; for (let i = 1; i < t; i++) if ((x[i - 1] - f) < 0 && (x[i] - f) >= 0) g++; fillRead('read-c', vivo > 0.02 ? [['esito', 'non si spegne: qui c’è ancora un’oscillazione']] : [['si spegne in', it(t / SR * 1000, 0) + ' ms (a un millesimo)'], ['altezza media', it(g / (t / SR), 0) + ' Hz'], ['finisce a', it(f, 2) + ' V']]); }
+  /* ---- 8 ---- */
+  function proietta() {
+    const a = S.ang * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), n = N1, sc = v => { let m = 0, e = 0; for (const x of v) m += x / n; for (const x of v) e += (x - m) ** 2 / n; return [m, Math.sqrt(e) || 1]; }, [m1, s1] = sc(D.v1), [m3, s3] = sc(D.i3), o = new Float32Array(n), xo = new Float32Array(NT), vivo = !D.c.fermo;
+    for (let i = 0; i < n && vivo; i++) { const u = (D.v1[i] - m1) / s1, w = (D.i3[i] - m3) / s3; o[i] = co * u + si * w; if (i < NT) xo[i] = co * w - si * u; }
+    const y = o.slice(0, NT); let rag = 1; for (let i = 0; i < NT; i++) rag = Math.max(rag, 1.06 * Math.hypot(xo[i], y[i]));
+    coppia('c-qa', 'c-qb', xo, y, p => { const asse = (dx, dy, t) => { const L = rag * 0.86, x1 = q(p.X(-dx * L)), y1 = q(p.Y(-dy * L)), x2 = p.X(dx * L), y2 = p.Y(dy * L); return '<line class="asse3" x1="' + x1 + '" y1="' + y1 + '" x2="' + q(x2) + '" y2="' + q(y2) + '"/><text class="mlab" x="' + q(x2 + 5) + '" y="' + q(y2 - 4) + '">' + t + '</text>'; }; return asse(-si, co, 'v₁') + asse(co, si, 'i₃'); }, '', 'altezza', rag);
+    pr = Suono.rifinisci([o])[0];
+    if (!vivo) { fillRead('read-p', [['a regime', 'fermo: silenzio']]); $('nota-q').textContent = conR() + 'l’orbita è ferma, e un punto resta un punto da qualunque parte lo si guardi. Scegli una R che suona, per esempio con i bottoni qui sotto.'; return; }
+    const s = Suono.spettroMedio(pr, 16384), hz = k => k * SR / 16384, f = D.c.f; let tot = 0, su = 0, f1 = 0, mx = 0; s.forEach((v, k) => { tot += v * v; if (hz(k) > 1500) su += v * v; mx = Math.max(mx, v); if (f && Math.abs(hz(k) - f) < Math.min(12, f / 3)) f1 = Math.max(f1, v); }); const c = Suono.centroide(pr, SR, 8192), dB = 10 * lg(su / tot), d1 = 20 * lg(mx / f1);
+    fillRead('read-p', [['si ascolta', S.ang === 0 ? 'solo v₁' : S.ang === 90 ? 'solo i₃' : S.ang === 180 ? 'v₁ rovesciata' : it(co, 2) + ' · v₁ + ' + it(si, 2) + ' · i₃'], ['energia sopra 1500 Hz', it(dB, 0) + ' dB sul totale'], ['baricentro dello spettro', it(c, 0) + ' Hz']]);
+    $('nota-q').textContent = 'Adesso, a ' + S.ang + '°: ' + (D.c.caos ? 'l’orbita è caotica e non c’è una prima riga da misurare. Cambia solo la distribuzione dell’energia.' : 'il ciclo si ripete sempre ' + it(f, 1) + ' volte al secondo. ' + (d1 < 0.5 ? 'La riga più forte dello spettro è proprio quella.' : 'Nello spettro la riga a questa frequenza è ' + it(d1, 0) + ' decibel sotto la più forte.'));
+  }
+  const l3 = Suono.lettore($('l-pro'), { nome: 'chua-proiezione', ciclo: true, rendi: () => [pr] });
+  /* ---- 9 ---- */
+  let per = null;
+  function percuoti() {
+    const n = SR, x = M.chua(S.R, n, VIA(), 0), v = x.v1, f = v[n - 1]; let a = 0, t = n, vivo = 0; for (let i = 0; i < n; i++) a = Math.max(a, Math.abs(v[i] - f)); for (let i = n - 2000; i < n; i++) vivo = Math.max(vivo, Math.abs(v[i] - f)); for (let i = n - 1; i >= 0; i--) if (Math.abs(v[i] - f) > a / 1000) { t = i; break; }
+    let m = 0; if (vivo > 0.02) for (const u of v) m += u / n; else m = f; const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = v[i] - m; per = { o: Suono.rifinisci([o])[0] };
+    const xd = est(x.v2, NC), yd = unisci(est(v, NC), attorno(F)), xt = tonde(xd, 4), yt = tonde(yd, 6), host = $('c-ca'), oo = { h: 300, xd, yd, xt, yt, xf: u => it(u, xt.dec), yf: u => it(u, yt.dec), xl: 'v₂, volt', yl: 'v₁, volt' }, p = plot(host, oo);
+    G.tela(host, oo, (c, p) => { c.globalAlpha = 0.75; traccia(c, p, x.v2, v, NC, '--series', 0.9); }, pallini(p, F, e => e.v2) + '<circle class="dot2" r="4.5" cx="' + q(p.X(x.v2[0])) + '" cy="' + q(p.Y(v[0])) + '"/>', puntiF(p, F, e => e.v2), 'Orbita dalla partenza', 'xy');
+    onda('c-per', v, NC, 300, 'v₁, volt'); let g = 0; for (let i = 1; i < t; i++) if (v[i - 1] < f && v[i] >= f) g++;
+    if (parte()) { fillRead('read-c', [['esito', 'fermo a zero']]); $('nota-c').textContent = conR() + 'la partenza è esattamente sul punto fermo a zero. Spostala di un decimo di volt.'; return; }
+    if (vivo > 0.02) { fillRead('read-c', [['esito', 'dopo un secondo oscilla ancora']]); $('nota-c').textContent = conR() + 'da questa partenza l’orbita non si ferma entro un secondo. ' + (S.R < 2045 ? 'I punti fermi respingono: porta R sopra i 2045 Ω, per esempio con i bottoni qui sopra.' : 'I punti pieni attirano, ma da qui l’orbita non ci arriva.'); return; }
+    const e = F.reduce((u, w) => Math.abs(w.v - f) < Math.abs(u.v - f) ? w : u), ms = t / SR * 1000, h = g / (t / SR);
+    fillRead('read-c', [['si ferma a', it(f, 2) + ' V'], ['ridotta a un millesimo in', it(ms, 0) + ' ms'], ['giri al secondo, contati', it(h, 0)], ['giri al secondo, dalle equazioni', it(e.hz, 0)], ['calo a ogni giro, dalle equazioni', it(100 * (1 - Math.exp(e.s / e.hz)), 0) + '%']]);
+    $('nota-c').textContent = conR() + 'l’orbita cade sul punto a ' + it(f, 2) + ' V. L’oscillazione si riduce a un millesimo in ' + it(ms, 0) + ' millisecondi, girando circa ' + it(h, 0) + ' volte al secondo.';
+  }
   const l4 = Suono.lettore($('l-per'), { nome: 'chua-percussione', ciclo: true, rendi: () => [per.o] });
-  /* ---- 5 ---- */
-  let mod = null; function modula() { const n = 2 * SR; mod = fin(M.chua(t => Math.max(900, S.Rm + S.am * (t / 2) * Math.sin(2 * Math.PI * S.fm * t)), n, null, 2000).v1); G.tela($('c-mod'), { h: 220, xd: [0, 2], yd: [0, 1], xt: [0, 0.5, 1, 1.5, 2], xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, mod, 40, 12000), '', [], 'Spettrogramma'); }
-  const l5 = Suono.lettore($('l-mod'), { nome: 'chua-resistenza-mossa', rendi: () => [mod], tempo: t => G.cursore($('c-mod'), t) });
-  const g1 = G.ritardato(() => { simula(); disegna1(); proietta(); l1.sporca(); l3.sporca(); }, 60), g4 = G.ritardato(() => { percuoti(); l4.sporca(); }, 50), g5 = G.ritardato(() => { modula(); l5.sporca(); }, 120);
-  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('R')) g1(); if (ha('ang')) { proietta(); l3.sporca(); } if (ha('Rp', 'p1', 'p2')) g4(); if (ha('fm', 'am', 'Rm')) g5(); }
-  const agg = G.lega(S, cambia), tutto = () => { disegna1(); disegnaFag(); proietta(); percuoti(); modula(); }; simula(); tutto(); G.osserva(tutto);
+  /* ---- 10 ---- */
+  let mod = null;
+  /* tanti campioni in pochi pixel: per ogni colonna il minimo e il massimo */
+  function fascia(id, x, h, yl) { const n = x.length, largo = S.fm > 60 ? 1.1 * SR / S.fm : 0, yd = est(x, n, 1), yt = tonde(yd, 4); G.tela($(id), { h, xd: [0, 2], yd, xt: [0, 0.5, 1, 1.5, 2], xf: v => it(v, 1), yt, yf: v => it(v, yt.dec), xl: 'secondi', yl }, (c, p) => { c.strokeStyle = G.col('--series'); c.lineWidth = 1; const W = Math.floor(p.w - p.m.l - p.m.r); let pr = x[0]; c.beginPath(); for (let j = 0; j < W; j++) { let a = pr, z = pr; for (let i = Math.floor(j * n / W); i < Math.min(n, Math.max(Math.floor((j + 1) * n / W), j * n / W + largo)); i++) { if (x[i] < a) a = x[i]; if (x[i] > z) z = x[i]; pr = x[i]; } c.moveTo(p.m.l + j + 0.5, p.Y(a) + 0.7); c.lineTo(p.m.l + j + 0.5, p.Y(z) - 0.7); } c.stroke(); }, '', [], yl); }
+  function modula() {
+    const n = 2 * SR, r = t => Math.max(900, S.R + S.am * (t / 2) * Math.sin(2 * Math.PI * S.fm * t)), v = M.chua(r, n, VIA(), 2000).v1; mod = fin(v);
+    fascia('c-mr', Float32Array.from({ length: n }, (_, i) => r(i / SR)), 130, 'ohm'); fascia('c-mv', v, 170, 'volt');
+    G.tela($('c-mod'), { h: 220, xd: [0, 2], yd: [0, 1], xt: [0, 0.5, 1, 1.5, 2], xf: v => it(v, 1), yt: [50, 100, 300, 1000, 3000, 10000].map(f => Math.log(f / 40) / Math.log(300)), yf: v => String(Math.round(40 * Math.pow(300, v))), xl: 'secondi', yl: 'hertz' }, (c, p) => Suono.spettrogramma(c, p, mod, 40, 12000), '', [], 'Spettrogramma');
+  }
+  const l5 = Suono.lettore($('l-mod'), { nome: 'chua-resistenza-mossa', rendi: () => [mod], tempo: t => { for (const id of ['c-mr', 'c-mv', 'c-mod']) G.cursore($(id), t); } });
+
+  const disegna1 = () => { disegnaG(); disegnaTempo(); disegnaOrbita(); disegna4(); disegna5(); proietta(); percuoti(); segnaIstante(); };
+  const aggiorna1 = () => { simula(); disegna1(); segnaR(); l1.sporca(); l3.sporca(); l4.sporca(); };
+  const g1 = G.ritardato(aggiorna1, 60), g5 = G.ritardato(() => { modula(); l5.sporca(); }, 140), g6 = G.ritardato(calcolaMappa, 250);
+  function cambia(k) {
+    const ha = (...a) => k.some(x => a.includes(x)); if (ha('R', 'p1', 'p2')) { g1(); g5(); } else if (ha('ang')) { proietta(); segnaIstante(); l3.sporca(); } else if (ha('ist')) segnaIstante();
+    if (ha('p1', 'p2')) g6(); if (ha('fm', 'am')) g5();
+  }
+  /* l'istante avanza da solo, 400 volte più lento del vero; ricomincia a 40 ms */
+  { const b = $('gira'); let raf = 0, prima = 0; const passo = t => { if (prima) { S.ist = (S.ist + (t - prima) / 400) % MS; agg(); segnaIstante(); } prima = t; raf = requestAnimationFrame(passo); }, ferma = () => { cancelAnimationFrame(raf); raf = 0; prima = 0; b.textContent = 'gira'; };
+    b.addEventListener('click', () => { if (raf) ferma(); else { b.textContent = 'ferma'; raf = requestAnimationFrame(passo); } }); $('ist').addEventListener('input', () => { if (raf) ferma(); }); }
+  const agg = G.lega(S, cambia), tutto = () => { disegna1(); disegnaFag(); disegnaMappa(); modula(); };
+  simula(); tutto(); calcolaMappa(); G.sezioni(); G.osserva(tutto);
 })();
 </script>
 </body>

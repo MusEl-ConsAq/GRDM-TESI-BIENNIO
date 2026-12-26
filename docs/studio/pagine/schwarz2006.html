@@ -6,124 +6,453 @@
 <title>Schwarz 2006: la sintesi concatenativa</title>
 <link rel="stylesheet" href="../comune/stile.css">
 <style>
-#c-cor, #c-sel { cursor: crosshair; touch-action: none; } #c-cor svg .ph, #c-sel svg .ph, #c-cao svg .ph { display: none; }
+/* verde = la giunta, in tutta la pagina; blu = l'unità scelta; arancione = ciò che si chiede; grigio = il corpus */
+:root { --giunta: #1b8f6a; } @media (prefers-color-scheme: dark) { :root { --giunta: #35b38a; } }
+#c-onda, #c-cor, #c-costi { cursor: pointer; } #c-ber, #c-sel { cursor: crosshair; touch-action: none; }
+#c-cor svg .ph, #c-sel svg .ph, #c-cao svg .ph { display: none; }
 svg .un { fill: var(--ref); opacity: .55; } svg .usa { fill: var(--series); stroke: var(--surface); stroke-width: 1; } svg .ber { fill: none; stroke: var(--series2); stroke-width: 2.5; stroke-linejoin: round; } svg .salto { fill: none; stroke: var(--series); stroke-width: 1; opacity: .45; }
+svg .cand { fill: var(--surface); stroke: var(--series); stroke-width: 2; } svg .giro { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 4 4; }
+svg .taglio { stroke: var(--giunta); stroke-width: 1.5; } svg .legame { stroke: var(--giunta); stroke-width: 2; } svg .bgiu { fill: var(--giunta); }
+svg text.riga { fill: var(--ink); font-size: 13px; } svg text.vince { font-weight: 600; } svg text.piccolo { font-size: 11px; }
+.k-un, .k-cand, .k-ber { width: 9px; height: 9px; border-radius: 50%; background: var(--ref); } .k-cand { background: none; border: 2px solid var(--series); } .k-ber { background: var(--series2); }
+.k-giro { width: 18px; border-top: 2px dashed var(--ink-2); } .k-giu { width: 18px; height: 3px; background: var(--giunta); } .k-bgiu { width: 14px; height: 9px; background: var(--giunta); border-radius: 2px; } .k-bber { width: 14px; height: 9px; background: var(--series2); border-radius: 2px; }
+.k-grigia { width: 18px; height: 3px; background: var(--ref); } .k-salto { width: 18px; height: 1px; background: var(--series); }
+.dafile { position: relative; } .dafile input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; } .dafile:focus-within .btn { outline: 2px solid var(--series); outline-offset: 2px; } .dafile .btn, #finto { padding: 3px 10px; font-size: 13px; display: inline-block; }
+tr.scelta td { font-weight: 600; color: var(--series); } .riepilogo td { white-space: normal; vertical-align: top; } .largo td, .largo th { padding-right: 18px; }
+/* su schermo largo le due righe di comandi scorrono insieme; l'altezza la fissa pari() */
+@media (min-width: 721px) { .rbar > .wrap { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 18px; padding-bottom: 9px; } .bsez { flex: 1 0 100%; } .rbar .rbar-in, .rbar .altri { display: contents; } .rbar .rmain { flex: 0 1 auto; } .rbar .rmain input[type=range] { width: 110px; } .altri .ctl { min-height: 30px; } .altri .ctl output { min-width: 3.2ch; } .altri .ctl input[type=range] { width: 74px; } #una { width: 190px !important; } [data-comando=wg] output { min-width: 4.2ch !important; } }
 </style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/schwarz2006.md</code></p>
   <h1>Comporre scegliendo suoni da un dizionario</h1>
-  <p class="lede">La sintesi concatenativa taglia registrazioni in unità, le descrive con dei numeri e le rimette in fila scegliendo quelle più vicine a un bersaglio. Qui costruisci un piccolo sistema completo. Poi, al posto del bersaglio, ci metti una mappa caotica.</p>
+  <p class="lede">La sintesi concatenativa parte da registrazioni. Le taglia in pezzi corti, descrive ogni pezzo con dei numeri, e poi costruisce un suono nuovo scegliendo i pezzi uno dopo l'altro. Qui monti un sistema del genere un componente alla volta. Alla fine, al posto di chi decide che cosa cercare, metti una mappa caotica.</p>
+  <ol class="filo">
+    <li><a href="#unita">Le unità</a>: come si taglia una registrazione, e che cosa resta in mano.</li>
+    <li><a href="#descrittori">Due numeri per ogni unità</a>: quanto è brillante e quanto è forte. Senza numeri un programma non può cercare.</li>
+    <li><a href="#piano">Il piano dei descrittori</a>: con due numeri ogni unità diventa un punto, e «si somigliano» diventa una distanza.</li>
+    <li><a href="#bersaglio">Il bersaglio e il costo di scelta</a>: si chiede un suono che nel corpus non c'è, e si prende il più vicino.</li>
+    <li><a href="#giunta">La giunta e il suo costo</a>: il più vicino può attaccarsi male a quello che suonava prima.</li>
+    <li><a href="#selezione">La selezione completa</a>: i due costi insieme, su tutta la frase.</li>
+    <li><a href="#mappa">Al posto del bersaglio, una mappa</a>: l'idea per la tesi, che non viene dall'articolo.</li>
+    <li><a href="#metodi">I metodi del 2006 a confronto</a>: dove Schwarz mette la sintesi granulare.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici in una tabella, che cosa si può provare in PGE e che cosa manca.</li>
+  </ol>
   <p class="fonte">Diemo Schwarz, «Concatenative Sound Synthesis: The Early Years», <i>Journal of New Music Research</i> 35(1), 2006, pp. 3-22.</p>
 </header>
-<main class="wrap">
-<section>
-  <h2>1. Il corpus: unità e descrittori</h2>
-  <p>Ogni punto è un pezzetto di suono. In orizzontale quanto è brillante (il centroide, cioè il baricentro dello spettro), in verticale quanto è forte. <strong>Clicca un punto per ascoltarlo</strong>: suoni vicini qui dovrebbero somigliarsi. Se non succede, mancano dei descrittori.</p>
-  <div class="controls"><div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><button class="btn" type="button" id="finto" hidden>Torna al corpus di prova</button><div class="ctl"><label class="lab" for="uni">durata dell'unità</label><input type="range" id="uni" data-k="uni" data-log="50,500" data-u=" ms"><output></output></div></div>
-  <div class="card"><div class="chart" id="c-cor" tabindex="0"></div><dl class="read" id="read-k"></dl><div id="l-cor"></div><p class="sub" id="t-cor"></p></div>
-</section>
-<section>
-  <h2>2. Il bersaglio e la scelta</h2>
-  <p>Il bersaglio è una linea nello stesso piano, percorsa nel tempo: <strong>disegnala trascinando</strong>. A ogni passo il sistema cerca un'unità. Conta quanto è lontana dal bersaglio (equazione 1) e quanto è brusca la giunta con quella di prima (equazione 3).</p>
-  <p class="formula"><i>C</i><sup>t</sup>(<i>u</i>, <i>t</i>) = Σ<sub>k</sub> <i>w</i><sub>k</sub> <i>C</i><sub>k</sub>(<i>u</i>, <i>t</i>) &nbsp;&nbsp;&nbsp; <i>C</i><sup>c</sup>(<i>u</i><sub>i</sub>, <i>u</i><sub>j</sub>) = Σ<sub>k</sub> <i>w</i><sub>k</sub> <i>C</i><sub>k</sub>(<i>u</i><sub>i</sub>, <i>u</i><sub>j</sub>)</p>
-  <div class="controls">
-    <div class="ctl"><span class="lab">scelta</span><span class="seg" role="radiogroup" aria-label="Algoritmo"><input type="radio" name="alg" id="a1" data-k="alg" value="loc"><label for="a1">locale: la più vicina</label><input type="radio" name="alg" id="a2" data-k="alg" value="glo"><label for="a2">globale: il cammino migliore</label></span></div>
-    <div class="ctl"><label class="lab" for="wc">peso della brillantezza</label><input type="range" id="wc" data-k="wc" data-d="1" min="0" max="3" step="0.1"><output></output></div>
-    <div class="ctl"><label class="lab" for="wl">peso del livello</label><input type="range" id="wl" data-k="wl" data-d="1" min="0" max="3" step="0.1"><output></output></div>
-    <div class="ctl" id="box-wg"><label class="lab" for="wg">peso delle giunte</label><input type="range" id="wg" data-k="wg" data-d="1" min="0" max="10" step="0.1"><output></output></div>
-    <div class="ctl" id="box-div"><label class="lab" for="div">non ripetere le ultime</label><input type="range" id="div" data-k="div" min="0" max="20" step="1"><output></output></div>
-    <div class="ctl"><label class="lab" for="nt">passi del bersaglio</label><input type="range" id="nt" data-k="nt" min="10" max="150" step="1"><output></output></div>
+
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="rmain" data-comando="uni"><label for="uni">durata dell'unità</label><input type="range" id="uni" data-k="uni" data-log="50,500" data-u=" ms"><output style="min-width:7ch"></output></div>
+    <div class="ctl" data-comando="file"><span class="dafile"><span class="btn" aria-hidden="true">Usa un tuo suono</span><input type="file" id="file" accept="audio/*" aria-label="Usa un tuo suono"></span><button class="btn" type="button" id="finto" hidden>Torna al corpus di prova</button></div>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-  <div class="card"><div class="key"><span><i class="k-ser2"></i>bersaglio</span><span><i class="k-dot"></i>unità scelte</span></div><div class="chart" id="c-sel"></div><div id="l-sel"></div>
-    <h3>Da che punto del corpus viene ogni unità</h3><p class="sub">Tratti che salgono dritti: unità che erano già consecutive, quindi giunte naturali.</p><div class="chart" id="c-lin" tabindex="0"></div><dl class="read" id="read-s"></dl></div>
+  <div class="controls altri" id="altri">
+    <div class="ctl solo-qui" data-comando="una"><label class="lab" for="una">unità n.</label><input type="range" id="una" data-k="una" min="1" max="320" step="1"><output></output><button class="btn" type="button" id="suona-una">Ascolta l'unità</button></div>
+    <div class="ctl solo-qui" data-comando="alg"><span class="lab">scelta</span><span class="seg" role="radiogroup" aria-label="Come si sceglie"><input type="radio" name="alg" id="a1" data-k="alg" value="loc"><label for="a1">locale</label><input type="radio" name="alg" id="a2" data-k="alg" value="glo"><label for="a2">globale</label></span></div>
+    <div class="ctl solo-qui" id="box-div" data-comando="div"><label class="lab" for="div">non ripetere le ultime</label><input type="range" id="div" data-k="div" min="0" max="20" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="passo"><label class="lab" for="passo">passo n.</label><input type="range" id="passo" data-k="passo" min="1" max="80" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="wc"><label class="lab" for="wc">peso brillantezza</label><input type="range" id="wc" data-k="wc" data-d="1" min="0" max="3" step="0.1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="wl"><label class="lab" for="wl">peso livello</label><input type="range" id="wl" data-k="wl" data-d="1" min="0" max="3" step="0.1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="wg"><label class="lab" for="wg">peso giunta</label><input type="range" id="wg" data-k="wg" data-d="1" min="0" max="10" step="0.1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="nt"><label class="lab" for="nt">passi bersaglio</label><input type="range" id="nt" data-k="nt" min="10" max="150" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="modo"><span class="lab">mappa</span><span class="seg" role="radiogroup" aria-label="Mappa e modo"><input type="radio" name="modo" id="m1" data-k="modo" value="log"><label for="m1">logistica (indice)</label><input type="radio" name="modo" id="m2" data-k="modo" value="hen"><label for="m2">Hénon (piano)</label><input type="radio" name="modo" id="m3" data-k="modo" value="sta"><label for="m3">standard (piano)</label></span></div>
+    <div class="ctl solo-qui" data-comando="r" data-m="log"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="2.8" max="4" step="0.001"><output></output></div>
+    <div class="ctl solo-qui" data-comando="r" data-m="hen"><label class="lab" for="A">A</label><input type="range" id="A" data-k="A" data-d="3" min="0.2" max="1.4" step="0.001"><output></output></div>
+    <div class="ctl solo-qui" data-comando="r" data-m="sta"><label class="lab" for="K">K</label><input type="range" id="K" data-k="K" data-d="2" min="0" max="4" step="0.01"><output></output></div>
+    <div class="ctl solo-qui" data-comando="mis"><span class="lab">ordine</span><span class="seg" role="radiogroup" aria-label="Ordine delle unità"><input type="radio" name="mis" id="o1" data-k="mis" value="mappa"><label for="o1">della mappa</label><input type="radio" name="mis" id="o2" data-k="mis" value="caso"><label for="o2">rimescolato</label></span></div>
+  </div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="unita" data-usa="uni file una">
+  <h2>Le unità</h2>
+  <p>Si comincia da una registrazione e si taglia. Ogni pezzo si chiama <strong>unità</strong>, e l'insieme dei pezzi da cui si sceglierà si chiama <strong>corpus</strong>. Nel titolo della pagina lo chiamo «dizionario».</p>
+  <p>Schwarz elenca più modi di tagliare: seguire la partitura, cercare gli attacchi e i cambi di spettro, oppure fare pezzi tutti uguali (p. 4). Qui i pezzi sono uguali. È il taglio più semplice e anche il più cieco, perché può cadere nel mezzo di una nota.</p>
+  <div class="card">
+    <div class="chart" id="c-onda" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo nel file, in secondi. Se ne vede solo un tratto, quello intorno all'unità scelta.</dd>
+      <dt>in verticale</dt><dd>l'ampiezza della forma d'onda.</dd>
+      <dt><i class="k-giu"></i>righe verdi</dt><dd>i tagli.</dd>
+      <dt><i class="k-ser"></i>in blu</dt><dd>l'unità scelta. Clicca un pezzo per sceglierlo e ascoltarlo, oppure usa «unità n.» in alto.</dd>
+    </dl>
+    <p class="adesso" id="ora-1"></p>
+    <h3>L'unità da sola</h3><div id="l-cor"></div>
+    <h3>Tutto il tratto disegnato</h3><div id="l-fila"></div>
+    <p class="sub" id="t-cor"></p>
+  </div>
+  <p>La durata si cambia con il comando in alto, che vale per tutta la pagina. A 50 ms si riconosce appena se un suono è acuto o rumoroso. A 500 ms si sente un piccolo evento, con dentro il suo andamento.</p>
+  <p class="note">Gli esempi nel testo si riferiscono al corpus di prova con unità da 100 ms. Con «Usa un tuo suono» rifai tutto su una tua registrazione: resta sul computer, e se è lunga se ne usa il primo minuto.</p>
+</section>
+
+<section id="descrittori" data-usa="uni file una">
+  <h2>Due numeri per ogni unità</h2>
+  <p>Con 320 pezzi si potrebbe ancora scegliere a orecchio. Un programma invece ha bisogno di qualcosa da confrontare. Un <strong>descrittore</strong> è un numero, o un'etichetta, che riassume un aspetto del suono. Gli insiemi standard ne propongono decine (p. 17). In questa pagina ce ne sono due, perché con due si può ancora disegnare tutto.</p>
+  <div class="card">
+    <div class="duo">
+      <div><h3>L'unità nel tempo</h3><div class="chart" id="c-forma"></div></div>
+      <div><h3>Le frequenze che contiene</h3><div class="chart" id="c-spet"></div></div>
+    </div>
+    <dl class="leggi">
+      <dt><i class="k-ser"></i>a sinistra</dt><dd>la forma d'onda dell'unità scelta.</dd>
+      <dt><i class="k-band"></i>fascia azzurra</dt><dd>il <b>livello</b>: l'ampiezza media (quadratica) dell'unità. Si scrive in decibel sotto il massimo, quindi è negativo: −6 dB è metà ampiezza.</dd>
+      <dt><i class="k-ser"></i>a destra</dt><dd>lo spettro: per ogni frequenza, quanta ce n'è.</dd>
+      <dt>riga verticale</dt><dd>il <b>centroide</b>: la media delle frequenze, ognuna contata in proporzione alla sua energia. È il baricentro dello spettro, e va d'accordo con l'impressione di suono scuro o brillante.</dd>
+    </dl>
+    <div class="controls"><span class="sub">vai all'unità</span><div class="chips" id="estremi"></div></div>
+    <p class="adesso" id="ora-2"></p>
+  </div>
+  <p>Il centroide non è l'altezza. Una nota grave con molti armonici può averlo più alto di una nota acuta quasi pura, e anche un rumore ne ha uno. Per questo due suoni di famiglie diverse possono avere numeri uguali: due descrittori descrivono poco.</p>
+</section>
+
+<section id="piano" data-usa="uni file una">
+  <h2>Il piano dei descrittori</h2>
+  <p>Due numeri sono le coordinate di un punto. Si mette ogni unità al suo posto e il corpus si vede tutto insieme: a destra i suoni brillanti, in alto quelli forti. L'ordine nel tempo non c'è più.</p>
+  <div class="card">
+    <div class="chart" id="c-cor" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il centroide. La scala è in ottave: da 100 a 200 Hz c'è lo stesso spazio che da 1000 a 2000.</dd>
+      <dt>in verticale</dt><dd>il livello, in decibel.</dd>
+      <dt><i class="k-un"></i>punto grigio</dt><dd>un'unità del corpus. Clicca per sceglierla e ascoltarla.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>l'unità scelta, la stessa delle sezioni 1 e 2.</dd>
+      <dt><i class="k-giro"></i>tratteggio</dt><dd>i punti a distanza 1 dall'unità scelta.</dd>
+    </dl>
+    <div class="controls"><button class="chip" type="button" id="b-vicina">passa alla più vicina</button><button class="chip" type="button" id="b-lontana">passa alla più lontana</button></div>
+    <p class="adesso" id="ora-3"></p>
+    <dl class="read" id="read-k"></dl>
+  </div>
+  <h3>Che cosa vuol dire «vicino»</h3>
+  <p>Sommare hertz e decibel non ha senso: sono misure diverse. Allora ogni differenza si divide per lo scarto tipico di quel descrittore nel corpus (la deviazione standard), si eleva al quadrato, e solo dopo si somma. Una differenza grande come lo scarto tipico vale 1 per la brillantezza e vale 1 per il livello. Nel corpus di prova lo scarto tipico è di 1,9 ottave per il centroide e di 5,4 dB per il livello.</p>
   <div class="prova"><strong>Prova così</strong><ol>
-    <li>Con la scelta globale alza il peso delle giunte: compaiono tratti consecutivi sempre più lunghi, e il bersaglio viene seguito peggio. È il compromesso di ogni sistema.</li>
-    <li>Passa a locale senza divieto di ripetere: con un bersaglio quasi fermo la stessa unità torna di continuo.</li>
-    <li>Porta a zero il peso del livello: il sistema segue solo la brillantezza, e il volume va dove capita.</li></ol></div>
+    <li>Premi più volte «passa alla più vicina»: spesso si va avanti e indietro fra due unità. Somigliano? Se no, manca un descrittore che le separi.</li>
+    <li>Guarda la forma della nuvola. Ci sono grumi e zone vuote: se si chiede un suono in una zona vuota, il corpus non ce l'ha. Il problema torna nella sezione 7.</li>
+  </ol></div>
 </section>
-<section>
-  <h2>3. Al posto del bersaglio, una mappa caotica</h2>
-  <p>È l'idea di partenza della tesi, e non viene da Schwarz. Due modi. <strong>Indice</strong>: le unità sono in fila dalla più scura alla più brillante, e la mappa sceglie il numero d'ordine. <strong>Traiettoria</strong>: una mappa a due variabili si muove nel piano dei descrittori, e a ogni passo suona l'unità più vicina.</p>
-  <div class="controls">
-    <div class="ctl"><span class="lab">modo</span><span class="seg" role="radiogroup" aria-label="Modo"><input type="radio" name="modo" id="m1" data-k="modo" value="log"><label for="m1">indice: logistica</label><input type="radio" name="modo" id="m2" data-k="modo" value="hen"><label for="m2">traiettoria: Hénon</label><input type="radio" name="modo" id="m3" data-k="modo" value="sta"><label for="m3">traiettoria: mappa standard</label></span></div>
-    <div class="ctl" data-m="log"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="3" min="2.8" max="4" step="0.001"><output></output></div>
-    <div class="ctl" data-m="hen"><label class="lab" for="A">A</label><input type="range" id="A" data-k="A" data-d="3" min="0.2" max="1.4" step="0.001"><output></output></div>
-    <div class="ctl" data-m="sta"><label class="lab" for="K">K</label><input type="range" id="K" data-k="K" data-d="2" min="0" max="4" step="0.01"><output></output></div>
-    <div class="ctl"><span class="lab">ordine</span><span class="seg" role="radiogroup" aria-label="Ordine"><input type="radio" name="mis" id="o1" data-k="mis" value="mappa"><label for="o1">della mappa</label><input type="radio" name="mis" id="o2" data-k="mis" value="caso"><label for="o2">stesse unità rimescolate</label></span></div>
+
+<section id="bersaglio" data-usa="uni file passo wc wl nt">
+  <h2>Il bersaglio e il costo di scelta</h2>
+  <p>Adesso che i suoni sono punti, si può chiedere un suono indicando un posto. Il <strong>bersaglio</strong> è una successione di richieste, una per passo: «a questo passo voglio tanta brillantezza e tanto livello». Qui è una linea nel piano, percorsa dall'inizio alla fine. <strong>Trascina nel grafico per disegnarne un'altra.</strong></p>
+  <p>Quasi mai c'è un'unità proprio nel punto chiesto. Si calcola quanto ogni unità ne è lontana, con la distanza della sezione 3, e questo è il <strong>costo di scelta</strong> (Schwarz lo chiama <i>target distance</i>, equazione 1). La più economica è la migliore.</p>
+  <p class="formula"><i>C</i><sup>t</sup> = <i>w</i><sub>brill.</sub> · (differenza di centroide / scarto tipico)² + <i>w</i><sub>liv.</sub> · (differenza di livello / scarto tipico)²</p>
+  <div class="card">
+    <div class="chart" id="c-ber"></div>
+    <dl class="leggi">
+      <dt><i class="k-ser2"></i>linea arancione</dt><dd>il bersaglio, cioè quello che si chiede. Il cerchio vuoto è l'inizio.</dd>
+      <dt><i class="k-ber"></i>punto arancione</dt><dd>la richiesta del passo scelto in alto. Con un clic vicino alla linea scegli un altro passo.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>l'unità che costa meno.</dd>
+      <dt><i class="k-cand"></i>cerchi blu</dt><dd>le quattro che vengono dopo.</dd>
+      <dt><i class="k-giro"></i>tratteggio</dt><dd>i punti che costano quanto la quinta. I due pesi ne cambiano la forma.</dd>
+    </dl>
+    <p class="adesso" id="ora-4"></p>
+    <div class="tablebox"><table id="t-cand" class="largo"><thead><tr><th>unità</th><th>centroide</th><th>livello</th><th>costo brillantezza</th><th>costo livello</th><th>costo di scelta</th></tr></thead><tbody></tbody></table></div>
+    <div class="controls"><button class="chip" type="button" id="b-tr">rimetti il bersaglio di prova</button></div>
   </div>
-  <div class="chips"><button class="chip" type="button" data-set='{"modo":"log","r":3.5}'>quattro unità</button><button class="chip" type="button" data-set='{"modo":"log","r":3.6}'>due zone</button><button class="chip" type="button" data-set='{"modo":"log","r":3.9}'>tutto il dizionario</button><button class="chip" type="button" data-set='{"modo":"hen","A":1.4}'>attrattore di Hénon</button><button class="chip" type="button" data-set='{"modo":"sta","K":1.1}'>zone che cambiano</button></div>
-  <div class="card"><div class="chart" id="c-cao"></div><div id="l-cao"></div><h3>L'ordine nel tempo</h3><p class="sub" id="s-tem"></p><div class="chart" id="c-tem" tabindex="0"></div><dl class="read" id="read-c"></dl></div>
-  <p class="note">«Stesse unità rimescolate» è il controllo: usa ogni unità lo stesso numero di volte, ma senza la mappa. Se all'ascolto le due versioni si equivalgono, conta solo quali suoni escono e non come si susseguono.</p>
-  <div class="card"><h3>Portarlo in PGE</h3><p class="sub">Il modo «indice» si può provare nel motore: salva il dizionario ordinato come un solo file audio e leggilo con questa mappa.</p><div class="controls"><button class="btn" type="button" id="salva">Salva il dizionario ordinato (WAV)</button></div><pre class="yaml" id="yaml"></pre></div>
+  <p>I due pesi dicono che cosa importa. Se il peso del livello è zero, il tratteggio diventa una striscia verticale: va bene qualunque volume, purché la brillantezza sia quella.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Al passo 12 vince l'unità 300, ma la 290 costa poco di più. <button class="chip" type="button" data-set='{"passo":12,"wc":1,"wl":1,"nt":80}'>imposta</button></li>
+    <li>Stesso passo, ma il livello non conta. Vince la 295: la brillantezza è giusta, ma è 6 dB più debole di quanto si chiedeva. <button class="chip" type="button" data-set='{"passo":12,"wc":1,"wl":0,"nt":80}'>peso del livello a 0</button></li>
+  </ol></div>
+  <p>Si potrebbe fare così a ogni passo, e mettere in fila le vincitrici. Si chiama <strong>scelta locale</strong>, e secondo Schwarz è quella che si trova più spesso (p. 5). Resta da sentire come si attaccano.</p>
 </section>
-<section>
-  <h2>4. Dove sta questo fra i metodi del 2006</h2>
-  <p>Schwarz mette i sistemi in un piano: in orizzontale quanto è strutturata l'analisi, in verticale quanto è automatica la scelta. In grassetto i due più vicini al lavoro della tesi.</p>
+
+<section id="giunta" data-usa="uni file passo wc wl wg nt">
+  <h2>La giunta e il suo costo</h2>
+  <p>Un'unità non suona da sola: arriva dopo un'altra. Se quella prima finisce forte e scura e questa comincia debole e brillante, al confine si sente uno scalino. Il <strong>costo di giunta</strong> (<i>concatenation distance</i>, equazione 3) misura questo salto. Confronta la fine della prima con l'inizio della seconda, con gli stessi due descrittori calcolati sugli ultimi e sui primi 23 millisecondi.</p>
+  <p class="formula"><i>C</i><sup>c</sup> = (salto di centroide / scarto tipico)² + (salto di livello / scarto tipico)²</p>
+  <p>C'è un caso speciale. Se le due unità erano già una dopo l'altra nella registrazione, il costo è zero per definizione: la transizione è quella vera.</p>
+  <div class="card">
+    <h3 id="t-costi"></h3>
+    <div class="chart" id="c-costi"></div>
+    <dl class="leggi">
+      <dt>ogni riga</dt><dd>un'unità che potrebbe suonare a questo passo: le cinque della tabella di prima, più quella che nel corpus veniva subito dopo.</dd>
+      <dt><i class="k-bber"></i>tratto arancione</dt><dd>il costo di scelta: quanto è lontana dal bersaglio.</dd>
+      <dt><i class="k-bgiu"></i>tratto verde</dt><dd>il costo di giunta, moltiplicato per il suo peso.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>la somma più bassa: vince lei.</dd>
+    </dl>
+    <p class="adesso" id="ora-5"></p>
+    <p class="sub">Come unità di prima si prende quella che la scelta locale ha messo al passo precedente.</p>
+    <h3 id="t-giu"></h3>
+    <div class="chart" id="c-giu"></div>
+    <p class="sub">Gli ultimi 23 ms dell'unità di prima, in grigio, e i primi 23 ms di quella che la segue, in blu. La riga verde è il taglio. Clicca una riga del grafico sopra per provare un'altra unità.</p>
+    <dl class="read" id="read-g"></dl>
+    <div id="l-giu"></div>
+    <p class="sub">La coppia si ripete quattro volte, perché una volta sola dura troppo poco. La pagina, come i sistemi più semplici dell'articolo, unisce le unità con una dissolvenza breve (10 ms).</p>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Al passo 12 il peso della giunta cambia il vincitore due volte. A zero conta solo il bersaglio e vince la 300. <button class="chip" type="button" data-set='{"passo":12,"wc":1,"wl":1,"wg":0,"nt":80}'>peso 0</button> A 1 vince la 289, che si attacca meglio. <button class="chip" type="button" data-set='{"passo":12,"wc":1,"wl":1,"wg":1,"nt":80}'>peso 1</button> A 10 vince la 291: il suo costo di scelta è più del doppio, ma nel corpus veniva subito dopo la 290. <button class="chip" type="button" data-set='{"passo":12,"wc":1,"wl":1,"wg":10,"nt":80}'>peso 10</button></li>
+    <li>Al passo 76 la più vicina al bersaglio è la 313, ma si salta da un suono a 224 Hz a uno a 7,1 kHz. Ascolta la coppia, poi clicca un'altra riga. <button class="chip" type="button" data-set='{"passo":76,"wc":1,"wl":1,"wg":0,"nt":80}'>imposta</button></li>
+  </ol></div>
+</section>
+
+<section id="selezione" data-usa="uni file alg wc wl wg div nt">
+  <h2>La selezione completa</h2>
+  <p>Si potrebbe ripetere il conto della sezione 5 a ogni passo e tenere sempre la somma più bassa. Ma un'unità scelta adesso decide anche quanto costerà la giunta dopo, e un piccolo sacrificio oggi può farne risparmiare uno grosso domani. La <strong>scelta globale</strong> guarda tutta la frase e cerca la successione con il totale più basso.</p>
+  <p>Provare tutte le successioni è impossibile. L'<strong>algoritmo di Viterbi</strong> ci arriva con poco: a ogni passo, per ogni unità, si ricorda solo il modo più economico di arrivarci. In fondo prende il totale minore e risale. Con 320 unità e 80 passi le giunte da valutare sono circa otto milioni, un attimo per un calcolatore. Cercare le unità in questo modo viene dalla sintesi della voce (Hunt e Black, 1996). Bisogna però conoscere tutto il bersaglio prima di cominciare, e Schwarz considera questi algoritmi estranei al tempo reale (p. 18).</p>
+  <div class="card">
+    <div class="chart" id="c-sel"></div>
+    <dl class="leggi">
+      <dt><i class="k-ser2"></i>linea arancione</dt><dd>il bersaglio. Anche qui puoi ridisegnarlo.</dd>
+      <dt><i class="k-dot"></i>punti blu</dt><dd>le unità scelte lungo tutta la frase.</dd>
+      <dt><i class="k-salto"></i>linea sottile</dt><dd>l'ordine in cui suonano.</dd>
+    </dl>
+    <div id="l-sel"></div>
+    <h3>Da che punto del corpus viene ogni unità</h3>
+    <div class="chart" id="c-lin" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il passo della frase nuova.</dd>
+      <dt>in verticale</dt><dd>il numero dell'unità, cioè dove stava nella registrazione. Trattini alla stessa altezza sono la stessa unità ripetuta.</dd>
+      <dt><i class="k-giu"></i>trattino verde</dt><dd>due unità che erano già consecutive: una giunta naturale, di costo zero.</dd>
+    </dl>
+    <h3>Le due scelte con gli stessi pesi</h3>
+    <div class="tablebox"><table id="t-conf" class="largo"><thead><tr><th>scelta</th><th>costo di scelta medio</th><th>costo di giunta medio</th><th>totale per passo</th><th>giunte naturali</th><th>unità diverse</th></tr></thead><tbody></tbody></table></div>
+    <p class="adesso" id="ora-6"></p>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Fai partire il suono e passa da locale a globale senza fermarlo. <button class="chip" type="button" data-set='{"alg":"loc","wc":1,"wl":1,"wg":1,"div":0,"nt":80}'>locale</button> <button class="chip" type="button" data-set='{"alg":"glo","wc":1,"wl":1,"wg":1,"div":0,"nt":80}'>globale</button> Il costo di giunta medio scende da 0,203 a 0,037, e in cambio quello di scelta sale da 0,023 a 0,034.</li>
+    <li>Porta il peso della giunta a 10. Le giunte naturali diventano 31 su 79: il sistema preferisce riprodurre pezzi interi di registrazione, e il bersaglio si segue molto peggio. <button class="chip" type="button" data-set='{"alg":"glo","wc":1,"wl":1,"wg":10,"div":0,"nt":80}'>imposta</button></li>
+    <li>Con la scelta locale il bersaglio si muove poco da un passo all'altro, e in 45 giunte su 79 la stessa unità suona due volte di fila. Vietando di ripetere le ultime 10, le 80 unità sono tutte diverse. <button class="chip" type="button" data-set='{"alg":"loc","wc":1,"wl":1,"div":0,"nt":80}'>senza divieto</button> <button class="chip" type="button" data-set='{"alg":"loc","wc":1,"wl":1,"div":10,"nt":80}'>con il divieto</button></li>
+    <li>Metti a zero il peso del livello: la brillantezza segue la linea, il volume va dove capita. <button class="chip" type="button" data-set='{"alg":"loc","wc":1,"wl":0,"div":0,"nt":80}'>imposta</button></li>
+  </ol></div>
+  <p>Il divieto di ripetere è un esempio di regola che le due equazioni non sanno esprimere. L'articolo descrive un terzo modo di scegliere fatto apposta, a <strong>vincoli</strong>: si parte da una soluzione e la si corregge finché rispetta le regole (p. 7).</p>
+</section>
+
+<section id="mappa" data-usa="uni file modo r mis">
+  <h2>Al posto del bersaglio, una mappa</h2>
+  <p class="note">Da qui non è più Schwarz: nella rassegna nessun sistema sceglie le unità con una mappa caotica. È un'idea per la tesi. La prova la fa questa pagina; nel motore non c'è ancora (sezione 9).</p>
+  <p>Finora qualcuno ha disegnato il bersaglio. Una mappa iterata può prendere quel posto: calcola un numero, dal numero ricava quello dopo, e così via (se serve un ripasso, è la <a href="may1976.html">pagina su May</a>). Resta da decidere come un numero diventa un'unità, e i modi sono due.</p>
+  <p><strong>Indice.</strong> Si mettono le unità in fila, dalla più scura alla più brillante, come le parole in un dizionario. La mappa logistica dà un numero fra 0 e 1, lo si moltiplica per il numero di unità, e il risultato è il posto nella fila. Non serve cercare niente e non ci sono zone vuote. Però il livello non conta più, e due posti vicini possono essere suoni molto diversi.</p>
+  <p><strong>Piano.</strong> Una mappa con due variabili si muove nel piano dei descrittori come faceva il bersaglio: la prima dà la brillantezza, la seconda il livello. A ogni passo suona l'unità più vicina, con il costo di scelta della sezione 4 e senza guardare le giunte. Qui ci sono la mappa di Hénon e la mappa standard.</p>
+  <div class="card">
+    <div class="chart" id="c-cao"></div>
+    <dl class="leggi">
+      <dt><i class="k-dot"></i>punti blu</dt><dd>le unità che suonano in 120 passi.</dd>
+      <dt><i class="k-salto"></i>linea sottile</dt><dd>l'ordine in cui suonano.</dd>
+      <dt id="leg-via-t"><i class="k-ber"></i>puntini arancioni</dt><dd id="leg-via-d">i valori della mappa, cioè le richieste. Molti cadono dove il corpus non ha niente.</dd>
+    </dl>
+    <div id="l-cao"></div>
+    <h3>L'ordine nel tempo</h3>
+    <div class="chart" id="c-tem" tabindex="0"></div>
+    <p class="sub">In orizzontale il passo. In verticale il posto nel dizionario ordinato, dall'unità più scura, in basso, alla più brillante.</p>
+    <p class="adesso" id="ora-7"></p>
+    <dl class="read" id="read-c"></dl>
+  </div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Indice con <i>r</i> = 3,5: la logistica ha un ciclo di 4, e suonano sempre le stesse quattro unità. <button class="chip" type="button" data-set='{"modo":"log","r":3.5,"mis":"mappa"}'>quattro unità</button></li>
+    <li><i>r</i> = 3,6: due zone, e si salta sempre dall'una all'altra. <button class="chip" type="button" data-set='{"modo":"log","r":3.6,"mis":"mappa"}'>due zone</button></li>
+    <li><i>r</i> = 3,9: 91 unità diverse in 120 passi. Anche andando avanti per 10 000 passi se ne usano 282 su 320. Solo a 4 escono tutte. <button class="chip" type="button" data-set='{"modo":"log","r":3.9,"mis":"mappa"}'>una fascia larga</button></li>
+    <li>Hénon nel piano: 120 richieste cadono su 42 unità soltanto. <button class="chip" type="button" data-set='{"modo":"hen","A":1.4,"mis":"mappa"}'>Hénon</button> Schwarz avverte che una traiettoria nello spazio dei descrittori ha questo problema, perché lo spazio è popolato in modo rado e irregolare, e propone di muoversi invece in un grafo di gruppi di unità (p. 18).</li>
+    <li>La mappa standard con <i>K</i> = 1,1 chiede quasi solo due archi, uno di suoni forti e uno di suoni deboli. Fra −14 e −20 dB non chiede niente, e lì il corpus ha 95 unità. <button class="chip" type="button" data-set='{"modo":"sta","K":1.1,"mis":"mappa"}'>mappa standard</button></li>
+    <li>Con ognuna, passa a «rimescolato»: le stesse unità, lo stesso numero di volte, in ordine casuale. Se all'orecchio è uguale, la mappa sta decidendo quali suoni escono e il suo ordine non si sente. <button class="chip" type="button" data-set='{"modo":"log","r":3.6,"mis":"caso"}'>due zone, rimescolate</button></li>
+  </ol></div>
+</section>
+
+<section id="metodi" data-usa="">
+  <h2>I metodi del 2006 a confronto</h2>
+  <p>Hai visto due domande tornare a ogni sezione: che cosa si sa dei suoni, e chi sceglie. Schwarz ci ordina tutti i sistemi che ha trovato (figura 3, p. 11). Le colonne dicono quanto è elaborata l'analisi, le righe quanto è automatica la scelta. In grassetto, qui, i due metodi più vicini alla tesi.</p>
   <div class="card"><div class="tablebox"><table><thead><tr><th>scelta</th><th>analisi a mano</th><th>somiglianza fra spettri</th><th>somiglianza fra segmenti</th><th>descrittori ad alto livello</th></tr></thead><tbody>
     <tr><td>automatica</td><td></td><td></td><td></td><td class="testo">Caterpillar, Musical Mosaicing, Audio Analogies, Ringomatic</td></tr>
     <tr><td>con bersaglio</td><td></td><td class="testo">Input Driven Resynthesis</td><td class="testo">MATConcat, Directed Soundtracks, Soundmosaicing</td><td class="testo">MPEG-7 Audio Mosaics, SoundSpotter</td></tr>
     <tr><td>stocastica</td><td></td><td class="testo">La Légende des siècles, Sound Clustering</td><td class="testo">Granuloop, Soundscapes</td><td class="testo">NAG</td></tr>
     <tr><td>fissa</td><td class="testo">Let them sing it for you, <strong>sintesi granulare</strong>, campionatori</td><td></td><td></td><td class="testo"><strong>CataRT</strong>, frelia, MoSievius, Musescape, Synful, VSL</td></tr>
     <tr><td>a mano</td><td class="testo">phrase sampling, Plunderphonics, musique concrète</td><td></td><td></td><td></td></tr></tbody></table></div>
-    <p class="sub">La sintesi granulare sta in basso a sinistra: nessuna analisi, e la scelta è solo una posizione nel file. Una mappa caotica su un dizionario descritto starebbe, secondo me, nella riga «stocastica», con una differenza: è deterministica.</p></div>
-  <p class="foot">Le equazioni sono quelle dell'articolo con due soli descrittori, distanza normalizzata sulla deviazione standard e senza il contesto (equazione 2). La scelta globale usa l'algoritmo di Viterbi; sopra le 400 unità tiene solo le 100 candidate più vicine a ogni passo. Il corpus di prova è sintetico. I file che carichi restano sul tuo computer.</p>
+    <p class="sub">Nella figura originale il grassetto vuol dire un'altra cosa: i metodi che tengono conto della giunta.</p></div>
+  <p>La sintesi granulare sta in basso a sinistra. Per Schwarz è guidata dai dati in modo rudimentale: non analizza il suono, la durata dell'unità è arbitraria, e scegliere vuol dire indicare una posizione in un solo file (p. 12). Aggiunge però che si potrebbe unire a un'analisi fatta prima, per prendere i grani dove il suono ha le caratteristiche volute. CataRT, del 2005, ci va vicino: le unità stanno in uno spazio di descrittori e suonano quelle più vicine a un cursore (p. 14).</p>
+  <p>E una mappa caotica su un dizionario ordinato? Nella figura non ha un posto suo. La metterei nella riga «stocastica» e nella colonna dei descrittori, con una differenza: niente è sorteggiato, e con la stessa partenza escono sempre le stesse unità. Questa collocazione è mia, non di Schwarz.</p>
+</section>
+
+<section id="riepilogo" data-usa="uni file modo r">
+  <h2>Riepilogo</h2>
+  <p>I suoni sono sempre gli stessi pezzi della sezione 1. Ogni grafico risponde a una domanda diversa.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#unita">1. Le unità</a></td><td>tempo nel file</td><td>ampiezza</td><td>Dove cadono i tagli?</td></tr>
+    <tr><td><a href="#descrittori">2. Due numeri</a></td><td>tempo; frequenza</td><td>ampiezza; quantità</td><td>Come si riassume un pezzo di suono?</td></tr>
+    <tr><td><a href="#piano">3. Il piano</a></td><td>centroide</td><td>livello</td><td>Quali suoni si somigliano?</td></tr>
+    <tr><td><a href="#bersaglio">4. Il bersaglio</a></td><td>centroide</td><td>livello</td><td>Qual è l'unità più vicina a quella che voglio?</td></tr>
+    <tr><td><a href="#giunta">5. La giunta</a></td><td>costo</td><td>unità candidate</td><td>E quale si attacca meglio a quella di prima?</td></tr>
+    <tr><td><a href="#selezione">6. La selezione</a></td><td>passo</td><td>posizione nel corpus</td><td>Quali pezzi di registrazione sono stati ripresi?</td></tr>
+    <tr><td><a href="#mappa">7. La mappa</a></td><td>passo</td><td>posto nel dizionario</td><td>Che percorso fa la mappa fra i suoni?</td></tr>
+  </tbody></table></div></div>
+  <h3>Che cosa si può provare in PGE oggi</h3>
+  <p>Solo il modo «indice», e con una preparazione fatta fuori. PGE non analizza i suoni e non conosce descrittori: legge un file da una posizione. Allora l'ordine lo si mette nel file. Questo bottone salva le unità in fila, dalla più scura alla più brillante, in un unico WAV. Una mappa può poi scegliere la posizione di lettura con <code>pointer.position</code>, che va da 0 a 1 sulla lunghezza del file.</p>
+  <div class="card"><div class="controls"><button class="btn" type="button" id="salva">Salva il dizionario ordinato (WAV)</button></div><pre class="yaml" id="yaml"></pre>
+    <p class="sub">Il file va nella cartella dei campioni (<code>refs/</code>). La finestra <code>rectangle</code> serve perché le unità hanno già i bordi sfumati; con quella predefinita, <code>hanning</code>, ogni grano salirebbe e scenderebbe di volume. Lo YAML segue la mappa e la <i>r</i> scelte in alto.</p></div>
+  <p>Con <code>r: 3.9</code> e il corpus di prova ho confrontato i grani del motore con questa pagina: leggono le stesse unità nello stesso ordine, a partire dai posti 168, 312, 33 e 115.</p>
+  <h3>Che cosa manca</h3>
+  <p>Il modo «piano» non si può fare: servirebbero un'analisi del corpus e una ricerca dell'unità più vicina, e nel motore non c'è nessuna delle due. Manca anche il costo di giunta. E uno stream legge un file solo, quindi un dizionario fatto di registrazioni diverse va prima incollato in un file, come fa il bottone.</p>
+  <p>Su quest'ultimo punto c'è una proposta, la <a href="https://github.com/DMGiulioRomano/PythonGranularEngine/issues/317">issue 317</a>, «Più file audio nello stesso stream». È aperta e segnata come sviluppo futuro. Prevede che ogni grano scelga il file, anche con un'espressione che legge una mappa: sarebbe un indice su un dizionario di file. Non prevede descrittori, quindi l'ordine dei file resterebbe una scelta di chi compone.</p>
+  <p class="foot">Le due equazioni sono la (1) e la (3) dell'articolo, scritte per due descrittori. Il centroide è misurato in ottave e ogni differenza è al quadrato: sono scelte della pagina. Schwarz indica come uso più comune la distanza euclidea divisa per la deviazione standard. Manca l'equazione (2), che confronta anche le unità vicine a quella scelta. Oltre le 400 unità la scelta globale tiene solo le 100 candidate più vicine a ogni passo. Il corpus di prova è sintetico.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script><script src="../comune/corpus.js"></script>
 <script>
 (() => {
-  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, C = Corpus, NC = 120, PI2 = 2 * Math.PI;
-  const S = { uni: 100, alg: 'glo', wc: 1, wl: 1, wg: 1, div: 0, nt: 80, modo: 'log', r: 3.9, A: 1.4, K: 1.1, mis: 'mappa' }, hz = c => 50 * Math.pow(2, c);
-  let src = C.finto().b, mio = false, K, ord, tr = null, sel = [], ber = [];
-  function analizza() { K = C.analizza(src, S.uni / 1000); ord = K.U.map(u => u.i).sort((a, b) => K.U[a].c - K.U[b].c); if (!tr) { const [c0, c1] = K.rc, [l0, l1] = K.rl; tr = tacche(0, 1, 60).map(t => [c0 + (c1 - c0) * (0.15 + 0.7 * t), l0 + (l1 - l0) * (0.55 + 0.35 * Math.sin(5 * t))]); } }
-  const assi = h => { const mc = (K.rc[1] - K.rc[0]) * 0.04 + 0.05, ml = (K.rl[1] - K.rl[0]) * 0.05 + 0.5, xd = [K.rc[0] - mc, K.rc[1] + mc], yd = [K.rl[0] - ml, K.rl[1] + ml]; return { h, xd, yd, xt: ($('c-cor').clientWidth < 520 ? [100, 1000, 10000] : [100, 200, 500, 1000, 2000, 5000, 10000]).map(f => Math.log2(f / 50)).filter(v => v > xd[0] && v < xd[1]), xf: v => Math.round(hz(v)) + ' Hz', yt: tacche(Math.ceil(yd[0] / 5) * 5, Math.floor(yd[1] / 5) * 5, 2), yf: v => Math.round(v) + '', xl: 'centroide', yl: 'livello, dB' }; };
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe, C = Corpus, NC = 120, PI2 = 2 * Math.PI, BORDO = 1024;
+  const S = { uni: 100, una: 81, passo: 12, alg: 'glo', wc: 1, wl: 1, wg: 1, div: 0, nt: 80, modo: 'log', r: 3.9, A: 1.4, K: 1.1, mis: 'mappa' };
+  const hz = c => 50 * Math.pow(2, c), Hz = c => { const v = hz(c); return v < 1000 ? Math.round(v) + ' Hz' : it(v / 1000, 1) + ' kHz'; }, dB = l => it(l, 1) + ' dB', cs = v => v >= 100 ? it(v, 0) : v > 0 && v < 0.0005 ? 'meno di 0,001' : it(v, 3);
+  let src = C.finto().b, mio = false, K, ord, tr = null, sel = [], loc = [], ber = [];
+  const diProva = () => { const [c0, c1] = K.rc, [l0, l1] = K.rl; return tacche(0, 1, 60).map(t => [c0 + (c1 - c0) * (0.15 + 0.7 * t), l0 + (l1 - l0) * (0.55 + 0.35 * Math.sin(5 * t))]); };
+  function analizza() { K = C.analizza(src, S.uni / 1000); ord = K.U.map(u => u.i).sort((a, b) => K.U[a].c - K.U[b].c); if (!tr) tr = diProva(); $('una').max = K.U.length; }
+  /* tacche a numeri tondi: passo 1, 2 o 5 per una potenza di dieci, al più n intervalli */
+  const tonde = (a, b, n) => { const g = (b - a) / n, e = Math.pow(10, Math.floor(Math.log10(g))), d = [1, 2, 5, 10].map(k => k * e).find(v => v >= g * 0.999), o = []; for (let i = Math.ceil(a / d - 1e-9); i * d <= b + 1e-9 * d; i++) o.push(i * d); return o; };
+  const assi = h => { const mc = (K.rc[1] - K.rc[0]) * 0.04 + 0.05, ml = (K.rl[1] - K.rl[0]) * 0.05 + 0.5, xd = [K.rc[0] - mc, K.rc[1] + mc], yd = [K.rl[0] - ml, K.rl[1] + ml]; return { h, xd, yd, xt: ($('c-cor').clientWidth < 520 ? [100, 1000, 10000] : [100, 200, 500, 1000, 2000, 5000, 10000]).map(f => Math.log2(f / 50)).filter(v => v > xd[0] && v < xd[1]), xf: v => Math.round(hz(v)) + ' Hz', yt: tonde(yd[0], yd[1], 4), yf: v => it(v, 0), xl: 'centroide', yl: 'livello, dB' }; };
   const fondo = p => K.U.map(u => '<circle class="un" r="2.6" cx="' + q(p.X(u.c)) + '" cy="' + q(p.Y(u.l)) + '"/>').join('');
-  const punti = (p, f) => K.U.map(u => ({ x: q(p.X(u.c)), y: q(p.Y(u.l)), v: 'unità ' + (u.i + 1), s: Math.round(hz(u.c)) + ' Hz · ' + it(u.l, 0) + ' dB · a ' + it(u.d / SR, 1) + ' s', i: u.i }));
-  /* ---- 1 ---- */
-  let una = 0; function disegnaCor() { const o = assi(340), p = plot($('c-cor'), o); mount($('c-cor'), p, fondo(p) + '<circle class="dot2" r="6" cx="' + q(p.X(K.U[una].c)) + '" cy="' + q(p.Y(K.U[una].l)) + '"/>', punti(p), 'Le unità nel piano dei descrittori', 'xy'); fillRead('read-k', [['unità', String(K.U.length)], ['durata del corpus', it(src.length / SR, 1) + ' s'], ['centroide', Math.round(hz(K.rc[0])) + '–' + Math.round(hz(K.rc[1])) + ' Hz'], ['livello', it(K.rl[0], 0) + ' … ' + it(K.rl[1], 0) + ' dB']]); $('t-cor').textContent = mio ? 'Il tuo suono, tagliato in pezzi uguali.' : 'Il corpus di prova: 32 secondi di sinusoidi, suoni armonici, FM e rumori, in 40 frasi di otto unità da 100 ms.'; }
-  const l1 = Suono.lettore($('l-cor'), { nome: 'unita', rendi: () => Suono.rifinisci([C.concatena(src, K, [una], 0.005)]) });
-  $('c-cor').addEventListener('click', () => { const i = $('c-cor')._i; if (i < 0) return; una = i; disegnaCor(); l1.ferma(); l1.sporca(); l1.suona(0); });
-  /* ---- 2 ---- */
-  function bersaglio() { const L = [0]; for (let i = 1; i < tr.length; i++) L.push(L[i - 1] + Math.hypot((tr[i][0] - tr[i - 1][0]) / K.cs, (tr[i][1] - tr[i - 1][1]) / K.ls) + 1e-6); const T = L[L.length - 1]; ber = tacche(0, 1, S.nt - 1).map(u => { const s = u * T; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const f = (s - L[i - 1]) / (L[i] - L[i - 1]); return { c: tr[i - 1][0] + (tr[i][0] - tr[i - 1][0]) * f, l: tr[i - 1][1] + (tr[i][1] - tr[i - 1][1]) * f }; }); }
-  function scegli() { bersaglio(); sel = S.alg === 'loc' ? C.locale(K, ber, S.wc, S.wl, Math.min(S.div, K.U.length - 1)) : C.viterbi(K, ber, S.wc, S.wl, S.wg, K.U.length > 400 ? 100 : 0); }
-  const usate = (p, s) => [...new Set(s)].map(i => '<circle class="usa" r="4.5" cx="' + q(p.X(K.U[i].c)) + '" cy="' + q(p.Y(K.U[i].l)) + '"/>').join('');
-  function disegnaSel() {
-    $('box-wg').hidden = S.alg === 'loc'; $('box-div').hidden = S.alg !== 'loc'; const o = assi(360), p = plot($('c-sel'), o); mount($('c-sel'), p, fondo(p) + poly('salto', sel.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + poly('ber', tr.map(a => [p.X(a[0]), p.Y(a[1])])) + usate(p, sel), [], 'Bersaglio e unità scelte', 'xy'); linea('c-lin', sel, i => i, K.U.length, 'posizione nel corpus', i => 'unità ' + (i + 1));
-    const c = C.costo(K, ber, sel, S.wc, S.wl, 1); let cons = 0; sel.forEach((u, j) => { if (j && u === sel[j - 1] + 1) cons++; }); fillRead('read-s', [['distanza media dal bersaglio', it(c.bersaglio / sel.length, 2)], ['salto medio alle giunte', it(c.giunte / Math.max(1, sel.length - 1), 2)], ['giunte già naturali', cons + ' su ' + (sel.length - 1)], ['unità diverse', new Set(sel).size + ' in ' + sel.length + ' passi']]);
-  }
-  function linea(id, s, f, N, yl, eti) { const p = plot($(id), { h: 190, xd: [0, s.length], yd: [0, N], xt: tacche(0, s.length, 4), xf: v => Math.round(v), yt: [0, N / 2, N], yf: v => Math.round(v), xl: 'passo', yl }), w = (p.w - p.m.l - p.m.r) / s.length; mount($(id), p, s.map((u, j) => '<rect class="bar" x="' + q(p.X(j)) + '" y="' + q(p.Y(f(u) + 0.5) - 2) + '" width="' + q(Math.max(2, w - 0.5)) + '" height="4" rx="1.5"/>').join(''), s.map((u, j) => ({ x: q(p.X(j + 0.5)), y: q(p.Y(f(u) + 0.5)), v: eti(u), s: 'passo ' + (j + 1) + ' · ' + Math.round(hz(K.U[u].c)) + ' Hz · ' + it(K.U[u].l, 0) + ' dB' })), yl); }
+  const cerchio = (p, u, cls, r) => '<circle class="' + cls + '" r="' + r + '" cx="' + q(p.X(u.c)) + '" cy="' + q(p.Y(u.l)) + '"/>';
+  /* i punti che hanno tutti lo stesso costo rispetto a un centro; un peso nullo allunga l'ellisse all'infinito */
+  function ellisse(p, id, o, costo, wc, wl) { const rx = wc > 0 ? K.cs * Math.sqrt(costo / wc) * (p.X(1) - p.X(0)) : 1e4, ry = wl > 0 ? K.ls * Math.sqrt(costo / wl) * (p.Y(0) - p.Y(1)) : 1e4; return '<clipPath id="ta-' + id + '"><rect x="' + p.m.l + '" y="' + p.m.t + '" width="' + (p.w - p.m.l - p.m.r) + '" height="' + (p.h - p.m.t - p.m.b) + '"/></clipPath><g clip-path="url(#ta-' + id + ')"><ellipse class="giro" cx="' + q(p.X(o.c)) + '" cy="' + q(p.Y(o.l)) + '" rx="' + q(rx) + '" ry="' + q(ry) + '"/></g>'; }
+  /* il punto più vicino a un clic: vale anche al tocco, dove non c'è un passaggio del puntatore prima */
+  function sotto(host, e) { const pts = host._pts, r = host.querySelector('svg').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = -1, d = Infinity; pts.forEach((t, i) => { const v = host._near === 'x' ? Math.abs(t.x - x) : Math.hypot(t.x - x, (t.y - y) * 1.6); if (v < d) { d = v; b = i; } }); return b < 0 ? null : pts[b].i; }
   const passo = (t, s) => t === null ? null : Math.min(s.length - 1, Math.floor(t / (K.U[0].n / SR)));
-  const l2 = Suono.lettore($('l-sel'), { nome: 'concatenativa', rendi: () => Suono.rifinisci([C.concatena(src, K, sel)]), tempo: t => { const j = passo(t, sel); G.cursore($('c-lin'), j === null ? null : j + 0.5); if (j === null) G.cursore($('c-sel'), null); else G.cursore($('c-sel'), K.U[sel[j]].c, K.U[sel[j]].l); } });
-  { const h = $('c-sel'); let d = null; const dove = e => { const r = h.getBoundingClientRect(), p = h._p; return [Math.min(p.w - p.m.r, Math.max(p.m.l, e.clientX - r.left)), Math.min(p.h - p.m.b, Math.max(p.m.t, e.clientY - r.top))]; };
-    h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); d = [dove(e)]; }); h.addEventListener('pointermove', e => { if (!d) return; const m = dove(e), u = d[d.length - 1]; if (Math.hypot(m[0] - u[0], m[1] - u[1]) > 3) { d.push(m); h.querySelector('.ber').setAttribute('points', d.map(a => a.join(',')).join(' ')); } });
-    h.addEventListener('pointerup', () => { const p = h._p; if (d && d.length > 2) { tr = d.map(a => [p.invX(a[0]), p.invY(a[1])]); scegli(); disegnaSel(); l2.sporca(); } d = null; }); h.addEventListener('pointercancel', () => { d = null; }); }
-  /* ---- 3 ---- */
-  let cao = [], via = null;
+
+  /* ---- 1, 2, 3: l'unità scelta ---- */
+  let fila = [];
+  const lUna = Suono.lettore($('l-cor'), { nome: 'unita', rendi: () => Suono.rifinisci([C.concatena(src, K, [S.una - 1], 0.005)]) });
+  const lFila = Suono.lettore($('l-fila'), { nome: 'tratto', rendi: () => Suono.rifinisci([src.slice(fila[0] * K.U[0].n, (fila[fila.length - 1] + 1) * K.U[0].n)]), tempo: t => G.cursore($('c-onda'), t === null ? null : (fila[0] * K.U[0].n) / SR + t) });
+  function prendi(i, suona) { S.una = i + 1; agg(); disegnaUna(); lUna.ferma(); lUna.sporca(); lFila.sporca(); if (suona) lUna.suona(0); }
+  function disegnaOnda() {
+    const host = $('c-onda'), W = Math.min(K.U.length, host.clientWidth < 520 ? 8 : 16), a = Math.min(K.U.length - W, Math.floor((S.una - 1) / W) * W), n = K.U[0].n, t = i => i * n / SR; fila = Array.from({ length: W }, (_, i) => a + i); let m = 0.05; for (let i = a * n; i < (a + W) * n; i++) m = Math.max(m, Math.abs(src[i]));
+    const o = { h: 200, xd: [t(a), t(a + W)], yd: [-m, m], xt: fila.filter((_, i) => i % (W > 8 ? 4 : 2) === 0).map(t), xf: v => it(v, 2) + ' s', yt: [0], yf: () => '0', xl: 'tempo nel file', yl: 'ampiezza' }, p0 = G.plot(host, o), x0 = p0.X(t(S.una - 1)), x1 = p0.X(t(S.una));
+    const p = G.tela(host, o, (c, p) => { c.fillStyle = G.col('--wash'); c.fillRect(x0, p.m.t, x1 - x0, p.h); onda(c, p, i => i >= (S.una - 1) * n && i < S.una * n ? '--series' : '--ref'); }, fila.concat(a + W).map(i => '<line class="taglio" x1="' + q(p0.X(t(i))) + '" x2="' + q(p0.X(t(i))) + '" y1="' + p0.m.t + '" y2="' + (p0.h - p0.m.b) + '"/>').join('') + '<text class="mlab" text-anchor="middle" x="' + q((x0 + x1) / 2) + '" y="' + (p0.m.t + 13) + '">' + S.una + '</text>', fila.map(i => ({ x: q(p0.X(t(i + 0.5))), y: q(p0.Y(0)), v: 'unità ' + (i + 1), s: 'da ' + it(t(i), 2) + ' a ' + it(t(i + 1), 2) + ' s', i })), 'La forma d’onda tagliata in unità'); void p;
+    $('ora-1').textContent = 'Adesso ogni unità dura ' + it(n / SR * 1000, 0) + ' ms e il corpus, lungo ' + it(src.length / SR, 1) + ' s, ne contiene ' + K.U.length + '. Hai scelto la ' + S.una + ', che va da ' + it(t(S.una - 1), 2) + ' a ' + it(t(S.una), 2) + ' s.';
+  }
+  /* minimo e massimo per colonna; X va da campione a pixel, col sceglie il colore per campione */
+  function onda(c, p, col, b, T) { b = b || src; T = T || SR; const mem = {}; for (let x = p.m.l; x < p.w - p.m.r; x += p.px) { const i0 = Math.floor(p.invX(x) * T), i1 = Math.max(i0 + 1, Math.floor(p.invX(x + p.px) * T)); let a = 1e9, z = -1e9; for (let i = Math.max(0, i0); i <= i1 && i < b.length; i++) { a = Math.min(a, b[i]); z = Math.max(z, b[i]); } if (z < a) continue; const k = col(i0); c.fillStyle = mem[k] || (mem[k] = G.col(k)); c.fillRect(x, p.Y(z), p.px, Math.max(1, p.Y(a) - p.Y(z))); } }
+  function disegnaNumeri() {
+    const u = K.U[S.una - 1], b = src.subarray(u.d, u.d + u.n), e = Math.pow(10, u.l / 20), ms = u.n / SR * 1000, m = Math.max(0.05, Suono.picco([b]) * 1.1, e * 1.3);
+    const h = 200, o = { h, xd: [0, ms], yd: [-m, m], xt: tacche(0, ms, 4), xf: v => it(v, 0), yt: [0], yf: () => '0', xl: 'ms', yl: 'ampiezza', m: { l: 28 } }, p0 = plot($('c-forma'), o);
+    G.tela($('c-forma'), o, (c, p) => onda(c, p, () => '--series', b, SR / 1000), '<rect class="band" x="' + p0.m.l + '" width="' + (p0.w - p0.m.l - p0.m.r) + '" y="' + q(p0.Y(e)) + '" height="' + q(p0.Y(-e) - p0.Y(e)) + '"/>', [], 'La forma d’onda dell’unità e il suo livello');
+    let n = 1024; while (n < u.n && n < 8192) n *= 2; const sp = Suono.spettro(src, u.d, n), host = $('c-spet'), xd = [0, Math.log2(20000 / 50)];
+    const p = plot(host, { h, xd, yd: [-90, 0], xt: (host.clientWidth < 300 ? [100, 1000, 10000] : [100, 300, 1000, 3000, 10000]).map(f => Math.log2(f / 50)), xf: v => { const f = Math.round(hz(v)); return f < 1000 ? f : f / 1000 + 'k'; }, yt: [-80, -40, 0], yf: v => it(v, 0), xl: 'frequenza, Hz', yl: 'quantità, dB' }), P = [];
+    for (let x = p.m.l; x <= p.w - p.m.r; x += 1.5) { const k0 = hz(p.invX(x)) * n / SR, k1 = Math.max(k0, hz(p.invX(x + 1.5)) * n / SR); let v = sp[Math.round(k0)] || 0; for (let k = Math.ceil(k0); k <= k1; k++) v = Math.max(v, sp[k] || 0); P.push([x, p.Y(Math.max(-90, 20 * Math.log10(v + 1e-9)))]); }
+    const X = q(p.X(u.c)), destra = X > p.w * 0.62;
+    mount(host, p, poly('ln" style="stroke-width:1.4', P) + '<line class="mark" style="stroke-width:2;opacity:1" x1="' + X + '" x2="' + X + '" y1="' + p.m.t + '" y2="' + (p.h - p.m.b) + '"/><text class="mlab" x="' + (X + (destra ? -6 : 6)) + '" y="' + (p.m.t + 12) + '" text-anchor="' + (destra ? 'end' : 'start') + '">' + Hz(u.c) + '</text>', [], 'Lo spettro dell’unità e il suo centroide');
+    $('ora-2').textContent = 'Adesso l’unità ' + S.una + ' si riduce a due numeri: centroide ' + Hz(u.c) + ', livello ' + dB(u.l) + '. In ordine di brillantezza è al posto ' + (ord.indexOf(u.i) + 1) + ' su ' + K.U.length + ', contando dalla più scura.';
+  }
+  const dist = (a, b) => C.dT(K, a, b, 1, 1), estremo = segno => { const o = K.U[S.una - 1]; let b = null; for (const u of K.U) if (u.i !== o.i && (!b || segno * dist(u, o) < segno * dist(b, o))) b = u; return b || o; };
+  function disegnaCor() {
+    const u = K.U[S.una - 1], p = plot($('c-cor'), assi(340)), v = estremo(1), l = estremo(-1);
+    mount($('c-cor'), p, fondo(p) + ellisse(p, 'cor', u, 1, 1, 1) + cerchio(p, u, 'dot', 6.5) + '<text class="mlab" x="' + q(p.X(u.c) + 10) + '" y="' + q(p.Y(u.l) + 4) + '">' + S.una + '</text>', K.U.map(u => ({ x: q(p.X(u.c)), y: q(p.Y(u.l)), v: 'unità ' + (u.i + 1), s: Hz(u.c) + ' · ' + dB(u.l) + ' · a ' + it(u.d / SR, 1) + ' s', i: u.i })), 'Le unità nel piano dei descrittori', 'xy');
+    $('ora-3').textContent = 'Adesso sei sull’unità ' + S.una + ' (' + Hz(u.c) + ', ' + dB(u.l) + '). La più vicina è la ' + (v.i + 1) + ', a distanza ' + cs(dist(u, v)) + '; la più lontana è la ' + (l.i + 1) + ', a distanza ' + it(dist(u, l), 1) + '.';
+    fillRead('read-k', [['unità', String(K.U.length)], ['centroide', 'da ' + Hz(K.rc[0]) + ' a ' + Hz(K.rc[1])], ['livello', 'da ' + dB(K.rl[0]) + ' a ' + dB(K.rl[1])], ['scarto tipico', it(K.cs, 1) + ' ottave · ' + dB(K.ls)]]);
+  }
+  function disegnaUna() { disegnaOnda(); disegnaNumeri(); disegnaCor(); }
+  const chiE = () => { $('t-cor').textContent = mio ? 'Il tuo suono, tagliato in pezzi uguali.' : 'Il corpus di prova: 32 secondi di suoni sintetici, cioè sinusoidi, suoni armonici, FM e rumori. Sono 40 frasi da 0,8 secondi, otto unità da 100 ms ciascuna.'; };
+  for (const id of ['c-onda', 'c-cor']) $(id).addEventListener('click', e => { const i = sotto($(id), e); if (i !== null) prendi(i, true); });
+  $('suona-una').addEventListener('click', () => lUna.suona(0));
+  $('b-vicina').addEventListener('click', () => prendi(estremo(1).i, true)); $('b-lontana').addEventListener('click', () => prendi(estremo(-1).i, true));
+  for (const [t, f] of [['più scura', u => u.c], ['più brillante', u => -u.c], ['più debole', u => u.l], ['più forte', u => -u.l]]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.addEventListener('click', () => prendi(K.U.reduce((a, u) => f(u) < f(a) ? u : a).i, true)); $('estremi').appendChild(b); }
+
+  /* ---- 4: il bersaglio ---- */
+  function bersaglio() { const L = [0]; for (let i = 1; i < tr.length; i++) L.push(L[i - 1] + Math.hypot((tr[i][0] - tr[i - 1][0]) / K.cs, (tr[i][1] - tr[i - 1][1]) / K.ls) + 1e-6); const T = L[L.length - 1]; ber = tacche(0, 1, S.nt - 1).map(u => { const s = u * T; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const f = (s - L[i - 1]) / (L[i] - L[i - 1]); return { c: tr[i - 1][0] + (tr[i][0] - tr[i - 1][0]) * f, l: tr[i - 1][1] + (tr[i][1] - tr[i - 1][1]) * f }; }); $('passo').max = S.nt; if (S.passo > S.nt) { S.passo = S.nt; agg(); } }
+  const linea0 = p => poly('ber', tr.map(a => [p.X(a[0]), p.Y(a[1])])) + '<circle class="inizio" r="4.5" cx="' + q(p.X(tr[0][0])) + '" cy="' + q(p.Y(tr[0][1])) + '" style="fill:var(--surface);stroke:var(--series2);stroke-width:2"/>';
+  const vicine = (j, n) => K.U.map(u => ({ u, t: C.dT(K, u, ber[j], S.wc, S.wl) })).sort((a, b) => a.t - b.t).slice(0, n);
+  function disegnaBer() {
+    const j = S.passo - 1, t = ber[j], V = vicine(j, 5), p = plot($('c-ber'), assi(360)), v = V[0].u, tb = $('t-cand').tBodies[0];
+    mount($('c-ber'), p, fondo(p) + linea0(p) + ellisse(p, 'ber', t, V[V.length - 1].t, S.wc, S.wl) + V.slice(1).map(x => cerchio(p, x.u, 'cand', 4.5)).join('') + cerchio(p, t, 'dot2', 6.5) + cerchio(p, v, 'dot', 6.5) + '<text class="mlab" x="' + q(p.X(v.c) + 9) + '" y="' + q(p.Y(v.l) - 8) + '">' + (v.i + 1) + '</text>', [], 'Il bersaglio e le unità più vicine al passo scelto', 'xy');
+    tb.textContent = ''; V.forEach((x, k) => { const r = tb.insertRow(); if (!k) r.className = 'scelta'; [x.u.i + 1, Hz(x.u.c), dB(x.u.l), cs(S.wc * ((x.u.c - t.c) / K.cs) ** 2), cs(S.wl * ((x.u.l - t.l) / K.ls) ** 2), cs(x.t)].forEach(s => { const d = r.insertCell(); d.className = 'num'; d.textContent = s; }); });
+    $('ora-4').textContent = 'Adesso, al passo ' + S.passo + ' di ' + S.nt + ', si chiede un suono da ' + Hz(t.c) + ' e ' + dB(t.l) + '. ' + (S.wc + S.wl === 0 ? 'Con i due pesi a zero ogni unità costa zero, e vince la prima dell’elenco: non è una scelta.' : 'La più economica è l’unità ' + (v.i + 1) + ', con ' + Hz(v.c) + ' e ' + dB(v.l) + '. Costa ' + cs(V[0].t) + '.');
+  }
+  /* si disegna trascinando; un gesto corto, dove c'è clic(), sceglie qualcosa */
+  function disegnabile(h, clic) {
+    let d = null; const dove = e => { const r = h.getBoundingClientRect(), p = h._p; return [Math.min(p.w - p.m.r, Math.max(p.m.l, e.clientX - r.left)), Math.min(p.h - p.m.b, Math.max(p.m.t, e.clientY - r.top))]; };
+    h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); d = [dove(e)]; });
+    h.addEventListener('pointermove', e => { if (!d) return; const m = dove(e), u = d[d.length - 1]; if (Math.hypot(m[0] - u[0], m[1] - u[1]) > 3) { d.push(m); h.querySelector('.ber').setAttribute('points', d.map(a => a.join(',')).join(' ')); } });
+    h.addEventListener('pointerup', () => { const p = h._p, a = d; d = null; if (!a) return; if (a.length > 2) { tr = a.map(a => [p.invX(a[0]), p.invY(a[1])]); nuovoBersaglio(); } else { if (a.length > 1) disegnaScelta(); if (clic) clic(p, a[0]); } });
+    h.addEventListener('pointercancel', () => { d = null; disegnaScelta(); });
+  }
+  function nuovoBersaglio() { scegli(); disegnaScelta(); lSel.sporca(); lGiu.sporca(); }
+  $('b-tr').addEventListener('click', () => { tr = diProva(); nuovoBersaglio(); });
+
+  /* ---- 5: la giunta ---- */
+  let righe = [], prova = 0, prec = 0;
+  function calcolaGiunta(tieni) {
+    const j = Math.max(1, S.passo - 1), A = K.U[loc[j - 1]], V = vicine(j, 5), dopo = K.U[A.i + 1]; prec = A.i;
+    if (dopo && !V.some(x => x.u.i === dopo.i)) V.push({ u: dopo, t: C.dT(K, dopo, ber[j], S.wc, S.wl) });
+    righe = V.map(x => ({ i: x.u.i, t: x.t, g: S.wg * C.dC(K, A, x.u) })); if (!tieni) prova = righe.reduce((a, b) => b.t + b.g < a.t + a.g ? b : a).i;
+  }
+  function disegnaGiunta() {
+    const j = Math.max(1, S.passo - 1), host = $('c-costi'), stretto = host.clientWidth < 520, tot = righe.map(x => x.t + x.g), min = Math.min(...tot), v = righe[tot.indexOf(min)], ord4 = [...tot].sort((a, b) => a - b), lim = Math.max(1e-6, ord4[Math.min(3, tot.length - 1)] * 1.25), nota = i => i === prec + 1 ? 'veniva dopo' : i === prec ? 'di nuovo lei' : '';
+    const N = righe.length, H = 36, p = plot(host, { h: N * H + 56, xd: [0, lim], yd: [N, 0], xt: tonde(0, lim, stretto ? 3 : 6), xf: v => it(v, lim < 0.06 ? 3 : 2), yt: [], xl: 'costo', m: { l: stretto ? 96 : 118, r: 58, t: 6 } }); let b = '';
+    righe.forEach((x, k) => {
+      const y = p.Y(k + 0.5), a = Math.min(lim, x.t), z = Math.min(lim, x.t + x.g), oltre = tot[k] > lim, w = q(p.X(a) - p.m.l), n = nota(x.i);
+      if (x.i === prova) b += '<rect class="band" x="0" y="' + q(y - H / 2 + 1) + '" width="' + p.w + '" height="' + (H - 2) + '" rx="6"/>';
+      b += (x === v ? '<circle class="dot" r="5.5" cx="9" cy="' + q(y - (n ? 6 : 0)) + '"/>' : '') + '<text class="riga' + (x === v ? ' vince' : '') + '" x="20" y="' + q(y - (n ? 6 : 0)) + '" dy="0.34em">unità ' + (x.i + 1) + '</text>' + (n ? '<text class="piccolo" x="20" y="' + q(y + 9) + '" dy="0.34em">' + n + '</text>' : '');
+      b += '<rect class="bar2" x="' + p.m.l + '" y="' + q(y - 7) + '" width="' + Math.max(1, w) + '" height="14"/>' + (z > a ? '<rect class="bgiu" x="' + q(p.X(a) + 2) + '" y="' + q(y - 7) + '" width="' + Math.max(1, q(p.X(z) - p.X(a) - 2)) + '" height="14"/>' : '');
+      b += '<text x="' + q(p.X(z) + 6) + '" y="' + q(y) + '" dy="0.34em">' + (oltre ? '› ' : '') + cs(tot[k]) + '</text>';
+    });
+    mount(host, p, b, righe.map((x, k) => ({ x: p.m.l, y: q(p.Y(k + 0.5)), v: 'unità ' + (x.i + 1) + ': ' + cs(tot[k]), s: 'scelta ' + cs(x.t) + ', giunta ' + cs(x.g), i: x.i })), 'I due costi per ogni unità candidata', 'xy');
+    $('t-costi').textContent = 'Chi suona al passo ' + (j + 1) + ', dopo l’unità ' + (prec + 1) + '?'; const pr = righe.find(x => x.t === Math.min(...righe.map(x => x.t)));
+    $('ora-5').textContent = 'Adesso, al passo ' + (j + 1) + (S.passo === 1 ? ' (il primo passo non ha una giunta)' : '') + ', prima suonava l’unità ' + (prec + 1) + '. ' + (v === pr ? 'Con peso ' + it(S.wg, 1) + ' vince la ' + (v.i + 1) + ', che è anche la più vicina al bersaglio.' : 'Guardando solo il bersaglio vincerebbe la ' + (pr.i + 1) + '; con peso ' + it(S.wg, 1) + ' vince la ' + (v.i + 1) + (v.i === prec + 1 ? ', che nel corpus veniva subito dopo' : v.i === prec ? ', cioè la stessa di prima' : '') + '.');
+    const A = K.U[prec], B = K.U[prova], n = Math.min(BORDO, A.n), z = new Float32Array(2 * n); z.set(src.subarray(A.d + A.n - n, A.d + A.n)); z.set(src.subarray(B.d, B.d + n), n); const m = Math.max(0.05, Suono.picco([z]) * 1.05), L = n / SR * 1000, T = SR / 1000;
+    const o = { h: 170, xd: [-L, L], yd: [-m, m], xt: [-20, -10, 0, 10, 20], xf: v => it(v, 0), yt: [0], yf: () => '0', xl: 'ms', yl: 'ampiezza', m: { l: 28 } }, w = new Float32Array(z);
+    const p1 = plot($('c-giu'), o), X = q(p1.X(0)); G.tela($('c-giu'), o, (c, p) => { for (const [da, a, col] of [[0, n, '--ref'], [n, 2 * n, '--series']]) { c.strokeStyle = G.col(col); c.lineWidth = 1.6; c.beginPath(); for (let i = da; i < a; i++) c.lineTo(p.X((i - n) / T), p.Y(w[i])); c.stroke(); } }, '<line class="taglio" x1="' + X + '" x2="' + X + '" y1="' + p1.m.t + '" y2="' + (p1.h - p1.m.b) + '" style="stroke-width:2"/><text class="mlab" x="' + (X - 8) + '" y="' + (p1.m.t + 10) + '" text-anchor="end">fine della ' + (prec + 1) + '</text><text class="mlab" x="' + (X + 8) + '" y="' + (p1.m.t + 10) + '">inizio della ' + (prova + 1) + '</text>', [], 'La giunta fra le due unità');
+    $('t-giu').textContent = 'La giunta fra la ' + (prec + 1) + ' e la ' + (prova + 1);
+    fillRead('read-g', [['centroide', Hz(A.cf) + ' → ' + Hz(B.ci)], ['livello', dB(A.lf) + ' → ' + dB(B.li)], ['costo di giunta, senza peso', cs(C.dC(K, A, B)) + (B.i === A.i + 1 ? ', già consecutive' : '')]]);
+  }
+  const lGiu = Suono.lettore($('l-giu'), { nome: 'giunta', rendi: () => { const v = C.concatena(src, K, [prec, prova]), P = v.length + Math.round(0.25 * SR), o = new Float32Array(4 * P); for (let k = 0; k < 4; k++) o.set(v, k * P); return Suono.rifinisci([o]); } });
+  $('c-costi').addEventListener('click', e => { const i = sotto($('c-costi'), e); if (i === null) return; prova = i; disegnaGiunta(); lGiu.ferma(); lGiu.sporca(); lGiu.suona(0); });
+
+  /* ---- 6: la selezione ---- */
+  let conf = [];
+  function misura(s) { const c = C.costo(K, ber, s, S.wc, S.wl, 1), n = Math.max(1, s.length - 1); let nat = 0; s.forEach((u, j) => { if (j && u === s[j - 1] + 1) nat++; }); return { t: c.bersaglio / s.length, g: c.giunte / n, tot: (c.bersaglio + S.wg * c.giunte) / s.length, nat, n, div: new Set(s).size }; }
+  function scegli() { bersaglio(); loc = C.locale(K, ber, S.wc, S.wl, 0); const A = S.div ? C.locale(K, ber, S.wc, S.wl, Math.min(S.div, K.U.length - 1)) : loc, B = C.viterbi(K, ber, S.wc, S.wl, S.wg, K.U.length > 400 ? 100 : 0); sel = S.alg === 'loc' ? A : B; conf = [['locale', 'loc', misura(A)], ['globale', 'glo', misura(B)]]; calcolaGiunta(); }
+  const usate = (p, s) => [...new Set(s)].map(i => cerchio(p, K.U[i], 'usa', 4.5)).join('');
+  function disegnaSel() {
+    $('box-div').hidden = S.alg !== 'loc'; const p = plot($('c-sel'), assi(360)); mount($('c-sel'), p, fondo(p) + poly('salto', sel.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + linea0(p) + usate(p, sel), [], 'Bersaglio e unità scelte', 'xy'); linea('c-lin', sel, i => i, K.U.length, 'posizione nel corpus', i => 'unità ' + (i + 1), true);
+    const tb = $('t-conf').tBodies[0]; tb.textContent = ''; for (const [nome, k, m] of conf) { const r = tb.insertRow(); if (k === S.alg) r.className = 'scelta'; [nome, cs(m.t), cs(m.g), cs(m.tot), m.nat + ' su ' + m.n, m.div + ' in ' + S.nt + ' passi'].forEach((s, i) => { const d = r.insertCell(); d.textContent = s; if (i) d.className = 'num'; }); }
+    const [a, b] = conf.map(x => x[2]); $('ora-6').textContent = 'Adesso suona la scelta ' + (S.alg === 'loc' ? 'locale' : 'globale') + '. ' + (S.wg === 0 ? 'Il peso della giunta è zero, quindi le due scelte guardano la stessa cosa: solo il bersaglio.' : a.tot - b.tot < 5e-4 ? 'Con questi pesi le due scelte costano uguale.' : 'Il totale per passo è ' + cs(a.tot) + ' con la locale e ' + cs(b.tot) + ' con la globale: la globale ' + (b.t > a.t ? 'si allontana un po’ dal bersaglio e guadagna sulle giunte.' : 'costa meno anche rispetto al bersaglio, perché la locale non può ripetersi.'));
+  }
+  function linea(id, s, f, N, yl, eti, nat) {
+    const p = plot($(id), { h: 190, xd: [0, s.length], yd: [0, N], xt: tacche(0, s.length, 4), xf: v => Math.round(v), yt: [0, N / 2, N], yf: v => Math.round(v), xl: 'passo', yl }), w = (p.w - p.m.l - p.m.r) / s.length, X = j => q(p.X(j + 0.5)), Y = u => q(p.Y(f(u) + 0.5));
+    mount($(id), p, s.map((u, j) => '<rect class="bar" x="' + q(p.X(j)) + '" y="' + q(Y(u) - 2) + '" width="' + q(Math.max(2, w - 0.5)) + '" height="4" rx="1.5"/>').join('') + (nat ? s.map((u, j) => j && u === s[j - 1] + 1 ? '<line class="legame" style="stroke-width:3" x1="' + q(p.X(j) - w * 0.45) + '" x2="' + q(p.X(j) + w * 0.45) + '" y1="' + (Y(u) + 6) + '" y2="' + (Y(u) + 6) + '"/>' : '').join('') : ''), s.map((u, j) => ({ x: X(j), y: Y(u), v: eti(u), s: 'passo ' + (j + 1) + ' · ' + Hz(K.U[u].c) + ' · ' + dB(K.U[u].l) })), yl);
+  }
+  const segui = (s, piano, tempo) => t => { const j = passo(t, s()); G.cursore($(tempo), j === null ? null : j + 0.5); if (j === null) G.cursore($(piano), null); else G.cursore($(piano), K.U[s()[j]].c, K.U[s()[j]].l); };
+  const lSel = Suono.lettore($('l-sel'), { nome: 'concatenativa', rendi: () => Suono.rifinisci([C.concatena(src, K, sel)]), tempo: segui(() => sel, 'c-sel', 'c-lin') });
+  function disegnaScelta() { disegnaBer(); disegnaGiunta(); disegnaSel(); }
+  disegnabile($('c-ber'), (p, a) => { let b = 0, d = Infinity; ber.forEach((t, j) => { const v = Math.hypot(p.X(t.c) - a[0], p.Y(t.l) - a[1]); if (v < d) { d = v; b = j; } }); S.passo = b + 1; agg(); cambia(['passo']); }); disegnabile($('c-sel'));
+
+  /* ---- 7: la mappa ---- */
+  let cao = [], via = null, x1 = 0;
   function caos() {
-    const N = K.U.length; via = null; if (S.modo === 'log') cao = M.orbita(M.logistica, 0.3, S.r, NC, 300).map(x => ord[Math.min(N - 1, Math.floor(N * x))]);
+    const N = K.U.length; via = null; if (S.modo === 'log') { const o = M.orbita(M.logistica, 0.3, S.r, NC, 300); x1 = o[0]; cao = o.map(x => ord[Math.min(N - 1, Math.floor(N * x))]); }
     else { let s = S.modo === 'hen' ? [0.1, 0.1] : [0.3, 0.3]; if (S.modo === 'hen') for (let i = 0; i < 300; i++) s = M.henon(s, S.A, 0.3); via = []; for (let i = 0; i < NC; i++) { s = S.modo === 'hen' ? M.henon(s, S.A, 0.3) : M.standard(s, S.K); const u = S.modo === 'hen' ? [(s[0] + 1.3) / 2.6, (s[1] + 0.39) / 0.78] : [s[1] / PI2, s[0] / PI2]; via.push({ c: K.rc[0] + (K.rc[1] - K.rc[0]) * u[0], l: K.rl[0] + (K.rl[1] - K.rl[0]) * u[1] }); } cao = C.locale(K, via, 1, 1, 0); }
     if (S.mis === 'caso') { const rn = Suono.caso(5); for (let i = cao.length - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [cao[i], cao[j]] = [cao[j], cao[i]]; } }
   }
   const posto = () => { const o = new Int32Array(ord.length); ord.forEach((u, k) => { o[u] = k; }); return o; };
   function disegnaCao() {
-    document.querySelectorAll('[data-m]').forEach(e => { e.hidden = e.dataset.m !== S.modo; }); const p = plot($('c-cao'), assi(340)); mount($('c-cao'), p, fondo(p) + poly('salto', cao.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + (via && S.mis === 'mappa' ? via.map(v => '<circle r="2" cx="' + q(p.X(v.c)) + '" cy="' + q(p.Y(v.l)) + '" style="fill:var(--series2)"/>').join('') : '') + usate(p, cao), [], 'Unità scelte dalla mappa', 'xy');
-    const P = posto(); $('s-tem').textContent = 'In verticale il posto nel dizionario, dalla più scura (in basso) alla più brillante.' + (via ? ' I puntini arancio nel grafico sopra sono i valori della mappa.' : ''); linea('c-tem', cao, u => P[u], K.U.length, 'posto nel dizionario', u => 'posto ' + (P[u] + 1) + ' di ' + K.U.length);
-    let sa = 0; cao.forEach((u, j) => { if (j) sa += Math.abs(P[u] - P[cao[j - 1]]) / K.U.length; }); const nd = new Set(cao).size, cont = {}; cao.forEach(u => { cont[u] = (cont[u] || 0) + 1; });
-    fillRead('read-c', [['unità diverse', nd + ' in ' + NC + ' passi'], ['mai scelte', K.U.length - nd + ' su ' + K.U.length], ['la più usata', Math.max(...Object.values(cont)) + ' volte'], ['salto medio nel dizionario', it(sa / (NC - 1) * 100, 0) + '% della lunghezza']]);
-    $('yaml').textContent = S.modo !== 'log' ? '# Il modo «traiettoria» cerca l’unità più vicina in due dimensioni:\n# in PGE servirebbe una ricerca nei descrittori, che oggi non c’è.' : ['sample: dizionario-ordinato.wav', 'duration: ' + +(NC * K.U[0].n / SR).toFixed(3), 'maps:', '  m1: {type: logistic, r: ' + S.r + '}', 'grain:', '  duration: ' + +(K.U[0].n / SR).toFixed(4), '  iot: ' + +(K.U[0].n / SR).toFixed(4), 'pointer:', '  position: (floor(' + K.U.length + '*m1)/' + K.U.length + ')'].join('\n');
+    document.querySelectorAll('[data-m]').forEach(e => { e.hidden = e.dataset.m !== S.modo; }); const N = K.U.length, P = posto(), vede = via && S.mis === 'mappa', p = plot($('c-cao'), assi(340)); $('leg-via-t').hidden = $('leg-via-d').hidden = !vede;
+    mount($('c-cao'), p, fondo(p) + poly('salto', cao.map(i => [p.X(K.U[i].c), p.Y(K.U[i].l)])) + usate(p, cao) + (vede ? via.map(v => '<circle r="2.4" cx="' + q(p.X(v.c)) + '" cy="' + q(p.Y(v.l)) + '" style="fill:var(--series2)"/>').join('') : ''), [], 'Unità scelte dalla mappa', 'xy'); linea('c-tem', cao, u => P[u], N, 'posto nel dizionario', u => 'posto ' + (P[u] + 1) + ' di ' + N);
+    let sa = 0; cao.forEach((u, j) => { if (j) sa += Math.abs(P[u] - P[cao[j - 1]]) / N; }); const nd = new Set(cao).size, cont = {}; cao.forEach(u => { cont[u] = (cont[u] || 0) + 1; });
+    $('ora-7').textContent = 'Adesso ' + (S.mis === 'caso' ? 'l’ordine è sorteggiato: ' : S.modo === 'log' ? 'il primo valore della mappa è ' + it(x1, 3) + ', che per ' + N + ' fa ' + it(x1 * N, 1) + ': suona il posto ' + (P[cao[0]] + 1) + '. In tutto ' : 'la prima richiesta è ' + Hz(via[0].c) + ' e ' + dB(via[0].l) + ', e la più vicina è l’unità ' + (cao[0] + 1) + ' (' + Hz(K.U[cao[0]].c) + ', ' + dB(K.U[cao[0]].l) + '). In tutto ') + 'in ' + NC + ' passi suonano ' + nd + ' unità diverse su ' + N + '.';
+    fillRead('read-c', [['mai scelte', N - nd + ' su ' + N], ['la più usata', Math.max(...Object.values(cont)) + ' volte'], ['salto medio nel dizionario', it(sa / (NC - 1) * 100, 0) + '% della lunghezza']].concat(vede ? [['costo di scelta medio', cs(C.costo(K, via, cao, 1, 1, 0).bersaglio / NC)]] : []));
+    const d = +(K.U[0].n / SR).toFixed(4); $('yaml').textContent = S.modo !== 'log' ? '# Il modo «piano» cerca l’unità più vicina con due descrittori:\n# in PGE questa ricerca non c’è. Scegli «logistica (indice)» in alto.' : ['streams:', '  - stream_id: dizionario', '    sample: dizionario-ordinato.wav', '    duration: ' + +(NC * K.U[0].n / SR).toFixed(3), '    maps:', '      m1: {type: logistic, r: ' + S.r + '}', '    grain:', '      duration: ' + d, '      iot: ' + d, '      envelope: rectangle', '    pointer:', '      position: (floor(' + N + '*m1)/' + N + ')'].join('\n');
   }
-  const l3 = Suono.lettore($('l-cao'), { nome: 'dizionario-caotico', rendi: () => Suono.rifinisci([C.concatena(src, K, cao)]), tempo: t => { const j = passo(t, cao); G.cursore($('c-tem'), j === null ? null : j + 0.5); if (j === null) G.cursore($('c-cao'), null); else G.cursore($('c-cao'), K.U[cao[j]].c, K.U[cao[j]].l); } });
+  const lCao = Suono.lettore($('l-cao'), { nome: 'dizionario-caotico', rendi: () => Suono.rifinisci([C.concatena(src, K, cao)]), tempo: segui(() => cao, 'c-cao', 'c-tem') });
   $('salva').addEventListener('click', () => { const n = K.U[0].n, o = new Float32Array(ord.length * n), X = Math.min(110, n >> 3); ord.forEach((u, k) => { for (let i = 0; i < n; i++) o[k * n + i] = src[K.U[u].d + i] * Math.min(1, i / X, (n - 1 - i) / X); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Suono.wav([o])], { type: 'audio/wav' })); a.download = 'dizionario-ordinato.wav'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+
+  /* la barra resta alta uguale in tutte le sezioni: se si accorciasse cambiando sezione, il confine si sposterebbe e la barra tremerebbe */
+  function pari() {
+    const w = document.querySelector('.rbar > .wrap'), com = [...document.querySelectorAll('[data-comando]')], prima = com.map(c => c.classList.contains('spento')), div = $('box-div').hidden; let m = 0; w.style.minHeight = ''; $('box-div').hidden = false;
+    for (const s of document.querySelectorAll('main > section')) { const usa = s.dataset.usa.split(' '); com.forEach(c => c.classList.toggle('spento', !usa.includes(c.dataset.comando))); m = Math.max(m, w.offsetHeight); }
+    com.forEach((c, i) => c.classList.toggle('spento', prima[i])); $('box-div').hidden = div; w.style.minHeight = m + 'px';
+  }
+  document.querySelector('.piu').addEventListener('click', () => setTimeout(pari, 0));
   /* ---- regia ---- */
-  function sorgente(b, m) { src = b; mio = m; una = 0; tr = null; $('finto').hidden = !m; tuttoNuovo(); }
-  function tuttoNuovo() { analizza(); una = Math.min(una, K.U.length - 1); scegli(); caos(); disegnaCor(); disegnaSel(); disegnaCao(); l1.sporca(); l2.sporca(); l3.sporca(); }
-  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); if (b.length < SR) { $('t-cor').textContent = 'Serve almeno un secondo di suono.'; return; } Suono.rifinisci([b]); S.uni = Math.min(S.uni, b.length / SR * 100); agg(); sorgente(b, true); } catch (x) { $('t-cor').textContent = 'Questo file non si riesce a leggere come audio.'; } });
-  $('finto').addEventListener('click', () => { $('file').value = ''; S.uni = 100; agg(); sorgente(C.finto().b, false); });
-  const rU = G.ritardato(tuttoNuovo, 150), rS = G.ritardato(() => { scegli(); disegnaSel(); l2.sporca(); }, 60);
-  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('uni')) { rU(); return; } if (ha('alg', 'wc', 'wl', 'wg', 'div', 'nt')) rS(); if (ha('modo', 'r', 'A', 'K', 'mis')) { caos(); disegnaCao(); l3.sporca(); } }
-  const agg = G.lega(S, cambia); analizza(); scegli(); caos(); const tutto = () => { disegnaCor(); disegnaSel(); disegnaCao(); }; tutto(); G.osserva(tutto);
+  const lettori = [lUna, lFila, lGiu, lSel, lCao], tutto = () => { disegnaUna(); disegnaScelta(); disegnaCao(); };
+  function tuttoNuovo() { const t = K ? K.U[S.una - 1].d : 0; analizza(); S.una = Math.max(1, Math.min(K.U.length, Math.floor(t / K.U[0].n + 1e-6) + 1)); scegli(); caos(); agg(); chiE(); tutto(); lettori.forEach(l => l.sporca()); }
+  function sorgente(b, m) { src = b; mio = m; K = null; S.una = 1; tr = null; $('finto').hidden = !m; pari(); tuttoNuovo(); }
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const dillo = t => { $('t-cor').textContent = t; $('unita').scrollIntoView(); }; try { const b = await Suono.apri(f); if (b.length < SR) { dillo('Serve almeno un secondo di suono.'); return; } Suono.rifinisci([b]); S.uni = Math.min(S.uni, b.length / SR * 100); sorgente(b, true); } catch (x) { dillo('Questo file non si riesce a leggere come audio.'); } });
+  $('finto').addEventListener('click', () => { $('file').value = ''; S.uni = 100; sorgente(C.finto().b, false); });
+  const rU = G.ritardato(tuttoNuovo, 150), rS = G.ritardato(() => { scegli(); disegnaScelta(); lSel.sporca(); lGiu.sporca(); }, 60);
+  function cambia(k) {
+    const ha = (...a) => k.some(x => a.includes(x)); if (ha('uni')) { rU(); return; }
+    if (ha('una')) { disegnaUna(); lUna.sporca(); lFila.sporca(); }
+    if (ha('alg', 'wc', 'wl', 'wg', 'div', 'nt')) rS(); else if (ha('passo')) { calcolaGiunta(); disegnaBer(); disegnaGiunta(); lGiu.sporca(); }
+    if (ha('modo', 'r', 'A', 'K', 'mis')) { caos(); disegnaCao(); lCao.sporca(); }
+  }
+  let agg = () => {}; analizza(); scegli(); caos(); agg = G.lega(S, cambia); chiE(); tutto(); G.sezioni(); pari(); document.fonts.ready.then(pari); G.osserva(() => { tutto(); pari(); });
 })();
 </script>
 </body>

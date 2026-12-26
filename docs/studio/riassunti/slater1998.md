@@ -146,7 +146,7 @@ L'ho provata su `main` di PGE (commit `ace4ce8`) con 100 unità da 0,32 s, un gr
 | 0,3 | −0,05 | 51, 82, 96, 22, 61, 1, 11, 51 | 10 |
 | 0,5 | 0,67 | 33, 74, 37, 99, 58, 20, 80, 39 | 96 |
 
-È un comportamento che la logistica non ha. A `r` basso la mappa **scorre** il dizionario a passi quasi regolari e lo visita quasi tutto; a 0,3 si blocca su un ciclo di dieci unità; a 0,5 salta. Con la logistica all'ordine corrispondono poche unità. Ho controllato le posizioni dei grani, non ho ascoltato il risultato.
+È un comportamento che la logistica non ha. A `r` basso la mappa **scorre** il dizionario a passi quasi regolari e lo visita quasi tutto; a 0,3 si blocca su un ciclo di sette valori; a 0,5 salta. Con la logistica all'ordine corrispondono poche unità. Ho controllato le posizioni dei grani, non ho ascoltato il risultato.
 
 **La sezione di Poincaré per scegliere unità.** Il suono di un sistema caotico può pilotare la scelta dei grani che gli si sovrappongono: a ogni passaggio per zero un valore, a ogni valore un'unità. In [Bidlack](bidlack1992.md) la stessa idea serve a ricavare note da Hénon-Heiles.
 

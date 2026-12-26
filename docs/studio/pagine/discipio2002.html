@@ -6,129 +6,405 @@
 <title>Di Scipio 2002: la dinamica dentro la sintesi</title>
 <link rel="stylesheet" href="../comune/stile.css">
 <style>
-#c-con { touch-action: none; cursor: crosshair; } #c-con svg .ph { display: none; } #c-con svg .via { fill: none; stroke: var(--series2); stroke-width: 2.5; stroke-linejoin: round; }
+#c-orb { touch-action: none; cursor: crosshair; } #c-orb svg .ph { display: none; }
+svg .via, svg .alone { fill: none; stroke: var(--series); stroke-width: 2.5; stroke-linejoin: round; }
+svg .alone { stroke: #fff; stroke-width: 6; }
+svg .taglio { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .sotto { stroke-width: 6; opacity: .75; }
 #c-man { cursor: pointer; }
+.k-grigi { width: 34px; height: 11px; border-radius: 2px; border: 1px solid var(--axis); background: linear-gradient(90deg, #000 33%, #808080 33% 66%, #fff 66%); }
+.k-taglio { width: 18px; height: 0; border-top: 2px dashed var(--ink); }
+.k-anello { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.riepilogo td { white-space: normal; vertical-align: top; }
+.rbar .lettore { flex: 1 1 100%; padding: 0; } .rbar .lettore .btn { padding-block: 3px; }
+.controls.altri { gap: 5px 16px; } .controls.altri input[type=range] { width: 72px; } .controls.altri select { padding-block: 2px; }
+@media (min-width: 721px) { .controls.altri { min-height: 64px; align-content: flex-start; } }   /* sempre due righe: la barra non cambia altezza fra una sezione e l'altra */
+@media (max-width: 720px) { .rbar .lettore .chk, .rbar .lettore .wav { display: none; } .rbar .lettore { flex: 1 1 200px; min-width: 0; } .rbar .lettore output { min-width: 9ch; } .controls.altri select { max-width: 60vw; } }
 </style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/discipio2002.md</code> · prima: <a href="discipio1999.html">1999</a>, <a href="discipio2001.html">2001</a></p>
   <h1>La dinamica dentro la sintesi</h1>
-  <p class="lede">Terzo scritto di Di Scipio sulla sintesi per iterazione funzionale. La formula è la stessa; qui la domanda è un'altra. Che cosa sente l'orecchio quando il meccanismo che produce il suono ha una vita propria, e che cosa cambia rispetto alla sintesi granulare?</p>
+  <p class="lede">Si calcola ogni campione del suono applicando più volte la stessa funzione. Ne escono tessiture che ricordano pioggia, tuoni, fuoco. Di Scipio si chiede perché proprio quelle, e risponde guardando il meccanismo che le produce: ha una dinamica sua, e l'orecchio la sente. Alla sintesi granulare, da sola, quella dinamica manca. La pagina arriva fin lì partendo da un campione.</p>
+  <ol class="filo">
+    <li><a href="#campione">Un campione, <i>n</i> conti</a>: da dove viene un numero del segnale.</li>
+    <li><a href="#terreno">Il terreno</a>: tutti i risultati possibili in un disegno solo.</li>
+    <li><a href="#orbita">Dall'orbita al suono</a>: una linea disegnata a mano sul terreno diventa un segnale.</li>
+    <li><a href="#filtro">Il filtro, la pioggia, il tuono</a>: che cosa si riconosce in quel segnale.</li>
+    <li><a href="#rumore">Stesso spettro, altro suono</a>: perché non basta dire che è rumore filtrato.</li>
+    <li><a href="#manopola">La stessa manopola, due risposte</a>: il prezzo di una dinamica interna.</li>
+    <li><a href="#granulare">Che cosa manca alla sintesi granulare</a>: dove può stare la dinamica quando l'operazione è una somma.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e il posto di PGE.</li>
+  </ol>
   <p class="fonte">Agostino Di Scipio, «The Synthesis of Environmental Sound Textures by Iterated Nonlinear Functions, and its Ecological Relevance to Perceptual Modeling», <i>Journal of New Music Research</i> 31(2), 2002, pp. 109-117.</p>
 </header>
-<div class="rbar"><div class="wrap rbar-in"><div id="lett" style="flex:1 1 100%"></div></div></div>
-<main class="wrap">
-<section>
-  <h2>1. Un terreno, e l'orbita disegnata a mano</h2>
+
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div id="lett" data-comando="suono"></div>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Comandi</button>
+  </div>
+  <div class="controls altri" id="altri">
+    <div class="ctl" data-comando="fun"><label class="lab" for="fun">funzione</label><select id="fun" data-k="fun"><option value="seno">seno</option><option value="log">logistica</option></select></div>
+    <div class="ctl" data-comando="n"><label class="lab" for="n">iterazioni n</label><input type="range" id="n" data-k="n" min="1" max="12" step="1"><output style="min-width:2ch"></output></div>
+    <div class="ctl" data-comando="zona"><label class="lab" for="zona">zona</label><select id="zona" data-k="zona"><option value="larga">x₀ 0-1, r 2-4</option><option value="stretta">x₀ 0,2-0,4, r stretto</option><option value="caos">x₀ 0-1, r 3,8-4</option></select></div>
+    <div class="ctl solo-qui" data-comando="x0"><label class="lab" for="x0">x₀</label><input type="range" id="x0" data-k="x0" data-d="2" min="0" max="1" step="0.01"><output></output></div>
+    <div class="ctl solo-qui" data-comando="r"><label class="lab" for="r">r</label><input type="range" id="r" data-k="r" data-d="2" min="2" max="4" step="0.01"><output></output></div>
+    <div class="ctl solo-qui" data-comando="liv"><label class="lab" for="liv">toni di grigio</label><input type="range" id="liv" data-k="liv" min="2" max="24" step="1"><output style="min-width:2ch"></output></div>
+    <div class="ctl solo-qui" data-comando="orbita"><label class="lab" for="giri">giri al secondo</label><input type="range" id="giri" data-k="giri" data-log="0.1,300" data-d="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="orbita"><label class="lab" for="der">deriva</label><input type="range" id="der" data-k="der" data-u="%" min="0" max="100" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="orbita"><label class="lab" for="jit">rumore</label><input type="range" id="jit" data-k="jit" data-log="0.000001,0.1" data-d="5"><output id="o-jit"></output></div>
+    <label class="chk solo-qui" data-comando="orbita"><input type="checkbox" data-k="pa"> passa-alto</label>
+    <div class="ctl solo-qui f" data-comando="orbita"><label class="lab" for="fa">da</label><input type="range" id="fa" data-k="fa" data-log="5,8000" data-u=" Hz"><output></output></div>
+    <div class="ctl solo-qui f" data-comando="orbita"><label class="lab" for="fb">a</label><input type="range" id="fb" data-k="fb" data-log="5,8000" data-u=" Hz"><output></output></div>
+  </div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="campione" data-usa="fun n x0 r">
+  <h2>Un campione, n conti</h2>
+  <p>Un suono digitale è una fila di numeri, i <strong>campioni</strong>: in questa pagina 44 100 al secondo, ognuno fra −1 e 1. Il modo più comune di produrne uno è leggerlo in una tabella o in un file. Qui si calcola: si prende un numero di partenza <i>x</i>₀, gli si applica una funzione, si riapplica la funzione al risultato, <i>n</i> volte. L'ultimo numero è il campione.</p>
   <p class="formula" id="formula"></p>
-  <p>L'articolo mostra lo stesso terreno in due modi: come rilievo e come curve di livello a pochi toni di grigio. Il secondo, dice, potrebbe essere preferibile perché riduce i dati a quello che conta. <strong>Disegna un'orbita sulle curve di livello</strong> trascinando: il suono è l'altezza del terreno lungo la linea, percorsa tante volte al secondo.</p>
+  <div class="card"><div class="duo">
+    <div><h3>I conti, con i valori della barra</h3><div class="tablebox"><table id="conto"><thead><tr><th>giro</th><th>conto</th><th>esce</th></tr></thead><tbody></tbody></table></div></div>
+    <div><h3>Il risultato per ogni partenza</h3><div class="chart" id="c-tag" tabindex="0"></div></div>
+  </div>
+  <dl class="leggi">
+    <dt>in orizzontale</dt><dd>il numero di partenza <i>x</i>₀, da 0 a 1.</dd>
+    <dt>in verticale</dt><dd>che cosa esce dopo <i>n</i> conti: il valore del campione.</dd>
+    <dt><i class="k-ser"></i>curva blu</dt><dd>il risultato per tutte le partenze, con <i>r</i> ferma.</dd>
+    <dt><i class="k-anello"></i>cerchio</dt><dd>la partenza scelta nella barra. È l'ultima riga della tabella.</dd>
+  </dl>
+  <p class="adesso" id="ora-1"></p></div>
+  <p>I comandi del conto sono tre, e stanno nella barra in alto. Di Scipio li descrive così (pp. 111-112).</p>
+  <dl class="leggi">
+    <dt>r</dt><dd>quanto si amplifica <i>x</i> prima di prenderne il seno. Decide il tipo di onda: curve lisce sotto 3,14, oscillazioni intricate a 4.</dd>
+    <dt>x₀</dt><dd>decide i valori effettivi. Due partenze vicine danno segnali che all'inizio si sovrappongono e poi si allontanano.</dd>
+    <dt>n</dt><dd>quante volte si ripete il conto. Più iterazioni, più gobbe nella curva, quindi più frequenze acute. Con <i>n</i> = 9 di solito il suono è già un rumore denso.</dd>
+  </dl>
+  <p>La funzione non è nell'elenco: per Di Scipio cambiarla vuol dire passare a un altro sistema. Nella barra c'è anche la logistica, che l'articolo cita come alternativa.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con <i>r</i> = 3,2 aumenta le iterazioni: la curva cambia direzione 1 volta, poi 16, poi 159. <button class="chip" type="button" data-set='{"fun":"seno","n":1,"r":3.2,"x0":0.3}'>n = 1</button><button class="chip" type="button" data-set='{"fun":"seno","n":4,"r":3.2,"x0":0.3}'>n = 4</button><button class="chip" type="button" data-set='{"fun":"seno","n":7,"r":3.2,"x0":0.3}'>n = 7</button></li>
+    <li>Con <i>n</i> = 7 sposta la partenza da 0,30 a 0,31: il campione passa da −0,979 a −0,748. <button class="chip" type="button" data-set='{"fun":"seno","n":7,"r":3.2,"x0":0.31}'>x₀ = 0,31</button></li>
+  </ol></div>
+</section>
+
+<section id="terreno" data-usa="fun n zona x0 r liv">
+  <h2>Il terreno</h2>
+  <p>La curva blu vale per una <i>r</i> sola. Se la si ridisegna per ogni <i>r</i> e si mettono le curve una dietro l'altra, si ottiene una superficie: a ogni coppia (<i>x</i>₀, <i>r</i>) corrisponde un'altezza, cioè un campione. Di Scipio la mostra in due modi, e sono i due disegni qui sotto. I numeri sono gli stessi.</p>
   <div class="chips">
-    <button class="chip" type="button" data-set='{"fun":"seno","n":4,"zona":"stretta"}'>figura 1a</button><button class="chip" type="button" data-set='{"fun":"seno","n":6,"zona":"stretta"}'>figura 1b</button><button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga"}'>figura 3</button><button class="chip" type="button" data-set='{"fun":"seno","n":10,"zona":"larga"}'>n = 10</button><button class="chip" type="button" data-set='{"fun":"log","n":7,"zona":"larga"}'>con la logistica</button>
+    <button class="chip" type="button" data-set='{"fun":"seno","n":4,"zona":"stretta","r":3.2,"x0":0.3}'>figure 1a e 2a</button><button class="chip" type="button" data-set='{"fun":"seno","n":6,"zona":"stretta","r":3.2,"x0":0.3}'>figure 1b e 2b</button><button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga"}'>figura 3</button><button class="chip" type="button" data-set='{"fun":"seno","n":10,"zona":"larga"}'>n = 10</button><button class="chip" type="button" data-set='{"fun":"log","n":7,"zona":"larga"}'>con la logistica</button>
   </div>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="fun">funzione</label><select id="fun" data-k="fun"><option value="seno">seno</option><option value="log">logistica</option></select></div>
-    <div class="ctl"><label class="lab" for="n">iterazioni n</label><input type="range" id="n" data-k="n" min="1" max="12" step="1"><output></output></div>
-    <div class="ctl"><label class="lab" for="liv">toni di grigio</label><input type="range" id="liv" data-k="liv" min="2" max="24" step="1"><output></output></div>
-  </div>
-  <div class="card"><div class="duo"><div><h3>Rilievo</h3><div class="chart" id="c-ril"></div></div><div><h3>Curve di livello</h3><div class="chart" id="c-con"></div></div></div>
-    <div class="controls">
-      <div class="ctl"><label class="lab" for="giri">giri al secondo</label><input type="range" id="giri" data-k="giri" data-log="0.1,300" data-d="1"><output></output></div>
-      <div class="ctl"><label class="lab" for="der">deriva</label><input type="range" id="der" data-k="der" data-u="%" min="0" max="100" step="1"><output></output></div>
-      <div class="ctl"><label class="lab" for="jit">rumore nell'iterazione</label><input type="range" id="jit" data-k="jit" data-log="0.000001,0.1" data-d="6"><output></output></div>
-    </div>
-    <div class="controls">
-      <label class="chk"><input type="checkbox" data-k="pa"> passa-alto del secondo ordine</label>
-      <div class="ctl f"><label class="lab" for="fa">taglio all'inizio</label><input type="range" id="fa" data-k="fa" data-log="5,8000" data-u=" Hz"><output></output></div>
-      <div class="ctl f"><label class="lab" for="fb">alla fine</label><input type="range" id="fb" data-k="fb" data-log="5,8000" data-u=" Hz"><output></output></div>
-    </div>
-    <h3>Il suono</h3><div class="chart" id="c-spe"></div><dl class="read" id="read-o"></dl></div>
-  <p class="note">La «deriva» sposta lentamente l'orbita, che così non si richiude mai. A zero l'orbita è chiusa e il suono è periodico: ritmo se i giri sono pochi, altezza se sono tanti. Di Scipio chiama questo caso un artificio dei controlli, e tutto il resto turbolenza. Il «rumore nell'iterazione» aggiunge a ogni passo un numero a caso, come suggerisce l'articolo; con il cursore tutto a sinistra è spento.</p>
+  <div class="card"><div class="duo"><div><h3>Come rilievo</h3><div class="chart" id="c-ril"></div></div><div><h3>Visto dall'alto, a toni di grigio</h3><div class="chart" id="c-con"></div></div></div>
+    <dl class="leggi">
+      <dt>rilievo</dt><dd>ogni linea è una curva come quella della sezione 1, con la sua <i>r</i>: la più bassa davanti, la più alta in fondo.</dd>
+      <dt>dall'alto</dt><dd>in orizzontale <i>x</i>₀, in verticale <i>r</i>. Il grigio è l'altezza.</dd>
+      <dt><i class="k-grigi"></i>grigi</dt><dd>nero è −1, bianco è 1. In mezzo l'altezza è arrotondata a pochi gradini, tanti quanti sono i «toni di grigio» nella barra.</dd>
+      <dt><i class="k-ser"></i>linea blu</dt><dd>la <i>r</i> scelta in alto: nei due disegni è la curva della sezione 1. Nel rilievo è disegnata sopra le altre, perché si veda. Il cerchio è la partenza <i>x</i>₀.</dd>
+    </dl>
+    <p class="adesso" id="ora-2"></p></div>
+  <p>Quale disegno mettere in uno strumento? Di Scipio non decide, ma in linea di principio preferisce il secondo: riduce i dati a quelli che contano per l'orecchio, e con molte iterazioni è più facile seguirvi i dettagli (p. 111). Prova <i>n</i> = 10. Il rilievo diventa un groviglio, dall'alto si distinguono ancora zone calme in basso e zone fitte in alto.</p>
 </section>
-<section>
-  <h2>2. Non è rumore filtrato</h2>
-  <p>Un rumore bianco o colorato cambia troppo in fretta per l'orecchio, e suona come una cosa ferma. I suoni della sintesi per iterazione hanno fluttuazioni d'ampiezza proprie, da un decimo di secondo a diversi secondi. Il confronto qui sotto è severo: il secondo suono ha <strong>esattamente lo stesso spettro</strong> del primo, con le fasi sorteggiate. Le frequenze sono le stesse; si perde solo come stanno insieme nel tempo.</p>
-  <div class="card"><div class="key"><span><i class="k-ser"></i>sintesi per iterazione</span><span><i class="k-ser2"></i>stesso spettro, fasi a caso</span></div><h3>Il livello nel tempo</h3><div class="chart" id="c-liv" tabindex="0"></div>
-    <div class="duo"><div><h3>Sintesi per iterazione</h3><div id="l-a"></div></div><div><h3>Stesso spettro, fasi a caso</h3><div id="l-b"></div></div></div><dl class="read" id="read-l"></dl></div>
-  <p class="note">È una prova utile anche per altri suoni caotici: se le due versioni si equivalgono all'orecchio, la dinamica non sta aggiungendo niente che uno spettro non dica già.</p>
+
+<section id="orbita" data-usa="suono fun n zona orbita">
+  <h2>Dall'orbita al suono</h2>
+  <p>Un punto del terreno è un campione. Per averne 44 100 al secondo bisogna muoversi, cioè cambiare <i>x</i>₀ e <i>r</i> a ogni campione. La linea che si percorre si chiama <strong>orbita</strong>, e il suono è l'altezza del terreno sotto i piedi mentre si cammina. Una sintesi fatta così si chiama <i>wave terrain</i>, terreno d'onda, ed è una delle tre realizzazioni che l'articolo descrive (p. 112).</p>
+  <p><strong>Disegna la tua orbita sul terreno qui sotto</strong>, trascinando. Quando lasci, la linea si chiude da sola; premi Ascolta nella barra.</p>
+  <div class="chips"><button class="chip" type="button" data-orb="partenza">orbita di partenza</button><button class="chip" type="button" data-orb="piccola">una molto piccola</button></div>
+  <div class="card"><div class="duo"><div><h3>L'orbita, da disegnare</h3><div class="chart" id="c-orb"></div></div><div><h3>L'altezza lungo un giro</h3><div class="chart" id="c-giro" tabindex="0"></div></div></div>
+    <dl class="leggi">
+      <dt>a sinistra</dt><dd>il terreno della sezione 2 visto dall'alto. La linea blu è l'orbita, il cerchio il punto da cui comincia il giro.</dd>
+      <dt>a destra</dt><dd>in orizzontale quanto giro si è fatto, in verticale l'altezza incontrata. È la forma d'onda.</dd>
+      <dt><i class="k-ser"></i>linea piena</dt><dd>il primo giro.</dd>
+      <dt><i class="k-ser" style="opacity:.4"></i>linea chiara</dt><dd>un giro a metà del suono. Se coincide con il primo, il suono si ripete.</dd>
+    </dl>
+    <p class="adesso" id="ora-3"></p>
+    <h3>Il suono che ascolti</h3><div class="chart" id="c-spe"></div>
+    <p class="sub">È uno spettrogramma: in orizzontale il tempo, in verticale la frequenza, dai gravi in basso agli acuti in alto. Più il blu è pieno, più in quell'istante quella frequenza è forte.</p>
+    <dl class="read" id="read-o"></dl></div>
+  <p>Tre comandi della barra decidono come si percorre la linea.</p>
+  <dl class="leggi">
+    <dt>giri al secondo</dt><dd>la velocità. Andando più in fretta le stesse gobbe passano in meno tempo e il suono diventa più acuto. A parità di giri conta anche la lunghezza della linea.</dd>
+    <dt>deriva</dt><dd>sposta lentamente tutta l'orbita, che così non ripassa mai dagli stessi punti. A zero l'orbita è chiusa.</dd>
+    <dt>rumore</dt><dd>aggiunge un piccolo numero a caso a ogni conto della sezione 1, dentro l'iterazione. Tutto a sinistra è spento.</dd>
+  </dl>
+  <p>Un'orbita chiusa dà un suono periodico: un ritmo se i giri sono pochi, un'altezza se sono tanti. Per Di Scipio è un artificio dei controlli. Tutte le altre orbite danno segnali che non si ripetono e tessiture articolate al loro interno (p. 112).</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con 4 iterazioni il disegno a destra si segue a occhio: ogni volta che la linea attraversa una zona scura, l'altezza scende. Il suono però è un brontolio molto grave, da ascoltare in cuffia. <button class="chip" type="button" data-set='{"fun":"seno","n":4,"zona":"larga","giri":3,"der":0,"jit":0.000001,"pa":false}'>n = 4</button></li>
+    <li>Orbita chiusa, 3 giri al secondo: la stessa figura torna tre volte ogni secondo. <button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga","giri":3,"der":0,"jit":0.000001,"pa":false}'>ritmo</button> Poi 110 giri: si sente un'altezza, un la grave. <button class="chip" type="button" data-set='{"fun":"seno","n":4,"zona":"larga","giri":110,"der":0,"jit":0.000001,"pa":false}'>altezza</button></li>
+    <li>Rimetti la deriva: la linea chiara a destra si stacca da quella piena. <button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga","giri":3,"der":40,"jit":0.000001,"pa":false}'>deriva 40%</button></li>
+    <li>Con gli stessi valori passa dall'orbita di partenza a quella piccola, con i bottoni sopra il disegno. La piccola fa meno strada nello stesso tempo, e il suono è più grave.</li>
+  </ol></div>
+  <p class="note">Se le gobbe passano troppo in fretta, per esempio a 200 giri al secondo, le frequenze che superano la metà di 44 100 Hz non si possono rappresentare e rientrano al posto sbagliato, più in basso. Di Scipio lo mette fra i limiti delle iterazioni molto alte (<i>foldover</i>, p. 111).</p>
 </section>
-<section>
-  <h2>3. La stessa manopola, due risposte</h2>
-  <p>Da uno strumento ci si aspetta che un piccolo spostamento dia un piccolo cambiamento. La sintesi per iterazione non lo garantisce. Qui una manopola da 0 a 100 muove <i>r</i> nella sintesi per iterazione, e la frequenza dei grani in una sintesi granulare semplice. Per ogni posizione si misura il baricentro dello spettro. <strong>Clicca un punto per ascoltarlo.</strong></p>
-  <div class="controls"><div class="ctl"><label class="lab" for="nm">iterazioni n</label><input type="range" id="nm" data-k="nm" min="3" max="12" step="1"><output></output></div></div>
-  <div class="card"><div class="key"><span><i class="k-ser"></i>iterazione: la manopola è r, da 2,5 a 4</span><span><i class="k-ser2"></i>granulare: la manopola è la frequenza dei grani</span></div><div class="chart" id="c-man" tabindex="0"></div><div id="l-man"></div><dl class="read" id="read-m"></dl></div>
-  <p class="note">Nel complesso sale anche la curva dell'iterazione, ma a strappi e con inversioni. Il baricentro è una misura sola: due punti alla stessa altezza possono suonare in modo diverso, e questo il grafico non lo dice.</p>
-  <p class="note">Per Di Scipio l'instabilità non è solo un difetto. La sintesi granulare, presa da sola, è una somma di grani, quindi un'operazione lineare: la dinamica la deve portare chi scrive i controlli. Nella sintesi per iterazione la dinamica è nell'operazione, e i controlli la esplorano. Una mappa caotica che sceglie i grani sta fra le due: la somma resta lineare, la dinamica sta nel comando.</p>
-  <p class="foot">I numeri dei filtri nei punti di partenza sono miei. L'articolo indica un passa-alto fra 1 e 2 kHz che scende per la pioggia, <i>r</i> oltre 3,8 con taglio a 2 kHz per pioviggine e pioggia battente, taglio verso zero per il tuono. Il confronto con le fasi a caso e la prova della manopola sono miei; l'ultima frase della nota pure.</p>
+
+<section id="filtro" data-usa="suono fun n zona orbita">
+  <h2>Il filtro, la pioggia, il tuono</h2>
+  <p>Con poche iterazioni il suono grezzo è un brontolio grave. Oltre 9 contiene centinaia di piccoli pacchetti, di lunghezza e ampiezza diverse, e può ricordare un grande fuoco (p. 113). Un filtro ne lascia sentire una parte. Quello che l'articolo usa di più è un <strong>passa-alto</strong> del secondo ordine: attenua le frequenze sotto un certo punto, il taglio, e lascia passare quelle sopra. Il taglio può muoversi mentre il suono scorre, e nella barra si scelgono il valore all'inizio e quello alla fine.</p>
+  <div class="card"><div class="duo"><div><h3>Prima del filtro</h3><div class="chart" id="c-pri"></div></div><div><h3>Dopo il filtro</h3><div class="chart" id="c-dop"></div></div></div>
+    <dl class="leggi">
+      <dt>i due disegni</dt><dd>spettrogrammi dello stesso suono, letti come quello della sezione 3.</dd>
+      <dt><i class="k-taglio"></i>tratteggio</dt><dd>il taglio. Sotto la linea il blu si schiarisce.</dd>
+    </dl><p class="adesso" id="ora-4"></p></div>
+  <div class="tablebox"><table class="riepilogo"><thead><tr><th>che cosa ricorda</th><th>come si ottiene, secondo l'articolo (pp. 113-114)</th><th>un tentativo</th></tr></thead><tbody>
+    <tr><td>pioggia che comincia</td><td>taglio a 1 o 2 kHz che poi scende. Le gocce sembrano ingrandirsi e infittirsi.</td><td><button class="chip" type="button" data-set='{"fun":"seno","n":10,"zona":"larga","giri":3,"der":40,"jit":0.000001,"pa":true,"fa":2000,"fb":200}'>imposta</button></td></tr>
+    <tr><td>pioviggine, o pioggia battente</td><td><i>r</i> oltre 3,8 e taglio intorno a 2 kHz. Quale delle due, dipende dall'ordine del filtro.</td><td><button class="chip" type="button" data-set='{"fun":"seno","n":9,"zona":"caos","giri":3,"der":40,"jit":0.000001,"pa":true,"fa":2000,"fb":2000}'>imposta</button></td></tr>
+    <tr><td>grandine in arrivo</td><td>come sopra, abbassando il taglio.</td><td><button class="chip" type="button" data-set='{"fun":"seno","n":9,"zona":"caos","giri":3,"der":40,"jit":0.000001,"pa":true,"fa":2000,"fb":300}'>imposta</button></td></tr>
+    <tr><td>tuono</td><td>come sopra, portando il taglio a 0 Hz: ritorna tutto lo spettro del suono grezzo.</td><td><button class="chip" type="button" data-set='{"fun":"seno","n":9,"zona":"caos","giri":1,"der":40,"jit":0.000001,"pa":true,"fa":2000,"fb":5}'>imposta</button></td></tr>
+    <tr><td>olio che frigge, bolle</td><td>piccoli cambi dei parametri, e un po' di rumore dentro l'iterazione.</td><td><button class="chip" type="button" data-set='{"fun":"seno","n":9,"zona":"caos","giri":3,"der":40,"jit":0.01,"pa":true,"fa":1500,"fb":1500}'>imposta</button></td></tr>
+  </tbody></table></div>
+  <p>Sulla pioggia che comincia Di Scipio fa un'osservazione che regge il resto dell'articolo. Quando il taglio scende, quello che sembra cambiare è la posizione di chi ascolta rispetto alla pioggia; il fenomeno resta lo stesso (p. 113). L'orecchio quindi non riceve un colore e basta. Riceve indizi su come stanno fra loro gli elementi: le gocce, la superficie, la distanza.</p>
+  <p class="foot">L'articolo dà la direzione, qualche taglio e la soglia di <i>r</i>; gli altri valori dei bottoni sono di questa pagina e vanno giudicati ascoltando. Il filtro qui è sempre del secondo ordine e il taglio più basso è 5 Hz.</p>
+</section>
+
+<section id="rumore" data-usa="suono fun n zona orbita">
+  <h2>Stesso spettro, altro suono</h2>
+  <p>Pioggia e vento si imitano spesso filtrando un rumore. Allora perché non chiamare rumore anche questo? L'articolo risponde che un rumore, bianco o colorato, cambia troppo in fretta per l'orecchio, che finisce per sentire un suono tenuto, senza articolazione. I suoni dell'iterazione hanno invece fluttuazioni d'ampiezza lente, da un decimo di secondo a diversi secondi (p. 113).</p>
+  <p>L'affermazione si può mettere alla prova. Ogni suono si può scomporre in tante sinusoidi, e di ognuna contano tre cose: la frequenza, la forza e la <strong>fase</strong>, cioè a che punto dell'oscillazione si trova quando si comincia. Lo <strong>spettro</strong> è l'elenco delle prime due. Qui si prende il suono della barra e se ne fa una copia che ha lo stesso elenco, ma le fasi tirate a sorte. La copia è un rumore filtrato alla perfezione: le frequenze ci sono tutte, nella stessa quantità, e si è perso soltanto come stanno insieme nel tempo.</p>
+  <div class="card"><div class="key"><span><i class="k-ser"></i>sintesi per iterazione</span><span><i class="k-ser2"></i>stesso spettro, fasi a caso</span></div>
+    <div class="duo"><div><h3>Ascolta l'originale</h3><div id="l-a"></div></div><div><h3>Ascolta la copia</h3><div id="l-b"></div></div></div>
+    <h3>Quanto è forte ogni zona di frequenza, in tutto il suono</h3><div class="chart" id="c-ban" tabindex="0"></div>
+    <p class="sub">In orizzontale la frequenza, divisa in terzi d'ottava; in verticale quanta energia c'è, in decibel sotto la zona più forte. Le due linee sono una sopra l'altra: è la premessa della prova.</p>
+    <h3>Il livello nel tempo</h3><div class="chart" id="c-liv" tabindex="0"></div>
+    <p class="sub">In orizzontale i secondi; in verticale quanto è forte il suono, misurato ogni 50 millesimi di secondo. Una linea quasi piatta è un suono fermo. Gli avvallamenti sono i momenti in cui il suono si ritira.</p>
+    <p class="adesso" id="ora-5"></p>
+    <dl class="read" id="read-l"></dl></div>
+  <h3>Che cosa dimostra</h3>
+  <p>Nel primo grafico i due suoni sono uguali e nel secondo no. Se all'ascolto li distingui, la differenza non può venire dalle frequenze presenti: viene da come si combinano a ogni istante. Lo spettro quindi non basta a descrivere questi suoni, e un rumore passato in un filtro fisso non li può rifare, perché un filtro fisso decide solo lo spettro.</p>
+  <h3>Che cosa non dimostra</h3>
+  <p>Non dice da dove viene il movimento. Una parte la mette l'iterazione, un'altra l'orbita, che a ogni giro ripassa per zone calme e zone fitte. E non è una prova a favore del caos: anche una voce che parla, o dei grani con un inviluppo disegnato a mano, perderebbero la forma se le fasi fossero sorteggiate. Mostra che qui un'articolazione c'è. Chi la produce è la domanda delle prossime due sezioni.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Il suono grezzo con 7 iterazioni: il livello dell'originale oscilla di 2,0 dB, quello della copia di 0,8. <button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga","giri":3,"der":40,"jit":0.000001,"pa":false}'>imposta</button></li>
+    <li>La pioggia con <i>r</i> oltre 3,8: 5,4 dB contro 0,2. L'originale crepita, la copia è un soffio. <button class="chip" type="button" data-set='{"fun":"seno","n":9,"zona":"caos","giri":3,"der":40,"jit":0.000001,"pa":true,"fa":2000,"fb":2000}'>imposta</button></li>
+    <li>Un'orbita chiusa percorsa 220 volte al secondo: è una nota tenuta, e il livello non si muove neanche nell'originale. Qui non c'è un'articolazione da perdere. <button class="chip" type="button" data-set='{"fun":"seno","n":7,"zona":"larga","giri":220,"der":0,"jit":0.000001,"pa":false}'>imposta</button></li>
+  </ol></div>
+  <p class="foot">La prova con le fasi a caso è di questa pagina. L'articolo confronta i suoni con il rumore in generale, senza misure.</p>
+</section>
+
+<section id="manopola" data-usa="n">
+  <h2>La stessa manopola, due risposte</h2>
+  <p>Una dinamica interna ha un prezzo. Da uno strumento ci si aspetta che un piccolo spostamento dia un piccolo cambiamento, e che lo stesso gesto abbia sempre lo stesso effetto. Di Scipio chiama questa risposta coerente un comportamento lineare, e dice che la sintesi per iterazione non lo garantisce: il legame fra parametri e percezione è instabile (pp. 114-115).</p>
+  <p>Per vederlo, due sintesi ricevono la stessa manopola da 0 a 100. Nella sintesi per iterazione muove <i>r</i>, da 2,5 a 4, mentre <i>x</i>₀ fa sempre lo stesso percorso. In una sintesi granulare semplice muove la frequenza delle sinusoidi dentro i grani, da 100 a 6000 Hz. Per ogni posizione si calcola il suono e se ne misura il <strong>baricentro</strong>: la frequenza media, pesata sull'energia. Più è alto, più il suono è chiaro.</p>
+  <div class="card"><div class="key"><span><i class="k-ser"></i>iterazione: la manopola è r</span><span><i class="k-ser2"></i>granulare: la manopola è la frequenza dei grani</span></div><div class="chart" id="c-man" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>la posizione della manopola. I punti sono 76, uno per ogni tacca provata.</dd>
+      <dt>in verticale</dt><dd>il baricentro del suono in quella posizione, in scala d'ottave.</dd>
+      <dt><i class="k-anello"></i>cerchio</dt><dd>il punto che stai ascoltando. <strong>Clicca un punto per sentirlo.</strong></dd>
+    </dl>
+    <p class="adesso" id="ora-6"></p><div id="l-man"></div><dl class="read" id="read-m"></dl></div>
+  <p>La linea arancione sale senza sorprese: due tacche vicine suonano vicine. Quella blu sale anche lei, ma con strappi e ritorni indietro. Il numero di iterazioni è nella barra, e conta molto. <button class="chip" type="button" data-set='{"n":3}'>n = 3</button> <button class="chip" type="button" data-set='{"n":7}'>n = 7</button> <button class="chip" type="button" data-set='{"n":12}'>n = 12</button> Con 3 anche l'iterazione è docile e non torna mai indietro, ma il baricentro non arriva a 40 Hz e si sente ben poco. Con 12 cambia direzione 25 volte.</p>
+  <p>Per Di Scipio l'instabilità è anche il vantaggio del metodo, perché nasce dalle relazioni strette fra i parametri e quelle relazioni si sentono. La pioggia e il fuoco, racconta, sono diventati obiettivi solo dopo lunghe esplorazioni senza scopo (p. 115).</p>
+  <p class="foot">Il confronto è di questa pagina ed è una semplificazione. Il baricentro è una misura sola: due punti alla stessa altezza possono suonare in modo diverso. E la frequenza dei grani è la manopola più docile che una granulare possa offrire. Qui la funzione è sempre il seno.</p>
+</section>
+
+<section id="granulare" data-usa="">
+  <h2>Che cosa manca alla sintesi granulare</h2>
+  <p>La granulare è docile, e per le tessiture Di Scipio la considera il metodo più adatto fra quelli in uso. Poi scrive che, di per sé, «features no dynamics of relevance to a broader systemic view»: non ha una dinamica che conti, se si guarda il sistema nel suo insieme (p. 115).</p>
+  <p>Il motivo sta nell'operazione. La sintesi granulare appartiene ai metodi additivi, fatti di operazioni <strong>lineari</strong>. Il suono è la somma dei grani: due gruppi di grani suonati insieme danno esattamente la somma di quello che danno da soli, e nessun grano ne modifica un altro. Nella sezione 1 invece il risultato di un conto entra nel conto dopo, e un centesimo in più alla partenza può dare tutt'altro campione. In una somma non succede niente che non fosse già scritto nella lista dei grani.</p>
+  <p>Il movimento, allora, deve arrivare da chi scrive la lista. Per Di Scipio il compito di chi compone con i grani è mettere un comportamento dinamico coerente negli algoritmi che li dispongono. È difficile, e lo mostrerebbe il fatto che molte applicazioni suonano come cliché. Il posto per farlo è il <strong>pannello dei controlli</strong>, e non l'operazione di sintesi (p. 115).</p>
+  <h3>Stessi grani, stessa somma, altro comando</h3>
+  <p>Qui sotto ci sono due sequenze di 120 grani, 20 al secondo. A sinistra l'altezza di ogni grano la decide una mappa logistica con <i>r</i> = 3,9: ogni valore si calcola dal precedente. A destra ci sono gli stessi 120 valori, in ordine sorteggiato. È la prova della sezione 5 trasportata sui grani: là si sorteggiavano le fasi e restavano le frequenze, qui si sorteggia l'ordine e restano i valori.</p>
+  <div class="card"><div class="key"><span><i class="k-ser"></i>l'ordine lo decide la mappa</span><span><i class="k-ser2"></i>gli stessi valori, ordine a caso</span></div>
+    <div class="duo"><div><h3>I grani in fila</h3><div class="chart" id="c-f1" tabindex="0"></div><div id="l-f1"></div></div><div><h3>I grani in fila, sorteggiati</h3><div class="chart" id="c-f2" tabindex="0"></div><div id="l-f2"></div></div></div>
+    <p class="sub">In orizzontale il numero del grano, i primi 40; in verticale il valore, che diventa l'altezza: 220 Hz per 0, due ottave sopra per 1.</p>
+    <div class="duo"><div><h3>Ogni valore e il successivo</h3><div class="chart" id="c-g1" tabindex="0"></div></div><div><h3>Ogni valore e il successivo, sorteggiati</h3><div class="chart" id="c-g2" tabindex="0"></div></div></div>
+    <p class="sub">In orizzontale il valore di un grano, in verticale quello del grano dopo. Se i punti stanno su una curva, ogni grano dipende da quello prima. Se sono sparsi, il grano prima non dice niente.</p>
+    <dl class="read" id="read-g"></dl></div>
+  <p>A sinistra i punti disegnano la parabola della mappa: dopo un valore alto ne arriva uno basso o medio, mai un altro alto. A destra la relazione è sparita. La somma dei grani è la stessa operazione nei due casi, quindi quello che si sente di diverso viene tutto dal comando. Se all'ascolto le due versioni ti sembrano uguali, la mappa non sta portando niente che il caso non dia già. È la stessa prova che il capitolo 7 della tesi fa sulle attese fra i grani.</p>
+  <h3>La validità ecologica</h3>
+  <p>Resta l'aggettivo del titolo. Chi lavora con l'iterazione, dice Di Scipio, è portato a pensare alle relazioni fra le cause del suono, cioè al suo contesto. In questo senso il metodo ha una <strong>validità ecologica</strong>: «the ecology of the sound generating mechanism reflects the ecology of the sound phenomenon» (p. 115). In una pioggia vera contano gli scambi fra gocce e superfici; nel meccanismo contano le dipendenze strette fra <i>r</i>, <i>x</i>₀ e <i>n</i>. Somigliano per come sono fatti dentro, e per lui è questo che l'orecchio riconosce, più della forma d'onda.</p>
+  <p class="foot">Le citazioni e le pagine sono dell'articolo. La spiegazione di «lineare» con i due gruppi di grani e la prova con l'ordine sorteggiato sono di questa pagina.</p>
+</section>
+
+<section id="riepilogo" data-usa="">
+  <h2>Riepilogo</h2>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#campione">1. Un campione</a></td><td>partenza <i>x</i>₀</td><td>campione che esce</td><td>Che cosa fanno <i>n</i> conti a un numero?</td></tr>
+    <tr><td><a href="#terreno">2. Il terreno</a></td><td><i>x</i>₀</td><td><i>r</i>, e il campione è il grigio</td><td>Dove sta il liscio e dove il fitto?</td></tr>
+    <tr><td><a href="#orbita">3. L'orbita</a></td><td>parte del giro; poi il tempo</td><td>altezza; poi la frequenza</td><td>Come una linea diventa un suono?</td></tr>
+    <tr><td><a href="#filtro">4. Il filtro</a></td><td>tempo</td><td>frequenza</td><td>Che cosa resta togliendo i gravi?</td></tr>
+    <tr><td><a href="#rumore">5. Stesso spettro</a></td><td>frequenza; poi il tempo</td><td>energia; poi il livello</td><td>Basta lo spettro a descriverlo?</td></tr>
+    <tr><td><a href="#manopola">6. La manopola</a></td><td>posizione</td><td>baricentro</td><td>Un piccolo gesto dà un piccolo cambiamento?</td></tr>
+    <tr><td><a href="#granulare">7. La granulare</a></td><td>un grano</td><td>il grano dopo</td><td>L'ordine dei grani segue una regola?</td></tr>
+  </tbody></table></div></div>
+  <h3>In PGE</h3>
+  <p>PGE è un motore granulare, quindi l'osservazione della pagina 115 lo riguarda. La sua somma resta lineare. Le mappe caotiche stanno nei controlli, il posto che Di Scipio indica, e agiscono prima che il grano esista.</p>
+  <div class="tablebox"><table class="riepilogo"><thead><tr><th></th><th>l'operazione è</th><th>chi porta la dinamica</th><th>quando si calcola</th></tr></thead><tbody>
+    <tr><td>granulare semplice</td><td>una somma, lineare</td><td>chi disegna gli inviluppi</td><td>prima, a mano</td></tr>
+    <tr><td>granulare con una mappa</td><td>una somma, lineare</td><td>la mappa</td><td>a ogni grano, dal precedente</td></tr>
+    <tr><td>iterazione funzionale</td><td>non lineare</td><td>l'operazione stessa</td><td>a ogni campione, da <i>x</i>₀ e <i>r</i></td></tr>
+  </tbody></table></div>
+  <p>I grani blu della sezione 7, applicati a un file, si scrivono così:</p>
+  <pre class="yaml">density: 20
+maps:
+  m1: {type: logistic, r: 3.9}
+grain:
+  duration: 0.06
+pitch:
+  semitones: (-12 + 24*m1)</pre>
+  <p>PGE ha anche il seno di questa pagina, <code>type: sine</code>, e un modo <code>iterate: 7</code> che ripete il conto della sezione 1: a ogni grano riparte da <code>x0</code> e fa sette passi con la <code>r</code> di quell'istante. La distanza dall'articolo resta grande. Là il risultato è il campione, qui sceglie un parametro del grano, e il suono è quello del file.</p>
+  <p class="foot">Grafici e suoni sono calcolati in questa pagina. La tabella con PGE e lo YAML non sono di Di Scipio. Per provare i due modi con i grani: <a href="../banchi/mappa-logistica.html">Mappa logistica e grani</a> e <a href="../banchi/banco-del-chirp.html">Banco del chirp</a>.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
 <script>
 (() => {
-  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, N = 262144, D = N / SR, M = Mappe;
-  const S = { fun: 'seno', n: 7, zona: 'larga', liv: 8, giri: 3, der: 40, jit: 0.000001, pa: false, fa: 2000, fb: 30, nm: 9 };
-  const ZONE = { seno: { stretta: [[0.2, 0.4], [3, 3.5]], larga: [[0, 1], [2, 4]] }, log: { stretta: [[0.2, 0.4], [3.5, 4]], larga: [[0, 1], [2, 4]] } }, Z = () => ZONE[S.fun][S.zona];
+  const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, N = 262144, D = N / SR, M = Mappe, PI = Math.PI, SPENTO = 0.000001;
+  const S = { fun: 'seno', n: 7, zona: 'larga', x0: 0.3, r: 3.2, liv: 8, giri: 3, der: 40, jit: SPENTO, pa: false, fa: 2000, fb: 200 };
+  const ZONE = { larga: [[0, 1], [2, 4]], stretta: [[0.2, 0.4], [3, 3.5]], caos: [[0, 1], [3.8, 4]] }, Z = () => S.fun === 'log' && S.zona === 'stretta' ? [[0.2, 0.4], [3.5, 4]] : ZONE[S.zona];
   const iter = (x, r, n) => { if (S.fun === 'seno') for (let k = 0; k < n; k++) x = Math.sin(r * x); else { for (let k = 0; k < n; k++) x = r * x * (1 - x); x = 2 * x - 1; } return x; };
-  /* l'orbita: punti (u, v) fra 0 e 1 nel riquadro, percorsi a velocità costante e richiusi */
-  let orb = tacche(0, 1, 60).map(t => [0.62 + 0.28 * Math.cos(2 * Math.PI * t), 0.72 + 0.2 * Math.sin(2 * Math.PI * t) + 0.04 * Math.sin(6 * Math.PI * t)]), tab = null;
+  const volte = k => k === 1 ? '1 volta' : k + ' volte';
+
+  /* ---- 1: un campione ---- */
+  function disegnaCampione() {
+    const seno = S.fun === 'seno', tb = $('conto').tBodies[0], r = it(S.r, 2); tb.textContent = ''; let x = S.x0;
+    for (let i = 1; i <= S.n; i++) { const y = seno ? Math.sin(S.r * x) : S.r * x * (1 - x), e = it(x, 3), tr = tb.insertRow(); [i, seno ? 'sin(' + r + ' × ' + e + ')' : r + ' × ' + e + ' × (1 − ' + e + ')', it(y, 3)].forEach((t, j) => { const td = tr.insertCell(); td.textContent = t; td.className = 'num'; if (j === 2 && i === S.n) td.style.color = 'var(--series)'; }); x = y; }
+    if (!seno) { const td = tb.insertRow().insertCell(); td.colSpan = 3; td.className = 'testo'; td.textContent = 'La logistica sta fra 0 e 1. Per farne un campione si porta fra −1 e 1: ' + it(2 * x - 1, 3) + '.'; }
+    $('formula').innerHTML = seno ? '<i>x</i><sub>k</sub> = sin(<i>r</i> · <i>x</i><sub>k−1</sub>) &nbsp; per k da 1 a <i>n</i>' : '<i>x</i><sub>k</sub> = <i>r</i> · <i>x</i><sub>k−1</sub> · (1 − <i>x</i><sub>k−1</sub>) &nbsp; per k da 1 a <i>n</i>';
+    const K = 2000, v = []; for (let i = 0; i <= K; i++) v.push(iter(i / K, S.r, S.n)); const p = plot($('c-tag'), { h: 300, xd: [0, 1], yd: [-1, 1], xt: [0, 0.25, 0.5, 0.75, 1], yt: [-1, -0.5, 0, 0.5, 1], xf: a => it(a, 2), yf: a => it(a, 1), xl: 'partenza x₀', yl: 'campione' }), u = iter(S.x0, S.r, S.n), pts = []; for (let i = 0; i <= K; i += 10) pts.push({ x: q(p.X(i / K)), y: q(p.Y(v[i])), v: it(v[i], 3), s: 'x₀ = ' + it(i / K, 3) });
+    mount($('c-tag'), p, poly('ln" style="stroke-width:1.4', v.map((a, i) => [p.X(i / K), p.Y(a)])) + '<circle class="cur" r="6" cx="' + q(p.X(S.x0)) + '" cy="' + q(p.Y(u)) + '"/>', pts, 'Il campione che esce per ogni partenza, con r ferma');
+    let c = 0, d = 0, a = iter(0, S.r, S.n); for (let i = 1; i <= 50000; i++) { const b = iter(i / 50000, S.r, S.n), e = Math.abs(b - a) < 1e-13 ? 0 : Math.sign(b - a); if (d && e && e !== d) c++; if (e) d = e; a = b; }
+    const x1 = S.x0 > 0.985 ? S.x0 - 0.01 : S.x0 + 0.01; $('ora-1').textContent = 'Adesso, con n = ' + S.n + ' e r = ' + r + ': la curva cambia direzione ' + (c > 3000 ? 'più di 3000 volte' : volte(c)) + '. Da ' + it(S.x0, 2) + ' esce ' + it(u, 3) + ', da ' + it(x1, 2) + ' esce ' + it(iter(x1, S.r, S.n), 3) + '.';
+  }
+
+  /* ---- 2: il terreno. La tela dei grigi si calcola una volta e serve anche alla sezione 3 ---- */
+  let grigi = null;
+  const assi = () => { const [X, R] = Z(); return { h: Math.min(360, Math.max(250, $('c-con').clientWidth)), xd: X, yd: R, xt: tacche(X[0], X[1], 2), yt: tacche(R[0], R[1], S.zona === 'stretta' ? 5 : 4), xf: v => it(v, 2), yf: v => it(v, S.zona === 'larga' ? 1 : 2), xl: 'x₀', yl: 'r' }; };
+  function calcolaGrigi() {
+    const [X, R] = Z(), p = plot($('c-con'), assi()), W = Math.floor(p.w - p.m.l - p.m.r), H = p.h - p.m.t - p.m.b, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), im = c.createImageData(W, H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = (iter(X[0] + (X[1] - X[0]) * i / W, R[0] + (R[1] - R[0]) * (1 - j / H), S.n) + 1) / 2, g = Math.round(255 * Math.min(S.liv - 1, Math.floor(v * S.liv)) / (S.liv - 1)), k = 4 * (j * W + i); im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255; } c.putImageData(im, 0, 0); grigi = cv;
+  }
+  const alone = pts => poly('alone', pts) + poly('via', pts), stende = (c, p) => c.drawImage(grigi, p.m.l, p.m.t, p.w - p.m.l - p.m.r, p.h - p.m.t - p.m.b);
+  function disegnaTerreno() {
+    const [X, R] = Z(), o = assi(), h = o.h, p = plot($('c-con'), o), dentroR = S.r >= R[0] && S.r <= R[1], dentroX = S.x0 >= X[0] && S.x0 <= X[1], y = q(p.Y(S.r));
+    G.tela($('c-con'), o, stende, dentroR ? alone([[p.m.l, y], [p.w - p.m.r, y]]) + (dentroX ? '<circle class="cur" r="6" cx="' + q(p.X(S.x0)) + '" cy="' + y + '"/>' : '') : '', [], 'Il terreno visto dall’alto');
+    /* rilievo: profili a r costante, dal fondo verso chi guarda; quello più vicino alla r scelta è blu */
+    G.tela($('c-ril'), { h, xd: [0, 1], yd: [0, 1], xt: [], yt: [], xl: 'x₀ da ' + it(X[0], 1) + ' a ' + it(X[1], 1), yl: 'r da ' + it(R[0], 1) + ' (davanti) a ' + it(R[1], 1) + ' (in fondo)', m: { l: 6, r: 6 } }, (cc, pp) => {
+      const L = 46, gw = pp.w - 12, gh = h - pp.m.t - pp.m.b, sx = gw * 0.2, wq = gw - sx, q0 = 260, scelto = dentroR ? Math.round((S.r - R[0]) / (R[1] - R[0]) * L) : -1; let sopra = null;
+      for (let l = L; l >= 0; l--) { const b = l / L, y0 = h - pp.m.b - 12 - b * gh * 0.62, amp = gh * 0.14, r = l === scelto ? S.r : R[0] + (R[1] - R[0]) * b, linea = () => { cc.beginPath(); for (let i = 0; i <= q0; i++) cc[i ? 'lineTo' : 'moveTo'](6 + b * sx + wq * i / q0, y0 - amp * (iter(X[0] + (X[1] - X[0]) * i / q0, r, S.n) + 1)); };
+        if (l === scelto) sopra = () => { linea(); cc.strokeStyle = G.col('--series'); cc.lineWidth = 1.8; cc.stroke(); if (!dentroX) return; const f = (S.x0 - X[0]) / (X[1] - X[0]); cc.beginPath(); cc.arc(6 + b * sx + wq * f, y0 - amp * (iter(S.x0, r, S.n) + 1), 5, 0, 7); cc.fillStyle = G.col('--surface'); cc.fill(); cc.strokeStyle = G.col('--ink'); cc.lineWidth = 2; cc.stroke(); };
+        linea(); cc.lineTo(6 + b * sx + wq, y0 + 12); cc.lineTo(6 + b * sx, y0 + 12); cc.closePath(); cc.fillStyle = G.col('--surface'); cc.fill(); linea(); cc.strokeStyle = G.col('--muted'); cc.lineWidth = 0.8; cc.stroke(); }
+      if (sopra) sopra();
+    }, '', [], 'Rilievo del terreno');
+    const v = iter(S.x0, S.r, S.n), g = Math.min(S.liv - 1, Math.floor((v + 1) / 2 * S.liv)) + 1;
+    $('ora-2').textContent = 'Adesso, con n = ' + S.n + ': ' + (dentroR && dentroX ? 'nel punto x₀ = ' + it(S.x0, 2) + ', r = ' + it(S.r, 2) + ' l’altezza è ' + it(v, 3) + ', il tono ' + g + ' su ' + S.liv + ' a partire dal nero.' : 'il punto scelto, x₀ = ' + it(S.x0, 2) + ' e r = ' + it(S.r, 2) + ', è fuori dalla zona disegnata.');
+  }
+
+  /* ---- 3: l'orbita, punti (u, v) fra 0 e 1 nel riquadro, percorsi a velocità costante e richiusi ---- */
+  const PARTENZA = tacche(0, 1, 60).map(t => [0.62 + 0.28 * Math.cos(2 * PI * t), 0.72 + 0.2 * Math.sin(2 * PI * t) + 0.04 * Math.sin(6 * PI * t)]), PICCOLA = tacche(0, 1, 40).map(t => [0.62 + 0.03 * Math.cos(2 * PI * t), 0.72 + 0.03 * Math.sin(2 * PI * t)]);
+  let orb = PARTENZA, tab = null;
   function tabella() { const P = orb.concat([orb[0]]), L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) + 1e-9); const T = L[L.length - 1], K = 4096; tab = { u: new Float64Array(K + 1), v: new Float64Array(K + 1), K, T }; let j = 1; for (let i = 0; i <= K; i++) { const s = T * i / K; while (j < L.length - 1 && L[j] < s) j++; const f = (s - L[j - 1]) / (L[j] - L[j - 1]); tab.u[i] = P[j - 1][0] + (P[j][0] - P[j - 1][0]) * f; tab.v[i] = P[j - 1][1] + (P[j][1] - P[j - 1][1]) * f; } }
   const piega = v => { v = Math.abs(v) % 2; return v > 1 ? 2 - v : v; };
-  let A = null, B = null, muto = false;
-  function rendi() {
-    if (A) return A; const [X, R] = Z(), o = new Float32Array(N), rn = Suono.caso(2002), d = S.der / 100 * 0.2, J = S.jit > 1.5e-6 ? S.jit : 0; let ph = 0;
+  /* dove si trova l'orbita: ph = giri fatti, t = secondi. Scrive x₀ e r in qui */
+  const qui = [0, 0];
+  function posto(ph, t, X, R, d) {
+    const f = (ph % 1) * tab.K, k = Math.floor(f), a = f - k; let u = tab.u[k] * (1 - a) + tab.u[k + 1] * a, v = tab.v[k] * (1 - a) + tab.v[k + 1] * a;
+    if (d) { u = piega(u + d * Math.sin(2 * PI * 0.131 * t) + d * 0.5 * Math.sin(2 * PI * 0.317 * t)); v = piega(v + d * Math.sin(2 * PI * 0.093 * t + 1) + d * 0.5 * Math.sin(2 * PI * 0.271 * t)); }
+    qui[0] = X[0] + (X[1] - X[0]) * u; qui[1] = R[0] + (R[1] - R[0]) * v;
+  }
+  const deriva = () => S.der / 100 * 0.2, rumore = () => S.jit > 1.5e-6 ? S.jit : 0;
+  let P0 = null, A = null, B = null;   /* prima del filtro, il suono che si ascolta, la copia con le fasi a caso */
+  function grezzo() {
+    if (P0) return P0; const [X, R] = Z(), o = new Float32Array(N), rn = Suono.caso(2002), d = deriva(), J = rumore(); let ph = 0;
     for (let i = 0; i < N; i++) {
-      const t = i / SR, f = (ph % 1) * tab.K, k = Math.floor(f), a = f - k; ph += S.giri / SR; let u = tab.u[k] * (1 - a) + tab.u[k + 1] * a, v = tab.v[k] * (1 - a) + tab.v[k + 1] * a;
-      if (d) { u = piega(u + d * Math.sin(2 * Math.PI * 0.131 * t) + d * 0.5 * Math.sin(2 * Math.PI * 0.317 * t)); v = piega(v + d * Math.sin(2 * Math.PI * 0.093 * t + 1) + d * 0.5 * Math.sin(2 * Math.PI * 0.271 * t)); }
-      let x = X[0] + (X[1] - X[0]) * u; const r = R[0] + (R[1] - R[0]) * v;
+      posto(ph, i / SR, X, R, d); ph += S.giri / SR; let x = qui[0]; const r = qui[1];
       if (!J) o[i] = iter(x, r, S.n); else { for (let z = 0; z < S.n; z++) { x = (S.fun === 'seno' ? Math.sin(r * x) : r * x * (1 - x)) + J * (rn() * 2 - 1); if (S.fun === 'log') x = Math.min(1, Math.max(0, x)); } o[i] = S.fun === 'seno' ? x : 2 * x - 1; }
     }
-    Suono.senzaContinua(o); if (S.pa) Suono.filtro(o, 'pa', u => S.fa * Math.pow(S.fb / S.fa, u)); return A = Suono.rifinisci([o])[0];
+    return P0 = Suono.senzaContinua(o);
   }
+  function rendi() { if (A) return A; const o = Float32Array.from(grezzo()); if (S.pa) Suono.filtro(o, 'pa', u => S.fa * Math.pow(S.fb / S.fa, u)); return A = Suono.rifinisci([o])[0]; }
   /* stesso modulo dello spettro, fasi sorteggiate */
-  function fasiACaso(b) { const re = Float64Array.from(b), im = new Float64Array(N), rn = Suono.caso(7); Suono.fft(re, im); for (let k = 1; k < N / 2; k++) { const m = Math.hypot(re[k], im[k]), p = 2 * Math.PI * rn(); re[k] = m * Math.cos(p); im[k] = m * Math.sin(p); re[N - k] = re[k]; im[N - k] = -im[k]; } for (let k = 0; k < N; k++) im[k] = -im[k]; Suono.fft(re, im); const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = re[i] / N; return o; }
+  function fasiACaso(b) { const re = Float64Array.from(b), im = new Float64Array(N), rn = Suono.caso(7); Suono.fft(re, im); for (let k = 1; k < N / 2; k++) { const m = Math.hypot(re[k], im[k]), p = 2 * PI * rn(); re[k] = m * Math.cos(p); im[k] = m * Math.sin(p); re[N - k] = re[k]; im[N - k] = -im[k]; } for (let k = 0; k < N; k++) im[k] = -im[k]; Suono.fft(re, im); const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = re[i] / N; return o; }
   function rendiB() { if (B) return B; const a = rendi(), o = fasiACaso(a), e = v => { let s = 0; for (const x of v) s += x * x; return Math.sqrt(s / v.length); }, g = Math.min(e(a) / (e(o) || 1), 0.95 / (Suono.picco([o]) || 1)); for (let i = 0; i < N; i++) o[i] *= g * Math.min(1, i / 220, (N - i) / 220); return B = o; }
 
-  function disegnaTerreno() {
-    const [X, R] = Z(), w0 = $('c-con').clientWidth, h = Math.min(360, Math.max(250, w0)), o = { h, xd: X, yd: R, xt: tacche(X[0], X[1], 2), yt: tacche(R[0], R[1], 4), xf: v => it(v, 2), yf: v => it(v, S.zona === 'larga' ? 1 : 2), xl: 'x₀', yl: 'r' };
-    const p = plot($('c-con'), o), W = Math.floor(p.w - p.m.l - p.m.r), H = h - p.m.t - p.m.b, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), im = c.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = (iter(X[0] + (X[1] - X[0]) * i / W, R[0] + (R[1] - R[0]) * (1 - j / H), S.n) + 1) / 2, g = Math.round(255 * Math.min(S.liv - 1, Math.floor(v * S.liv)) / (S.liv - 1)), k = 4 * (j * W + i); im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255; } c.putImageData(im, 0, 0);
-    const pts = orb.concat([orb[0]]).map(a => [p.X(X[0] + (X[1] - X[0]) * a[0]), p.Y(R[0] + (R[1] - R[0]) * a[1])]); G.tela($('c-con'), o, cc => cc.drawImage(cv, p.m.l, p.m.t), poly('via', pts), [], 'Curve di livello del terreno con l’orbita');
-    /* rilievo: profili a r costante, dal fondo verso chi guarda */
-    G.tela($('c-ril'), { h, xd: [0, 1], yd: [0, 1], xt: [], yt: [], xl: 'x₀ da ' + it(X[0], 1) + ' a ' + it(X[1], 1), yl: 'r da ' + it(R[0], 1) + ' (davanti) a ' + it(R[1], 1) + ' (in fondo)', m: { l: 6, r: 6 } }, (cc, pp) => { const L = 46, gw = pp.w - 12, gh = h - pp.m.t - pp.m.b, sx = gw * 0.2, wq = gw - sx, q0 = 200; for (let l = L; l >= 0; l--) { const b = l / L, y0 = h - pp.m.b - 12 - b * gh * 0.62, amp = gh * 0.14; cc.beginPath(); for (let i = 0; i <= q0; i++) { const xx = 6 + b * sx + wq * i / q0, yy = y0 - amp * (iter(X[0] + (X[1] - X[0]) * i / q0, R[0] + (R[1] - R[0]) * b, S.n) + 1); cc[i ? 'lineTo' : 'moveTo'](xx, yy); } cc.strokeStyle = G.col('--series'); cc.lineWidth = 1; cc.globalAlpha = 1; cc.save(); cc.lineTo(6 + b * sx + wq, y0 + 12); cc.lineTo(6 + b * sx, y0 + 12); cc.closePath(); cc.fillStyle = G.col('--surface'); cc.fill(); cc.restore(); cc.beginPath(); for (let i = 0; i <= q0; i++) { const xx = 6 + b * sx + wq * i / q0, yy = y0 - amp * (iter(X[0] + (X[1] - X[0]) * i / q0, R[0] + (R[1] - R[0]) * b, S.n) + 1); cc[i ? 'lineTo' : 'moveTo'](xx, yy); } cc.stroke(); } }, '', [], 'Rilievo del terreno');
-    $('formula').innerHTML = S.fun === 'seno' ? '<i>x</i><sub>n,i</sub> = sin(<i>r</i><sub>i</sub> <i>x</i><sub>n−1,i</sub>)' : '<i>x</i><sub>n</sub> = <i>r x</i><sub>n−1</sub> (1 − <i>x</i><sub>n−1</sub>)'; document.querySelectorAll('.f').forEach(e => { e.hidden = !S.pa; });
+  function disegnaOrbita() {
+    const [X, R] = Z(), o = assi(), p = plot($('c-orb'), o), pts = orb.concat([orb[0]]).map(a => [p.X(X[0] + (X[1] - X[0]) * a[0]), p.Y(R[0] + (R[1] - R[0]) * a[1])]);
+    G.tela($('c-orb'), o, stende, alone(pts) + '<circle class="cur" r="6" cx="' + q(pts[0][0]) + '" cy="' + q(pts[0][1]) + '"/>', [], 'L’orbita sul terreno visto dall’alto');
+    const K = 1200, d = deriva(), giro = k => { const v = []; for (let i = 0; i <= K; i++) { posto(k + Math.min(i / K, 0.999999), (k + i / K) / S.giri, X, R, d); v.push(iter(qui[0], qui[1], S.n)); } return v; }, meta = Math.floor(D / 2 * S.giri), v = giro(0), w = giro(meta);
+    const g = plot($('c-giro'), { h: o.h, xd: [0, 100], yd: [-1, 1], xt: [0, 25, 50, 75, 100], yt: [-1, -0.5, 0, 0.5, 1], xf: a => a + '%', yf: a => it(a, 1), xl: 'parte del giro', yl: 'altezza', m: { r: 22 } }), xy = z => z.map((a, i) => [g.X(i / K * 100), g.Y(a)]), P = []; for (let i = 0; i <= K; i += 6) P.push({ x: q(g.X(i / K * 100)), y: q(g.Y(v[i])), v: it(v[i], 3), s: 'al ' + it(i / K * 100, 0) + '% del primo giro' });
+    mount($('c-giro'), g, poly('ln soft" style="stroke-width:1.2', xy(w)) + poly('ln" style="stroke-width:1.5', xy(v)), P, 'L’altezza del terreno lungo un giro');
+    const fatti = D * S.giri; $('ora-3').textContent = 'Adesso un giro dura ' + dura() + ', e nei ' + it(D, 1) + ' secondi di suono ' + (fatti < 1 ? 'non se ne completa nemmeno uno.' : 'se ne fanno ' + it(fatti, fatti < 100 ? 1 : 0) + '.') + ' ' + chiusa(true);
   }
-  { const h = $('c-con'); let d = null; const dove = e => { const r = h.getBoundingClientRect(), p = h._p; return [Math.min(p.w - p.m.r, Math.max(p.m.l, e.clientX - r.left)), Math.min(p.h - p.m.b, Math.max(p.m.t, e.clientY - r.top))]; };
+  const dura = () => S.giri < 5 ? it(1 / S.giri, 2) + ' secondi' : it(1000 / S.giri, 1) + ' millisecondi';
+  const chiusa = lungo => S.der ? (lungo ? 'Con la deriva al ' + Math.round(S.der) + '% ogni giro passa in un posto un po’ diverso, e il suono non si ripete.' : 'non si ripete') : rumore() ? (lungo ? 'L’orbita è chiusa, ma il rumore nell’iterazione cambia un poco ogni giro.' : 'si ripete quasi uguale') : lungo ? 'L’orbita è chiusa: ogni giro è uguale al primo e il suono è periodico' + (S.giri >= 20 ? ', con un’altezza di ' + it(S.giri, 0) + ' Hz.' : '.') : 'periodico';
+  { const h = $('c-orb'); let d = null; const dove = e => { const r = h.getBoundingClientRect(), p = h._p; return [Math.min(p.w - p.m.r, Math.max(p.m.l, e.clientX - r.left)), Math.min(p.h - p.m.b, Math.max(p.m.t, e.clientY - r.top))]; };
     h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); d = [dove(e)]; });
-    h.addEventListener('pointermove', e => { if (!d) return; const m = dove(e), u = d[d.length - 1]; if (Math.hypot(m[0] - u[0], m[1] - u[1]) > 2) { d.push(m); h.querySelector('.via').setAttribute('points', d.map(a => a.join(',')).join(' ')); } });
-    h.addEventListener('pointerup', () => { const p = h._p; if (d && d.length > 3) { orb = d.map(a => [(a[0] - p.m.l) / (p.w - p.m.l - p.m.r), 1 - (a[1] - p.m.t) / (p.h - p.m.t - p.m.b)]); tabella(); disegnaTerreno(); suono(); } else if (d) disegnaTerreno(); d = null; }); h.addEventListener('pointercancel', () => { d = null; }); }
+    h.addEventListener('pointermove', e => { if (!d) return; const m = dove(e), u = d[d.length - 1]; if (Math.hypot(m[0] - u[0], m[1] - u[1]) > 2) { d.push(m); const s = d.map(a => a.join(',')).join(' '); h.querySelectorAll('.via, .alone').forEach(l => l.setAttribute('points', s)); const c = h.querySelector('.cur'); c.setAttribute('cx', d[0][0]); c.setAttribute('cy', d[0][1]); } });
+    h.addEventListener('pointerup', () => { const p = h._p; if (d && d.length > 3) nuovaOrbita(d.map(a => [(a[0] - p.m.l) / (p.w - p.m.l - p.m.r), 1 - (a[1] - p.m.t) / (p.h - p.m.t - p.m.b)])); else if (d) disegnaOrbita(); d = null; }); h.addEventListener('pointercancel', () => { d = null; disegnaOrbita(); }); }
+  function nuovaOrbita(o) { orb = o; tabella(); segnaOrb(); disegnaOrbita(); suono(); }
+  const segnaOrb = () => document.querySelectorAll('[data-orb]').forEach(b => b.setAttribute('aria-pressed', String(orb === (b.dataset.orb === 'piccola' ? PICCOLA : PARTENZA))));
+  document.querySelectorAll('[data-orb]').forEach(b => b.addEventListener('click', () => nuovaOrbita(b.dataset.orb === 'piccola' ? PICCOLA : PARTENZA)));
 
+  /* ---- 3, 4 e 5: spettrogrammi, spettro, livello ---- */
+  const F0 = 40, F1 = 16000, fy = f => Math.log(f / F0) / Math.log(F1 / F0), SEC = [0, 1, 2, 3, 4, 5];
+  const spettrogramma = (id, b, h, sopra, che) => G.tela($(id), { h, xd: [0, D], yd: [0, 1], xt: SEC, yt: [40, 200, 1000, 5000, 16000].map(fy), yf: v => Math.round(F0 * Math.pow(F1 / F0, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, b, F0, F1), sopra || '', [], che);
   const livelli = b => { const w = Math.round(0.05 * SR), o = []; for (let i = 0; i + w <= N; i += w) { let s = 0; for (let j = 0; j < w; j++) s += b[i + j] * b[i + j]; o.push(10 * Math.log10(s / w + 1e-8)); } return o; }, dev = v => { const s = v.slice(2, -2), m = s.reduce((a, x) => a + x, 0) / s.length; return Math.sqrt(s.reduce((a, x) => a + (x - m) ** 2, 0) / s.length); };
+  /* energia per terzi d'ottava, su tutta la durata, in dB */
+  const TERZI = Array.from({ length: 28 }, (_, i) => 1000 * Math.pow(2, (i - 15) / 3));
+  function bande(b) { const re = Float64Array.from(b), im = new Float64Array(N); Suono.fft(re, im); return TERZI.map(f => { let s = 0; const k1 = Math.min(N / 2, Math.floor(f * Math.pow(2, 1 / 6) * N / SR)); for (let k = Math.max(1, Math.ceil(f * Math.pow(2, -1 / 6) * N / SR)); k < k1; k++) s += re[k] * re[k] + im[k] * im[k]; return 10 * Math.log10(s + 1e-9); }); }
   function disegnaSuono() {
-    const a = rendi(), b = rendiB(); G.tela($('c-spe'), { h: 200, xd: [0, D], yd: [0, 1], xt: [0, 1, 2, 3, 4, 5], yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(400, v)), xl: 'secondi', yl: 'Hz' }, (c, p) => Suono.spettrogramma(c, p, a, 40, 16000), '', [], 'Spettrogramma');
-    const la = livelli(a), lb = livelli(b), lo = -60, x = i => (i + 0.5) * 0.05, cl = v => Math.max(lo, v), p = plot($('c-liv'), { h: 200, xd: [0, D], yd: [lo, 0], xt: [0, 1, 2, 3, 4, 5], yt: [-60, -40, -20, 0], xl: 'secondi', yl: 'livello, dB (finestre di 50 ms)' }); mount($('c-liv'), p, poly('ln2', lb.map((v, i) => [p.X(x(i)), p.Y(cl(v))])) + poly('ln', la.map((v, i) => [p.X(x(i)), p.Y(cl(v))])), la.map((v, i) => ({ x: q(p.X(x(i))), y: q(p.Y(cl(v))), v: it(v, 0) + ' dB', s: 'fasi a caso: ' + it(lb[i], 0) + ' dB · a ' + it(x(i), 2) + ' s' })), 'Livello nel tempo');
-    const da = dev(la), db = dev(lb); fillRead('read-l', [['il livello oscilla di (iterazione)', it(da, 1) + ' dB'], ['di (fasi a caso)', it(db, 1) + ' dB']]);
-    fillRead('read-o', [['baricentro dello spettro', it(Suono.centroide(a, N >> 1, 8192), 0) + ' Hz a metà suono'], ['un giro dura', S.giri < 5 ? it(1 / S.giri, 2) + ' s' : it(1000 / S.giri, 1) + ' ms'], ['l’orbita', S.der ? 'non si richiude' : 'si richiude: suono periodico']]);
+    const a = rendi(), b = rendiB(), p0 = S.pa ? Suono.rifinisci([Float32Array.from(grezzo())])[0] : a, Hz = f => f >= 1000 ? it(f / 1000, f % 1000 < 50 ? 0 : 1) + ' kHz' : Math.round(f) + ' Hz';
+    spettrogramma('c-spe', a, 210, '', 'Spettrogramma del suono'); spettrogramma('c-pri', p0, 230, '', 'Spettrogramma prima del filtro');
+    const pd = plot($('c-dop'), { h: 230, xd: [0, D], yd: [0, 1], xt: [], yt: [] }), tg = S.pa ? tacche(0, D, 60).map(t => [t, S.fa * Math.pow(S.fb / S.fa, t / D)]).filter(x => x[1] >= F0).map(x => [pd.X(x[0]), pd.Y(fy(x[1]))]) : [];
+    spettrogramma('c-dop', a, 230, tg.length ? poly('taglio', tg) : '', 'Spettrogramma dopo il filtro');
+    const pari = Math.abs(S.fa - S.fb) < 1; $('ora-4').textContent = S.pa ? 'Adesso il taglio ' + (pari ? 'resta fermo a ' + Hz(S.fa) : (S.fb < S.fa ? 'scende' : 'sale') + ' da ' + Hz(S.fa) + ' a ' + Hz(S.fb)) + '. ' + (S.fb < F0 ? 'Negli ultimi istanti è sotto i 40 Hz, fuori dal disegno, e passa quasi tutto.' : 'Sotto quel punto il suono si attenua di 12 dB ogni ottava.') : 'Adesso il filtro è spento e i due disegni sono uguali. Si accende con «passa-alto» nella barra, o con uno dei bottoni qui sotto.';
+    fillRead('read-o', [['baricentro dello spettro', it(Suono.centroide(a, N >> 1, 8192), 0) + ' Hz a metà suono'], ['un giro dura', dura()], ['il suono', chiusa(false)], ['passa-alto', S.pa ? 'acceso' : 'spento']]);
+    /* sezione 5 */
+    const sa = bande(a), sb = bande(b), mx = Math.max(...sa), ta = sa.map(v => Math.max(-80, v - mx)), tb = sb.map(v => Math.max(-80, v - mx)), k0 = lg(TERZI[0]), k1 = lg(TERZI[27]), pb = plot($('c-ban'), { h: 180, xd: [k0, k1], yd: [-80, 5], xt: [50, 200, 1000, 5000, 16000].map(lg), xf: v => Math.round(Math.pow(2, v)), yt: [-80, -60, -40, -20, 0], yf: v => it(v, 0), xl: 'Hz', yl: 'energia, dB', m: { r: 24 } });
+    mount($('c-ban'), pb, poly('ln2 sotto', tb.map((v, i) => [pb.X(lg(TERZI[i])), pb.Y(v)])) + poly('ln', ta.map((v, i) => [pb.X(lg(TERZI[i])), pb.Y(v)])), ta.map((v, i) => ({ x: q(pb.X(lg(TERZI[i]))), y: q(pb.Y(v)), v: it(v, 1) + ' dB', s: 'fasi a caso: ' + it(tb[i], 1) + ' dB · attorno a ' + Hz(TERZI[i]) })), 'Energia dei due suoni per terzi d’ottava');
+    const la = livelli(a), lb = livelli(b), lo = -60, x = i => (i + 0.5) * 0.05, cl = v => Math.max(lo, v), p = plot($('c-liv'), { h: 210, xd: [0, D], yd: [lo, 0], xt: SEC, yt: [-60, -40, -20, 0], yf: v => it(v, 0), xl: 'secondi', yl: 'livello, dB', m: { r: 24 } });
+    mount($('c-liv'), p, poly('ln2', lb.map((v, i) => [p.X(x(i)), p.Y(cl(v))])) + poly('ln', la.map((v, i) => [p.X(x(i)), p.Y(cl(v))])), la.map((v, i) => ({ x: q(p.X(x(i))), y: q(p.Y(cl(v))), v: it(v, 0) + ' dB', s: 'fasi a caso: ' + it(lb[i], 0) + ' dB · a ' + it(x(i), 2) + ' s' })), 'Livello nel tempo');
+    const da = dev(la), db = dev(lb), sc = Math.max(...ta.map((v, i) => v > -60 ? Math.abs(v - tb[i]) : 0));
+    $('ora-5').textContent = 'Adesso: fra i due spettri c’è al massimo ' + it(sc, 1) + ' dB di differenza. Il livello dell’originale si scosta dalla sua media di ' + it(da, 1) + ' dB, quello della copia di ' + it(db, 1) + '. ' + (da > 1.3 * db && da > 0.5 ? 'Il movimento che si è perso stava nelle fasi.' : da < 0.5 ? 'L’originale è già un suono fermo, e la misura non trova un movimento da perdere.' : 'Con questi valori la misura non distingue i due suoni: decide l’orecchio.');
+    fillRead('read-l', [['scostamento del livello, iterazione', it(da, 1) + ' dB'], ['fasi a caso', it(db, 1) + ' dB'], ['punto più basso, iterazione', it(Math.min(...la.slice(2, -2)), 0) + ' dB'], ['fasi a caso', it(Math.min(...lb.slice(2, -2)), 0) + ' dB']]);
   }
-  const tempo = t => { G.cursore($('c-spe'), t); G.cursore($('c-liv'), t); }, l0 = Suono.lettore($('lett'), { nome: 'orbita-a-mano', rendi: () => [rendi()], tempo }), lA = Suono.lettore($('l-a'), { nome: 'iterazione', rendi: () => [rendi()], tempo }), lB = Suono.lettore($('l-b'), { nome: 'fasi-a-caso', rendi: () => [rendiB()], tempo });
-  const dopo = G.ritardato(disegnaSuono, 120); function suono() { A = B = null; l0.sporca(); lA.sporca(); lB.sporca(); dopo(); }
+  const lg = Math.log2, tempo = t => { for (const i of ['c-spe', 'c-pri', 'c-dop', 'c-liv']) G.cursore($(i), t); }, l0 = Suono.lettore($('lett'), { nome: 'orbita-a-mano', rendi: () => [rendi()], tempo }), lA = Suono.lettore($('l-a'), { nome: 'iterazione', rendi: () => [rendi()], tempo }), lB = Suono.lettore($('l-b'), { nome: 'fasi-a-caso', rendi: () => [rendiB()], tempo });
+  const dopo = G.ritardato(disegnaSuono, 120); function suono(soloFiltro) { A = B = null; if (!soloFiltro) P0 = null; l0.sporca(); lA.sporca(); lB.sporca(); dopo(); }
 
-  /* ---- 3: la manopola ---- */
-  const NP = 76, LM = 16384 * 2; let man = null, scelto = [0, 50];
-  function fis(k, len) { const r = 2.5 + 1.5 * k / (NP - 1), o = new Float32Array(len); for (let i = 0; i < len; i++) { const t = i / SR, u = piega(6 * t) , x = 0.1 + 0.8 * piega(u + 0.3 * Math.sin(2 * Math.PI * 0.7 * t)); o[i] = M.itera(M.seno, x, r, S.nm); } return Suono.senzaContinua(o); }
-  function gra(k, len) { const f = 100 * Math.pow(60, k / (NP - 1)), rn = Suono.caso(3), g = []; for (let t = 0; t < len / SR; t += 0.008) g.push({ t, hz: f * Math.pow(2, (rn() - 0.5) * 0.5), dur: 0.03 }); return Suono.sinusoidi(g, len / SR).subarray(0, len); }
+  /* ---- 6: la manopola. Costa mezzo secondo, quindi si rifà solo quando la sezione è vicina ---- */
+  const NP = 76, LM = 32768, rDi = k => 2.5 + 1.5 * k / (NP - 1); let man = null, manN = 0, vicina = false, scelto = [0, 50];
+  function fis(k, len) { const r = rDi(k), o = new Float32Array(len); for (let i = 0; i < len; i++) { const t = i / SR, u = piega(6 * t), x = 0.1 + 0.8 * piega(u + 0.3 * Math.sin(2 * PI * 0.7 * t)); o[i] = M.itera(M.seno, x, r, S.n); } return Suono.senzaContinua(o); }
+  const hzGrani = k => 100 * Math.pow(60, k / (NP - 1));
+  function gra(k, len) { const f = hzGrani(k), rn = Suono.caso(3), g = []; for (let t = 0; t < len / SR; t += 0.008) g.push({ t, hz: f * Math.pow(2, (rn() - 0.5) * 0.5), dur: 0.03 }); return Suono.sinusoidi(g, len / SR).subarray(0, len); }
   const cen = b => { const m = Suono.spettroMedio(b, 4096); let a = 0, s = 0; for (let i = 1; i < m.length; i++) { a += m[i] * m[i] * i; s += m[i] * m[i]; } return s > 1e-12 ? Math.max(20, a / s * SR / 4096) : 20; };
-  function manopola() { man = [[], []]; for (let k = 0; k < NP; k++) { man[0].push(cen(fis(k, LM))); man[1].push(cen(gra(k, LM))); } }
+  function manopola() { if (manN === S.n) return; const g = man && man[1]; man = [[], g || []]; for (let k = 0; k < NP; k++) { man[0].push(cen(fis(k, LM))); if (!g) man[1].push(cen(gra(k, LM))); } manN = S.n; }
   function disegnaMan() {
-    const lg = Math.log2, p = plot($('c-man'), { h: 260, xd: [0, NP - 1], yd: [lg(20), lg(12000)], xt: [0, 15, 30, 45, 60, 75], xf: v => Math.round(v / (NP - 1) * 100), yt: [50, 200, 1000, 5000].map(lg), yf: v => Math.round(Math.pow(2, v)) + ' Hz', xl: 'manopola', yl: 'baricentro dello spettro', m: { l: 60 } }), P = s => man[s].map((v, k) => [p.X(k), p.Y(lg(v))]), pts = []; [0, 1].forEach(s => man[s].forEach((v, k) => pts.push({ x: q(p.X(k)), y: q(p.Y(lg(v))), v: Math.round(v) + ' Hz', s: (s ? 'granulare' : 'iterazione, r = ' + it(2.5 + 1.5 * k / (NP - 1), 2)) + ' · manopola ' + Math.round(k / (NP - 1) * 100), q: [s, k] })));
-    mount($('c-man'), p, poly('ln2', P(1)) + poly('ln', P(0)) + P(1).map(a => '<circle class="dot2 small" r="2.6" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join('') + P(0).map(a => '<circle class="dot small" r="2.6" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join('') + '<circle class="cur" r="6" cx="' + q(p.X(scelto[1])) + '" cy="' + q(p.Y(lg(man[scelto[0]][scelto[1]]))) + '"/>', pts, 'Baricentro dello spettro per ogni posizione della manopola', 'xy');
-    const salti = s => { let m = 0, tot = 0; for (let k = 1; k < NP; k++) { const d = Math.abs(lg(man[s][k] / man[s][k - 1])); m = Math.max(m, d); tot += d; } return [m, tot / (NP - 1)]; }, a = salti(0), b = salti(1), inv = s => { let c = 0, u = 0; for (let k = 1; k < NP; k++) { const g = Math.sign(man[s][k] - man[s][k - 1]); if (g && u && g !== u) c++; if (g) u = g; } return c; };
-    fillRead('read-m', [['salto più grande fra due tacche, iterazione', it(a[0], 1) + ' ottave'], ['granulare', it(b[0], 1) + ' ottave'], ['cambi di direzione, iterazione', String(inv(0))], ['granulare', String(inv(1))]]);
+    if (!man) return; const p = plot($('c-man'), { h: 280, xd: [0, NP - 1], yd: [lg(18), lg(14000)], xt: [0, 15, 30, 45, 60, 75], xf: v => Math.round(v / (NP - 1) * 100), yt: [20, 100, 500, 2000, 10000].map(lg), yf: v => Math.round(Math.pow(2, v)) + ' Hz', xl: 'manopola, da 0 a 100', yl: 'baricentro dello spettro', m: { l: 62 } }), P = s => man[s].map((v, k) => [p.X(k), p.Y(lg(v))]), pts = []; [0, 1].forEach(s => man[s].forEach((v, k) => pts.push({ x: q(p.X(k)), y: q(p.Y(lg(v))), v: Math.round(v) + ' Hz', s: (s ? 'granulare, grani attorno a ' + Math.round(hzGrani(k)) + ' Hz' : 'iterazione, r = ' + it(rDi(k), 2)) + ' · manopola ' + Math.round(k / (NP - 1) * 100), q: [s, k] })));
+    mount($('c-man'), p, poly('ln2', P(1)) + poly('ln', P(0)) + P(1).map(a => '<circle class="dot2 small" r="2.6" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join('') + P(0).map(a => '<circle class="dot small" r="2.6" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join('') + '<circle class="cur" style="fill:none" r="7" cx="' + q(p.X(scelto[1])) + '" cy="' + q(p.Y(lg(man[scelto[0]][scelto[1]]))) + '"/>', pts, 'Baricentro dello spettro per ogni posizione della manopola', 'xy');
+    const salti = s => { let m = 0, dove = 1; for (let k = 1; k < NP; k++) { const d = Math.abs(lg(man[s][k] / man[s][k - 1])); if (d > m) { m = d; dove = k; } } return [m, dove]; }, a = salti(0), b = salti(1), inv = s => { let c = 0, u = 0; for (let k = 1; k < NP; k++) { const g = Math.sign(man[s][k] - man[s][k - 1]); if (g && u && g !== u) c++; if (g) u = g; } return c; }, i0 = inv(0);
+    $('ora-6').textContent = 'Adesso, con n = ' + S.n + ': la curva dell’iterazione cambia direzione ' + volte(i0) + ', quella dei grani ' + volte(inv(1)) + '. Il salto più grande fra due tacche, nell’iterazione, è fra r = ' + it(rDi(a[1] - 1), 2) + ' e r = ' + it(rDi(a[1]), 2) + '. Stai ascoltando ' + (scelto[0] ? 'la granulare con grani attorno a ' + Math.round(hzGrani(scelto[1])) + ' Hz.' : 'l’iterazione con r = ' + it(rDi(scelto[1]), 2) + '.');
+    fillRead('read-m', [['salto più grande fra due tacche, iterazione', it(a[0], 2) + ' ottave'], ['granulare', it(b[0], 2) + ' ottave'], ['cambi di direzione, iterazione', String(i0)], ['granulare', String(inv(1))]]);
   }
   const lM = Suono.lettore($('l-man'), { nome: 'manopola', rendi: () => Suono.rifinisci([(scelto[0] ? gra : fis)(scelto[1], 2 * SR)]) });
-  $('c-man').addEventListener('click', () => { const i = $('c-man')._i, pt = $('c-man')._pts[i]; if (!pt) return; scelto = pt.q; disegnaMan(); lM.ferma(); lM.sporca(); lM.suona(0); });
-  const rifaiM = G.ritardato(() => { manopola(); disegnaMan(); lM.sporca(); }, 150);
-  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('nm')) rifaiM(); if (ha('fun', 'n', 'zona', 'liv', 'pa')) disegnaTerreno(); if (k.some(x => x !== 'nm' && x !== 'liv')) suono(); }
-  G.lega(S, cambia); tabella(); manopola(); const tutto = () => { disegnaTerreno(); disegnaSuono(); disegnaMan(); }; tutto(); G.osserva(tutto);
+  $('c-man').addEventListener('click', () => { const i = $('c-man')._i, pt = $('c-man')._pts && $('c-man')._pts[i]; if (!pt) return; scelto = pt.q; disegnaMan(); lM.ferma(); lM.sporca(); lM.suona(0); });
+  const rifaiM = G.ritardato(() => { if (!vicina || manN === S.n) return; manopola(); disegnaMan(); }, 60);
+  $('c-man').style.minHeight = '280px'; new IntersectionObserver(e => { vicina = e[e.length - 1].isIntersecting; rifaiM(); }, { rootMargin: '700px' }).observe($('c-man'));
+
+  /* ---- 7: gli stessi grani, in ordine e sorteggiati ---- */
+  const NG = 120, ordine = M.orbita(M.logistica, 0.3, 3.9, NG, 300), caso = ordine.slice(); { const rn = Suono.caso(5); for (let i = NG - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [caso[i], caso[j]] = [caso[j], caso[i]]; } }
+  const hzDi = x => 220 * Math.pow(2, 2 * x), UNO = [0, 0.25, 0.5, 0.75, 1];
+  function disegnaGrani() {
+    [[ordine, '1', 'ln', 'dot'], [caso, '2', 'ln2', 'dot2']].forEach(([v, k, ln, dot]) => {
+      const p = plot($('c-f' + k), { h: 190, xd: [0, 41], yd: [0, 1], xt: [1, 10, 20, 30, 40], yt: UNO, yf: a => it(a, 2), xl: 'grano', yl: 'valore' }), xy = v.slice(0, 40).map((a, i) => [p.X(i + 1), p.Y(a)]);
+      mount($('c-f' + k), p, poly(ln + '" style="stroke-width:1;opacity:.5', xy) + xy.map(a => '<circle class="' + dot + '" r="4" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join(''), xy.map((a, i) => ({ x: q(a[0]), y: q(a[1]), v: it(v[i], 3), s: 'grano ' + (i + 1) + ' · ' + Math.round(hzDi(v[i])) + ' Hz' })), 'Il valore dei primi 40 grani');
+      const h = $('c-g' + k), g = plot(h, { h: Math.min(320, Math.max(240, h.clientWidth)), xd: [0, 1], yd: [0, 1], xt: UNO, yt: UNO, xf: a => it(a, 2), yf: a => it(a, 2), xl: 'un grano', yl: 'il grano dopo' }), pt = v.slice(1).map((a, i) => [g.X(v[i]), g.Y(a), i]);
+      mount(h, g, pt.map(a => '<circle class="' + dot + ' small" r="4" cx="' + q(a[0]) + '" cy="' + q(a[1]) + '"/>').join(''), pt.map(a => ({ x: q(a[0]), y: q(a[1]), v: it(v[a[2]], 2) + ' poi ' + it(v[a[2] + 1], 2), s: 'grani ' + (a[2] + 1) + ' e ' + (a[2] + 2) })), 'Ogni valore contro il successivo', 'xy');
+    });
+    const mxd = v => Math.max(...v.slice(1).filter((_, i) => v[i] > 0.8)); fillRead('read-g', [['dopo un valore sopra 0,8, il più alto che segue', it(mxd(ordine), 2)], ['sorteggiati', it(mxd(caso), 2)]]);
+  }
+  [[ordine, '1', 'grani-mappa'], [caso, '2', 'grani-sorteggiati']].forEach(([v, k, nome]) => Suono.lettore($('l-f' + k), { nome, rendi: () => Suono.rifinisci([Suono.sinusoidi(v.map((x, i) => ({ t: i / 20, hz: hzDi(x), dur: 0.06 })), NG / 20 + 0.1)]), tempo: t => { const i = t === null ? null : Math.floor(t * 20); G.cursore($('c-f' + k), i === null || i > 39 ? null : i + 1, i === null || i > 39 ? undefined : v[i]); } }));
+
+  const spie = () => { document.querySelectorAll('.f').forEach(e => { e.hidden = !S.pa; }); if (!rumore()) $('o-jit').textContent = 'spento'; };
+  function cambia(k) {
+    const ha = (...a) => k.some(x => a.includes(x)); spie();
+    if (ha('fun', 'n', 'x0', 'r')) disegnaCampione(); if (ha('fun', 'n', 'zona', 'liv')) calcolaGrigi(); if (ha('fun', 'n', 'zona', 'liv', 'x0', 'r')) disegnaTerreno();
+    if (ha('fun', 'n', 'zona', 'liv', 'giri', 'der', 'jit')) disegnaOrbita(); if (ha('n')) { rifaiM(); lM.sporca(); }
+    if (ha('fun', 'n', 'zona', 'giri', 'der', 'jit')) suono(); else if (ha('pa', 'fa', 'fb')) suono(true);
+  }
+  const tutto = () => { disegnaCampione(); calcolaGrigi(); disegnaTerreno(); disegnaOrbita(); disegnaSuono(); disegnaMan(); disegnaGrani(); };
+  G.lega(S, cambia); spie(); segnaOrb(); tabella(); tutto(); G.sezioni(); G.osserva(tutto);
 })();
 </script>
 </body>

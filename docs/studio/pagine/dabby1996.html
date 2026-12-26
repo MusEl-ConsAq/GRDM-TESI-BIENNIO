@@ -5,100 +5,468 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dabby 1996: variazioni da una mappatura caotica</title>
 <link rel="stylesheet" href="../comune/stile.css">
-<style>svg .ug { fill: var(--ref); } svg .tick { stroke: var(--ref); stroke-width: 1; } svg .tick.on { stroke: var(--series2); stroke-width: 3; } svg .frec { stroke: var(--series2); stroke-width: 2; fill: none; } #c-asse svg .ph { display: none; }</style>
+<style>
+.controls.altri { gap: 6px 18px; } .controls.altri input[type=range] { width: 78px; } .controls.altri select { font-size: 13px; padding: 2px 5px; }
+.rmain output { min-width: 8ch; }
+#c-regola { cursor: ew-resize; touch-action: pan-y; }
+svg .orig { fill: var(--ref); }
+svg .ombra { fill: var(--ref); opacity: .45; }
+svg .tick { stroke: var(--ref); stroke-width: 1.2; }
+svg .filetto { stroke: var(--axis); stroke-width: 1; }
+svg .suo { stroke: var(--ref); stroke-width: 4; }
+svg .preso { stroke: var(--ink); stroke-width: 3; }
+svg .altra { stroke: var(--series2); stroke-width: 3; }
+svg .campo { fill: var(--out); }
+svg .mio { fill: var(--wash); stroke: var(--series); stroke-width: 1; }
+svg .frec { stroke: var(--series); stroke-width: 2; fill: none; stroke-linecap: round; }
+svg .punto { fill: var(--ref); }
+svg .qui { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+svg .scesa { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .area1 { fill: var(--ref); opacity: .55; } svg .area2 { fill: var(--series2); opacity: .75; }
+.k-x1 { width: 18px; height: 2px; background: var(--ref); } .k-qui { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.k-seg { width: 2px; height: 13px; background: var(--ref); } .k-suo { width: 4px; height: 13px; background: var(--ref); } .k-preso { width: 3px; height: 13px; background: var(--ink); } .k-altra { width: 3px; height: 13px; background: var(--series2); }
+.k-q1 { width: 14px; height: 6px; border-radius: 2px; background: var(--ref); } .k-q2 { width: 14px; height: 6px; border-radius: 2px; background: var(--series2); } .k-omb { width: 14px; height: 2px; background: var(--ref); opacity: .6; }
+.k-mio { width: 18px; height: 10px; border-radius: 2px; background: var(--wash); border: 1px solid var(--series); }
+.mosse { margin: 0; padding-left: 22px; max-width: 72ch; } .mosse li { margin: 3px 0; }
+#passi-t td, #passi-t th { padding-right: 18px; } #passi-t tbody tr { cursor: pointer; } #passi-t tr.ora td { background: var(--wash); } #passi-t .muta { color: var(--series2); font-weight: 500; }
+.riepilogo td { white-space: normal; vertical-align: top; }
+#yaml { max-height: 210px; overflow: auto; }
+</style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/dabby1996.md</code></p>
   <h1>Variazioni da una mappatura caotica</h1>
-  <p class="lede">Dabby non usa il caos per inventare note. Prende un brano già scritto, lo appoggia a un'orbita caotica, e fa leggere le stesse note a un'orbita quasi uguale. Dove le due orbite si seguono il brano resta com'era; dove si separano cambia, ma solo con note che c'erano già.</p>
+  <p class="lede">Dabby non usa il caos per inventare note. Prende un brano già scritto e dà a ogni nota un numero, letto da un'orbita caotica. Poi una seconda orbita, partita da quasi lo stesso punto, rilegge quei numeri e rimette in fila le note. Ne esce una variazione: somiglia al brano e contiene solo note che c'erano già.</p>
+  <ol class="filo">
+    <li><a href="#coppie">Una nota, un numero</a>: il brano e l'orbita camminano affiancati.</li>
+    <li><a href="#asse">Le note sull'asse</a>: ogni nota lascia un segno nel punto del suo numero. L'ordine del brano sparisce.</li>
+    <li><a href="#regola">La regola di scelta</a>: dato un punto qualsiasi, quale nota gli tocca. Si prova con dodici segni.</li>
+    <li><a href="#seconda">La seconda orbita, nota per nota</a>: i punti adesso li decide lei. Si vede perché una nota resta e un'altra cambia.</li>
+    <li><a href="#variazione">Il Preludio variato</a>: la regola applicata 176 volte, da guardare e da ascoltare.</li>
+    <li><a href="#differenza">La differenza fra le due orbite</a>: come sapere in anticipo se un sistema caotico va bene.</li>
+    <li><a href="#distanza">Distanza e decimali</a>: le due manopole che dicono quanto ci si allontana dal brano.</li>
+    <li><a href="#suono">Frammenti di suono</a>: la stessa regola su una registrazione invece che sulle note.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e come portare il risultato in PGE.</li>
+  </ol>
   <p class="fonte">Diana S. Dabby, «Musical variations from a chaotic mapping», <i>Chaos</i> 6(2), 1996, pp. 95-107.</p>
 </header>
-<div class="rbar"><div class="wrap rbar-in"><div class="rmain"><label for="sc">distanza della partenza</label><input type="range" id="sc" data-k="sc" data-log="0.000001,1" data-d="6"><output></output></div>
-  <div class="chips"><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>variazione 1</button><button class="chip" type="button" data-set='{"sc":0.01,"segno":"+","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>variazione 2</button><button class="chip" type="button" data-set='{"sc":0.000001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":6}'>quasi niente</button></div></div></div>
-<main class="wrap">
-<section>
-  <h2>1. La mappatura, una nota alla volta</h2>
-  <p>La prima orbita di riferimento dà un numero <i>x</i> per ogni nota del brano: quel punto dell'asse diventa di proprietà di quella nota. Poi arriva la seconda orbita. Ogni suo valore <i>x′</i> prende la nota del primo segno che trova <strong>alla sua destra</strong>.</p>
-  <p class="formula"><i>f</i>(<i>x′</i><sub>j</sub>) = <i>p</i><sub>g(j)</sub>, dove <i>g</i>(<i>j</i>) è l'indice <i>i</i> del più piccolo <i>x</i><sub>i</sub> ≥ <i>x′</i><sub>j</sub></p>
-  <div class="controls"><div class="ctl"><label class="lab" for="j">nota numero</label><input type="range" id="j" data-k="j" min="1" max="176" step="1"><output></output></div><button class="btn" type="button" id="avanti">Prossima che cambia</button></div>
-  <div class="card"><h3 id="t-asse"></h3><p class="sub">Sopra tutto l'asse, sotto l'ingrandimento attorno a x′. Ogni trattino grigio è una nota del brano.</p><div class="chart" id="c-asse"></div><p class="note" id="nota-j"></p></div>
-</section>
-<section>
-  <h2>2. Il Preludio e la sua variazione</h2>
-  <p>Il brano è quello dell'articolo: le prime undici battute del Preludio in do maggiore di Bach, 176 note. Ritmo e dinamica non cambiano. In arancio le note diverse dall'originale.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="sis">sistema</label><select id="sis" data-k="sis"><option value="lorenz">Lorenz, equazioni (1)-(3)</option><option value="lorenz84">secondo sistema di Lorenz, (6)-(8)</option><option value="rossler">Rössler, (9)-(11)</option></select></div>
-    <div class="ctl"><span class="lab">la nuova x parte</span><span class="seg" role="radiogroup" aria-label="Verso"><input type="radio" name="segno" id="sg1" data-k="segno" value="-"><label for="sg1">più a sinistra</label><input type="radio" name="segno" id="sg2" data-k="segno" value="+"><label for="sg2">più a destra</label></span></div>
-    <div class="ctl"><label class="lab" for="h">passo h</label><input type="range" id="h" data-k="h" data-log="0.001,0.03" data-d="3"><output></output></div>
-    <div class="ctl"><label class="lab" for="ogni">un valore ogni</label><input type="range" id="ogni" data-k="ogni" data-u=" passi" min="1" max="10" step="1"><output></output></div>
-    <div class="ctl"><label class="lab" for="dec">decimali tenuti</label><input type="range" id="dec" data-k="dec" min="0" max="6" step="1"><output></output></div>
+
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="rmain" data-comando="sc"><label for="sc">distanza fra le partenze</label><input type="range" id="sc" data-k="sc" data-log="0.000001,1" data-d="6"><output for="sc"></output></div>
+    <div class="chips"><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>variazione 1</button><button class="chip" type="button" data-set='{"sc":0.01,"segno":"+","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>variazione 2</button><button class="chip" type="button" data-set='{"sc":0.000001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>quasi uguali</button></div>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-  <div class="card"><div class="key"><span><i class="k-bar" style="background:var(--ref)"></i>nota rimasta al suo posto</span><span><i class="k-bar" style="background:var(--series2)"></i>nota cambiata</span></div><div class="chart" id="c-var" tabindex="0"></div>
-    <div class="duo"><div><h3>L'originale</h3><div id="l-ori"></div></div><div><h3>La variazione</h3><div id="l-var"></div></div></div><dl class="read" id="read-v"></dl></div>
+  <div class="controls altri" id="altri">
+    <div class="ctl" data-comando="segno"><span class="lab">la nuova x parte</span><span class="seg" role="radiogroup" aria-label="Da che parte di 1 comincia la seconda orbita"><input type="radio" name="segno" id="sg1" data-k="segno" value="-"><label for="sg1">sotto 1</label><input type="radio" name="segno" id="sg2" data-k="segno" value="+"><label for="sg2">sopra 1</label></span></div>
+    <div class="ctl" data-comando="sis"><label class="lab" for="sis">sistema</label><select id="sis" data-k="sis"><option value="lorenz">Lorenz (1)-(3)</option><option value="lorenz84">Lorenz, altro (6)-(8)</option><option value="rossler">Rössler (9)-(11)</option></select></div>
+    <div class="ctl" data-comando="h"><label class="lab" for="h">passo h</label><input type="range" id="h" data-k="h" data-log="0.001,0.1" data-d="3"><output></output></div>
+    <div class="ctl" data-comando="ogni"><label class="lab" for="ogni">un valore ogni</label><input type="range" id="ogni" data-k="ogni" data-u=" passi" min="1" max="10" step="1"><output></output></div>
+    <div class="ctl" data-comando="dec"><label class="lab" for="dec">decimali</label><input type="range" id="dec" data-k="dec" min="0" max="6" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="j"><label class="lab" for="j">nota</label><input type="range" id="j" data-k="j" min="1" max="176" step="1"><output></output><button class="btn" type="button" id="uno">+1</button><button class="btn solo-qui" type="button" id="avanti" data-comando="avanti">prossima che cambia</button></div>
+    <div class="ctl solo-qui" data-comando="p"><label class="lab" for="p">punto x′</label><input type="range" id="p" data-k="p" data-d="2" min="-4" max="21" step="0.01" style="width:220px"><output></output></div>
+    <div class="ctl solo-qui" data-comando="uni"><label class="lab" for="uni">durata del frammento</label><input type="range" id="uni" data-k="uni" data-log="30,1000" data-u=" ms"><output></output></div>
+  </div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="coppie" data-usa="sis h ogni j">
+  <h2>Una nota, un numero</h2>
+  <p>Il brano dell'articolo è il Preludio in do maggiore dal primo libro del <i>Clavicembalo ben temperato</i>. Dabby ne usa le prime undici battute, 176 note. Contano solo le altezze e il loro ordine: ritmo, tempo e dinamica resteranno quelli di Bach.</p>
+  <p>Accanto alle note cammina un'<strong>orbita</strong>, cioè una successione di stati in cui ognuno si calcola dal precedente con una regola fissa. Qui la regola è il sistema di Lorenz: tre grandezze <i>x</i>, <i>y</i>, <i>z</i> che cambiano insieme, e la velocità di ciascuna dipende da quanto valgono le altre. Si parte da (1, 1, 1), si avanza a piccoli passi e si tiene solo <i>x</i>. Un valore ogni cinque passi, e ogni valore va a una nota: il primo alla prima, il secondo alla seconda.</p>
+  <div class="card">
+    <h3 id="t-coppie"></h3>
+    <div class="chart" id="c-note" tabindex="0"></div>
+    <div class="chart" id="c-orb" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il numero della nota, lo stesso nei due grafici. Se ne vedono tre battute alla volta.</dd>
+      <dt><i class="k-q1"></i>sopra</dt><dd>le note del Preludio, più in alto le più acute.</dd>
+      <dt><i class="k-x1"></i>sotto</dt><dd>la <i>x</i> dell'orbita. La linea sono tutti i passi del calcolo, i punti grigi i valori tenuti, uno per nota.</dd>
+      <dt><i class="k-qui"></i>punto in risalto</dt><dd>la nota scelta in alto, e il numero che le tocca.</dd>
+    </dl>
+    <p class="adesso" id="ora-1"></p>
+    <div id="l-uno"></div>
+  </div>
+  <p>Fra il numero e l'altezza non c'è nessun rapporto. Un do può ricevere 15 e un altro do 1: dipende solo da dove si trova l'orbita quando arriva il suo turno. Questa è l'<strong>orbita di riferimento</strong>, e nella pagina è sempre grigia, come tutto ciò che è dell'originale.</p>
+  <h3>I comandi in alto</h3>
+  <dl class="leggi">
+    <dt>distanza fra le partenze</dt><dd>quanto lontano dalla prima comincia la seconda orbita. Serve dalla sezione 4 in poi; «sotto 1» e «sopra 1» dicono da che parte.</dd>
+    <dt>sistema</dt><dd>le equazioni che muovono le orbite. Dabby ne prova tre.</dd>
+    <dt>passo h</dt><dd>quanto tempo avanza il calcolo a ogni passo. Con un passo più grande l'orbita corre di più fra una nota e l'altra.</dd>
+    <dt>un valore ogni</dt><dd>quanti passi passano fra una nota e la successiva.</dd>
+    <dt>decimali</dt><dd>a quante cifre si arrotondano i valori prima di usarli. Sembra un dettaglio, e nella sezione 7 si vede che non lo è.</dd>
+    <dt>nota</dt><dd>la nota che si sta guardando, da 1 a 176.</dd>
+  </dl>
+  <p class="note">Quando un comando è sbiadito non cambia i grafici della sezione in cui sei. «variazione 1» e «variazione 2» rimettono i valori usati da Dabby.</p>
+</section>
+
+<section id="asse" data-usa="sis h ogni dec j">
+  <h2>Le note sull'asse</h2>
+  <p>A che serve dare un numero a ogni nota? A metterla in un posto. Gira di un quarto il grafico dell'orbita: <i>x</i> va da sinistra a destra e il brano scende dall'alto in basso. Da ogni punto cala un filo fino all'asse in fondo e lì lascia un segno con scritto il nome della nota.</p>
+  <div class="card">
+    <div class="chart" id="c-gira" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il valore <i>x</i> della nota, arrotondato ai decimali scelti.</dd>
+      <dt>dall'alto in basso</dt><dd>il numero della nota, cioè il tempo del brano.</dd>
+      <dt><i class="k-seg"></i>trattini in fondo</dt><dd>i segni lasciati finora. Muovi <b>nota</b> in alto, o premi +1, e se ne aggiunge uno.</dd>
+      <dt><i class="k-qui"></i>punto in risalto</dt><dd>l'ultima nota appoggiata, con il suo filo.</dd>
+    </dl>
+    <p class="adesso" id="ora-2"></p>
+  </div>
+  <p>Dabby lo chiama <i>pitch axis</i>, un asse delle altezze. È una tabella da consultare: non dice più quando arriva una nota, dice dove sta. Due segni vicini possono venire da battute lontane, e sarà questo a mescolare il brano.</p>
   <div class="prova"><strong>Prova così</strong><ol>
-    <li>Ascolta la variazione 1 e poi la 2: la partenza è dieci volte più lontana e le note cambiate sono di più.</li>
-    <li>Metti il passo <i>h</i> al massimo: i valori si allontanano e l'inseguimento si perde. Le note però restano quelle del Preludio, in un altro ordine.</li>
-    <li>Togli i decimali fino a zero: molti valori coincidono, e a parità vince l'ultima nota assegnata. È un altro modo di allontanarsi dall'originale.</li></ol></div>
+    <li>Appoggia le prime dodici note, le stesse che Dabby disegna nella sua figura 1. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":12}'>12 note</button> Leggi i nomi da sinistra a destra: non è più il Preludio.</li>
+    <li>Appoggiale tutte. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":176}'>176 note</button> Dopo una dozzina di note l'orbita si trasferisce a sinistra dello zero, e lì i segni diventano fittissimi.</li>
+  </ol></div>
 </section>
-<section>
-  <h2>3. Inseguirsi e perdersi</h2>
-  <p>Dabby propone un modo per giudicare un sistema prima di usarlo: disegnare la differenza fra le due orbite. Se è positiva e piccola, la nuova <i>x′</i> cade appena a sinistra della vecchia e trova la sua stessa nota. Se è negativa la supera, e quasi sempre ne prende un'altra. Serve un buon equilibrio fra i due casi.</p>
-  <div class="card"><div class="chart" id="c-dif" tabindex="0"></div><dl class="read" id="read-d"></dl></div>
-  <p class="note">Con partenze vicine il sistema di Lorenz alterna molto più spesso i due segni degli altri due: è il motivo per cui Dabby lo preferisce. Cambia sistema nella sezione 2 e guarda il numero di alternanze.</p>
+
+<section id="regola" data-usa="sis h ogni dec p">
+  <h2>La regola di scelta</h2>
+  <p>Adesso la tabella si usa al contrario: si dà un punto dell'asse, che chiamiamo <i>x′</i>, e si chiede una nota. Ma i segni sono pochi e i punti infiniti, quindi di solito in <i>x′</i> non c'è scritto niente. Dabby decide così: da <i>x′</i> si va <strong>verso destra</strong> e si prende la nota del primo segno che si incontra. Se <i>x′</i> cade proprio su un segno, vale quello.</p>
+  <p>Qui sotto ci sono solo i segni delle prime dodici note. Sposta il punto blu con il cursore in alto, o trascinandolo sul disegno.</p>
+  <div class="card">
+    <div class="chart" id="c-regola"></div>
+    <dl class="leggi">
+      <dt><i class="k-dot"></i>punto blu</dt><dd>il punto <i>x′</i>. La freccia va verso destra fino al primo segno.</dd>
+      <dt><i class="k-seg"></i>segni</dt><dd>le dodici note, con il nome e fra parentesi il numero d'ordine nel brano.</dd>
+      <dt><i class="k-preso"></i>segno in risalto</dt><dd>quello scelto: la nota che suona.</dd>
+      <dt><i class="k-mio"></i>tratto blu</dt><dd>il territorio di quella nota. Finché <i>x′</i> resta lì dentro, la risposta non cambia.</dd>
+    </dl>
+    <p class="adesso" id="ora-3"></p>
+  </div>
+  <p>Quindi ogni segno possiede tutto il tratto alla sua sinistra, fino al segno prima (Dabby parla di <i>pitch dominion</i>). Alla sua destra non possiede niente. È da qui che nasce la variazione, e conviene provarlo sul bordo di un segno.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Il segno della nota 10, un mi4, sta a 7,55. Un centesimo prima, a 7,54, si prende il mi4. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"p":7.54}'>7,54</button> Un centesimo dopo, a 7,56, quel segno è alle spalle e si finisce a 11,04, su un sol4. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"p":7.56}'>7,56</button></li>
+    <li>Vai da 11,10 a 15,30. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"p":11.1}'>11,10</button> <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"p":15.3}'>15,30</button> Il punto si è spostato di oltre 4 e la nota è sempre la 9: conta quale segno viene dopo, non quanto è lontano.</li>
+    <li>Oltre l'ultimo segno a destra non c'è niente. <button class="chip" type="button" data-set='{"sis":"lorenz","h":0.01,"ogni":5,"dec":2,"p":20}'>20,00</button> Per questo caso Dabby suggerisce di scegliere una nota a mano o di tenere quella dell'originale. La pagina tiene l'originale.</li>
+  </ol></div>
+  <p>Resta il caso di due note con lo stesso numero, e quindi con lo stesso segno. Vale quella che nel brano viene <strong>dopo</strong>. Con dodici note non succede, con 176 sì.</p>
+  <p>Nell'articolo la regola è l'equazione (4). Si legge: la nota <i>j</i> della variazione è la nota numero <i>g</i>(<i>j</i>) del brano, e <i>g</i>(<i>j</i>) è il numero scritto sul primo segno a destra di <i>x′</i><sub>j</sub>.</p>
+  <p class="formula"><i>f</i>(<i>x′</i><sub>j</sub>) = <i>p</i><sub>g(j)</sub>, dove <i>g</i>(<i>j</i>) è l'indice <i>i</i> del più piccolo <i>x</i><sub>i</sub> ≥ <i>x′</i><sub>j</sub></p>
 </section>
-<section>
-  <h2>4. Dalle note ai pezzi di suono</h2>
-  <p>La mappatura non sa niente di musica: l'articolo dice che vale per qualunque sequenza di simboli, equazione (5). Qui i simboli sono <strong>frammenti di una registrazione</strong>. Il risultato contiene solo suoni dell'originale, e in parte al loro posto: una variazione del suono, non un sorteggio.</p>
-  <div class="controls"><div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><div class="ctl"><label class="lab" for="uni">durata del frammento</label><input type="range" id="uni" data-k="uni" data-log="30,1000" data-u=" ms"><output></output></div></div>
-  <div class="card"><h3 id="t-src">Una scena finta di dieci secondi</h3><p class="sub">In orizzontale il tempo della variazione, in verticale il punto della registrazione da cui viene il frammento. Sulla diagonale i frammenti rimasti al loro posto.</p><div class="chart" id="c-fra" tabindex="0"></div><div class="duo"><div><h3>L'originale</h3><div id="l-so"></div></div><div><h3>La variazione</h3><div id="l-sv"></div></div></div><dl class="read" id="read-f"></dl></div>
-  <p class="foot">La sezione 4 è mia: Dabby lavora sulle note. Le due orbite sono calcolate con Runge-Kutta del quarto ordine, come nell'articolo, ma i miei valori differiscono un po' da quelli stampati nella sua figura 1, e quindi anche il conto delle note rimaste al loro posto: lei ne trova 145 e 98 su 176 per le variazioni 1 e 2. Il file che carichi resta sul tuo computer.</p>
+
+<section id="seconda" data-usa="sc segno sis h ogni dec j avanti">
+  <h2>La seconda orbita, nota per nota</h2>
+  <p>Finora <i>x′</i> lo spostavi tu. Nella tecnica di Dabby lo sposta una seconda orbita: stesse equazioni, stessi passi, partenza appena diversa. Per la variazione 1 comincia con <i>x</i> = 0,999 invece di 1. Il suo primo valore sceglie la prima nota della variazione, il secondo la seconda, e così per 176 volte. I segni sull'asse restano quelli dell'orbita di riferimento.</p>
+  <p>Se le due orbite fossero la stessa, alla nota 10 <i>x′</i> cadrebbe sul segno che la nota 10 aveva lasciato. Con una partenza vicina ci cade accanto, a volte un po' prima e a volte un po' dopo, e il lato fa tutta la differenza.</p>
+  <div class="controls" id="casi"><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":4}'>nota 4: appena prima</button><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":10}'>nota 10: appena dopo</button><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":20}'>nota 20: segno in comune</button><button class="chip" type="button" data-set='{"sc":0.01,"segno":"+","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"j":14}'>variazione 2, nota 14: un altro in mezzo</button></div>
+  <div class="card">
+    <h3 id="t-asse"></h3>
+    <div class="chart" id="c-asse"></div>
+    <ol class="mosse" id="mosse"></ol>
+    <p class="adesso" id="nota-j"></p>
+    <dl class="leggi">
+      <dt>in alto</dt><dd>tutto l'asse con i 176 segni.</dd>
+      <dt>in basso</dt><dd>lo stesso asse ingrandito attorno a <i>x′</i>. I nomi sono scritti solo dove c'è posto.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>il valore <i>x′</i> della seconda orbita a questa nota.</dd>
+      <dt><i class="k-suo"></i>segno grigio spesso</dt><dd>quello che la nota di questo posto aveva lasciato. Se vince lui, la nota non cambia.</dd>
+      <dt><i class="k-altra"></i>segno arancione</dt><dd>ha vinto un altro segno, con un'altra altezza: la nota cambia. Arancione è sempre ciò che non è come nell'originale. </dd>
+      <dt><i class="k-preso"></i>segno in risalto</dt><dd>ha vinto un altro segno, ma l'altezza è la stessa: la nota non cambia.</dd>
+    </dl>
+  </div>
+  <h3>Dodici note di fila</h3>
+  <p>La stessa operazione in tabella, come nella figura 1 di Dabby. Un clic su una riga la porta nel disegno di sopra.</p>
+  <div class="card"><div class="tablebox"><table id="passi-t"><thead><tr><th>nota</th><th>x, riferimento</th><th>x′, seconda orbita</th><th>primo segno a destra</th><th>nell'originale</th><th>nella variazione</th></tr></thead><tbody></tbody></table></div></div>
+  <p>I quattro bottoni sopra il disegno sono i quattro casi possibili. Se <i>x′</i> cade un po' prima del suo segno, lo incontra subito e la nota resta. Se cade un po' dopo, l'ha già superato e ne trova un altro. Se ci cade sopra la nota resta, a meno che lo stesso segno non sia anche di una nota più avanti nel brano. Se cade prima, ma in mezzo c'è un altro segno, prende quello.</p>
+  <p class="note">Perché a destra e non «il segno più vicino»? Con il più vicino, due orbite vicine ridarebbero quasi sempre il brano com'era. Guardando da un lato solo, uno scarto minimo basta a cambiare una nota, purché vada nel verso giusto. La spiegazione è mia: Dabby dà la regola senza confrontarla con altre.</p>
+</section>
+
+<section id="variazione" data-usa="sc segno sis h ogni dec j avanti">
+  <h2>Il Preludio variato</h2>
+  <p>Ripeti la sezione 4 per 176 volte e metti in fila i risultati. Le note grigie sono uguali all'originale, quelle arancioni no.</p>
+  <div class="card">
+    <div class="chart" id="c-var" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, in battute di sedici note.</dd>
+      <dt>in verticale</dt><dd>l'altezza. do4 è il do centrale (Dabby lo chiama C3).</dd>
+      <dt><i class="k-q1"></i>grigio</dt><dd>stessa altezza dell'originale.</dd>
+      <dt><i class="k-q2"></i>arancione</dt><dd>altezza cambiata. </dd>
+      <dt><i class="k-omb"></i>tratto sottile</dt><dd>dov'era la nota di Bach al posto di quella cambiata.</dd>
+      <dt>riga verticale</dt><dd>la nota scelta in alto, quella del disegno della sezione 4.</dd>
+    </dl>
+    <p class="adesso" id="ora-5"></p>
+    <div class="duo"><div><h3>L'originale</h3><div id="l-ori"></div></div><div><h3>La variazione</h3><div id="l-var"></div></div></div>
+    <dl class="read" id="read-v"></dl>
+  </div>
+  <p>Dabby distingue due legami fra variazione e originale. L'<strong>inseguimento</strong> (<i>tracking</i>) c'è quando la seconda orbita resta abbastanza vicina alla prima e le note cadono al loro posto: può esserci o mancare. Il <strong>legame</strong> (<i>linking</i>) c'è sempre, perché sull'asse ci sono solo note del brano. Per quanto l'orbita si allontani, una nota estranea non può uscire.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Ascolta la variazione 1 e poi la 2, con i bottoni in alto. Nella prima cambiano 16 note, nella seconda 76: la partenza è dieci volte più lontana.</li>
+    <li>Porta il passo <i>h</i> a 0,1. <button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.1,"ogni":5,"dec":2}'>imposta</button> Dabby avverte che così le orbite si separano subito. Qui restano uguali 32 note su 176, ma le altre 144 vengono comunque dal Preludio.</li>
+  </ol></div>
+  <p class="note">I miei conteggi non sono quelli dell'articolo. Dabby trova al loro posto 145 note su 176 per la variazione 1 e 98 per la 2; qui sono 159 e 93. La regola è la stessa, e applicata ai numeri stampati nella sua figura 1 dà le sue note. A non coincidere sono le orbite: il quarto valore è 3,67 nell'articolo e 3,74 qui, pur con gli stessi parametri, e più avanti si separano del tutto (alla nota 93 lei è a 15,73, qui si è a −9,91). Per questo da lei la prima nota a cambiare è la nona, che diventa un re5, e qui è la decima.</p>
+</section>
+
+<section id="differenza" data-usa="sc segno sis h ogni dec j avanti">
+  <h2>La differenza fra le due orbite</h2>
+  <p>Per sapere quante note resteranno bisogna fare tutto il conto? Dabby propone una scorciatoia: togliere <i>x′</i> da <i>x</i> e guardare il segno. Se la differenza è positiva, la seconda orbita sta a sinistra della prima e può ancora incontrare il suo segno. Se è negativa l'ha superato.</p>
+  <div class="card">
+    <div class="chart" id="c-dif" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>i primi mille passi del calcolo, non le note: una nota arriva ogni 5 passi, o quanti ne hai scelti in alto. La riga verticale è la nota scelta.</dd>
+      <dt>in verticale</dt><dd><i>x</i> − <i>x′</i>, con sei decimali come nella figura 9 di Dabby.</dd>
+      <dt><i class="k-q1"></i>sopra lo zero</dt><dd><i>x′</i> è rimasta indietro: può inseguire.</dd>
+      <dt><i class="k-q2"></i>sotto lo zero</dt><dd><i>x′</i> è andata oltre: la nota quasi certamente cambia.</dd>
+    </dl>
+    <dl class="read" id="read-d"></dl>
+    <h3>Che fine fanno le 176 note</h3>
+    <div class="tablebox"><table id="tre-casi"><thead><tr><th>dove cade x′, arrotondata</th><th>note</th><th>uguali all'originale</th><th>diverse</th></tr></thead><tbody></tbody></table></div>
+    <p class="adesso" id="ora-6"></p>
+  </div>
+  <p>Un sistema adatto passa spesso da un lato all'altro e resta vicino allo zero: un po' conserva, un po' cambia. Con le partenze della variazione 1 il sistema di Lorenz cambia lato 30 volte in mille passi, l'altro sistema di Lorenz 4 e quello di Rössler 3. Per questo Dabby pensa che il primo sia più adatto, almeno con partenze vicine, pur scrivendo che dalla figura non si ricavano conclusioni definitive.</p>
+  <div class="controls"><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>Lorenz</button><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz84","h":0.01,"ogni":5,"dec":2}'>l'altro sistema di Lorenz</button><button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"rossler","h":0.01,"ogni":5,"dec":2}'>Rössler</button></div>
+  <p>Nella tabella c'è un numero che non ci si aspetta. Nella variazione 1 la differenza non supera mai 0,008, e i valori sono arrotondati a due decimali: 166 volte su 176 <i>x</i> e <i>x′</i> diventano lo stesso numero. Delle 16 note cambiate solo 3 hanno superato il loro segno. Le altre 13 hanno un segno in comune con una nota successiva. Con i miei valori, a cambiare il brano è soprattutto l'arrotondamento. In quelli stampati da Dabby, invece, le due note cambiate fra le prime dodici hanno superato il segno tutte e due.</p>
+</section>
+
+<section id="distanza" data-usa="sc segno sis h ogni dec">
+  <h2>Distanza e decimali</h2>
+  <p>Allora quale manopola decide quanto la variazione si allontana dal brano? Per vederlo si rifà il conto della sezione 5 per molte distanze di partenza, tenendo ferme le altre scelte, e di ogni variazione si segna solo quante note sono rimaste uguali.</p>
+  <div class="card">
+    <h3>Al variare della distanza</h3>
+    <div class="chart" id="c-dist" tabindex="0"></div>
+    <h3>Al variare dei decimali</h3>
+    <div class="chart" id="c-dec" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>ogni colonna</dt><dd>una variazione intera, 176 note.</dd>
+      <dt><i class="k-q1"></i>parte grigia</dt><dd>le note uguali all'originale.</dd>
+      <dt><i class="k-q2"></i>parte arancione</dt><dd>quelle cambiate.</dd>
+      <dt>nel primo</dt><dd>la distanza cresce verso destra, e ogni tacca vale dieci volte quella prima. La riga verticale è la distanza scelta in alto.</dd>
+      <dt>nel secondo</dt><dd>i decimali tenuti, con la distanza scelta in alto. Il numero in grassetto è quello attuale.</dd>
+    </dl>
+    <p class="adesso" id="ora-7"></p>
+  </div>
+  <p>Con due decimali, a sinistra il grigio si ferma a 163 e non arriva mai a 176: sono i 13 segni in comune di prima, che cambiano nota anche se le due orbite sono la stessa. Da un millesimo in su la distanza comincia a contare. Con un centesimo restano uguali 114 note, con un decimo 39.</p>
+  <p>Ci si aspetterebbe che più decimali diano più fedeltà. Non sempre. Con una partenza a un milionesimo, due decimali lasciano uguali 163 note, quattro ne lasciano 175, ma sei ne lasciano solo 126. La regola guarda solo a destra, quindi anche un superamento di un milionesimo basta a perdere il segno. Arrotondare cancella i superamenti più piccoli della cifra tenuta. Se però si arrotonda troppo, molte note finiscono sullo stesso segno: con zero decimali i segni diversi sono 17 per 176 note. Il punto giusto sta in mezzo e dipende dalla distanza: due decimali a un millesimo, quattro a un milionesimo.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Partenze a un milionesimo, prima con due decimali e poi con sei. <button class="chip" type="button" data-set='{"sc":0.000001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2}'>due</button> <button class="chip" type="button" data-set='{"sc":0.000001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":6}'>sei</button> Il primo grafico cambia forma: a sinistra compare molto più arancione.</li>
+    <li>La variazione 1 con zero decimali. <button class="chip" type="button" data-set='{"sc":0.001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":0}'>zero</button> Torna alla sezione 5 e ascoltala: molte note si ripetono, perché tanti <i>x′</i> diversi trovano lo stesso segno.</li>
+  </ol></div>
+  <p class="note">I due grafici e questi conteggi sono miei. Dabby elenca fra i fattori che contano la partenza, il passo, la lunghezza del calcolo e l'arrotondamento, e spiega la regola dell'ultima nota: serve a rendere più probabile una nota diversa.</p>
+</section>
+
+<section id="suono" data-usa="sc segno sis h ogni dec uni">
+  <h2>Frammenti di suono</h2>
+  <p>Nella regola non c'è niente che riguardi le altezze. L'articolo lo dice con l'equazione (5): al posto delle note può esserci una successione di simboli qualsiasi, per esempio parole o pixel. Qui i simboli sono <strong>pezzi di una registrazione</strong>, tagliata in frammenti tutti lunghi uguali. Il frammento 1 lascia il primo segno, il 2 il secondo, e la seconda orbita li rilegge.</p>
+  <div class="controls"><div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><span class="now">resta sul tuo computer</span></div>
+  <div class="card">
+    <h3 id="t-src">Una scena finta di dieci secondi</h3>
+    <div class="chart" id="c-fra" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo della variazione, mentre la ascolti.</dd>
+      <dt>in verticale</dt><dd>il punto della registrazione da cui viene il frammento.</dd>
+      <dt><i class="k-q1"></i>sulla diagonale</dt><dd>frammenti rimasti al loro posto: lì si sente la registrazione com'era.</dd>
+      <dt><i class="k-q2"></i>fuori</dt><dd>frammenti presi altrove, più sotto se vengono da prima, più sopra se vengono da dopo.</dd>
+    </dl>
+    <p class="adesso" id="ora-8"></p>
+    <div class="duo"><div><h3>L'originale</h3><div id="l-so"></div></div><div><h3>La variazione</h3><div id="l-sv"></div></div></div>
+    <dl class="read" id="read-f"></dl>
+  </div>
+  <p>La manopola della distanza adesso va da una registrazione riconoscibile alla sua dispersione, usando sempre e solo i suoi suoni. Quanto la si può spostare prima di non riconoscere più il luogo è la domanda della pagina su <a href="truax2008.html">Truax 2008</a>.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con frammenti da 100 ms la scena è di cento pezzi. A distanza 0,0001 ne restano al loro posto 94. <button class="chip" type="button" data-set='{"sc":0.0001,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"uni":100}'>0,0001</button> A 0,01 sono 65, a 0,1 sono 24. <button class="chip" type="button" data-set='{"sc":0.01,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"uni":100}'>0,01</button> <button class="chip" type="button" data-set='{"sc":0.1,"segno":"-","sis":"lorenz","h":0.01,"ogni":5,"dec":2,"uni":100}'>0,1</button></li>
+    <li>Resta a 0,1 e allunga i frammenti con il cursore in alto. A 100 ms si sentono schegge; verso il secondo un passo o un verso d'uccello possono restare interi dentro il loro frammento.</li>
+  </ol></div>
+</section>
+
+<section id="riepilogo" data-usa="sc segno sis h ogni dec uni">
+  <h2>Riepilogo</h2>
+  <p>I numeri sono sempre gli stessi: i valori <i>x</i> della prima orbita e i valori <i>x′</i> della seconda. Ogni sezione li dispone in un altro modo per rispondere a un'altra domanda.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>sezione</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#coppie">1. Una nota, un numero</a></td><td>nota</td><td>altezza, e <i>x</i></td><td>Quale numero riceve ogni nota?</td></tr>
+    <tr><td><a href="#asse">2. Le note sull'asse</a></td><td><i>x</i></td><td>nota, verso il basso</td><td>Dove lascia il suo segno?</td></tr>
+    <tr><td><a href="#regola">3. La regola di scelta</a></td><td><i>x</i>, con dodici segni</td><td></td><td>A un punto qualsiasi, quale nota tocca?</td></tr>
+    <tr><td><a href="#seconda">4. La seconda orbita</a></td><td><i>x</i>, con tutti i segni</td><td></td><td>Perché questa nota resta, o cambia?</td></tr>
+    <tr><td><a href="#variazione">5. Il Preludio variato</a></td><td>battuta</td><td>altezza</td><td>Che cosa si sente alla fine?</td></tr>
+    <tr><td><a href="#differenza">6. La differenza</a></td><td>passo del calcolo</td><td><i>x</i> − <i>x′</i></td><td>Il sistema alterna conservare e cambiare?</td></tr>
+    <tr><td><a href="#distanza">7. Distanza e decimali</a></td><td>distanza, o decimali</td><td>note uguali e cambiate</td><td>Quanto ci si allontana?</td></tr>
+    <tr><td><a href="#suono">8. Frammenti di suono</a></td><td>tempo della variazione</td><td>tempo della registrazione</td><td>Da dove viene ogni pezzo?</td></tr>
+  </tbody></table></div></div>
+  <h3>In PGE</h3>
+  <p>La regola di Dabby in PGE non si può scrivere: le sue mappe hanno una o due variabili, il sistema di Lorenz ne ha tre, e un'espressione non può cercare in una tabella. Si può però portare il risultato. La variazione della sezione 8 è una lista di posizioni, e <code>pointer.position</code> accetta una lista a gradini: un grano per frammento, ognuno letto dal punto scelto dalla seconda orbita.</p>
+  <p>Lo YAML qui sotto segue i comandi in alto. Le posizioni vanno da 0 a 1 sulla durata del file, e ogni gradino comincia mezzo frammento prima del suo grano, così il grano lo trova già in vigore. La durata del grano è doppia dell'attesa, e i grani vicini si sovrappongono a metà. Lo stream dura un frammento e mezzo in più, perché PGE scarta i grani che escono dalla fine.</p>
+  <div class="card"><div class="controls"><button class="btn" type="button" id="copia">Copia lo YAML</button><span class="now" id="copiato"></span></div><pre class="yaml" id="yaml" tabindex="0"></pre><p class="sub" id="yaml-n"></p></div>
+  <p class="foot">Le sezioni 7 e 8 e lo YAML non sono di Dabby, che lavora sulle note. Le orbite sono calcolate con Runge-Kutta del quarto ordine, come nell'articolo. La stessa idea, un indice che sceglie pezzi di suono da una tabella, è alla base della sintesi concatenativa: vedi <a href="schwarz2006.html">Schwarz 2006</a>.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
 <script>
 (() => {
   const { $, q, it, plot, mount, poly, fillRead, tacche } = G, SR = Suono.SR, M = Mappe;
-  const B = [[60, 64, 67, 72, 76], [60, 62, 69, 74, 77], [59, 62, 67, 74, 77], [60, 64, 67, 72, 76], [60, 64, 69, 76, 81], [60, 62, 66, 69, 74], [59, 62, 67, 74, 79], [59, 60, 64, 67, 72], [57, 60, 64, 67, 72], [50, 57, 62, 66, 72], [55, 59, 62, 67, 71]], BR = B.flatMap(m => [0, 1, 2, 3, 4, 2, 3, 4, 0, 1, 2, 3, 4, 2, 3, 4].map(i => m[i])), N = BR.length, VEL = 7;
+  const B = [[60, 64, 67, 72, 76], [60, 62, 69, 74, 77], [59, 62, 67, 74, 77], [60, 64, 67, 72, 76], [60, 64, 69, 76, 81], [60, 62, 66, 69, 74], [59, 62, 67, 74, 79], [59, 60, 64, 67, 72], [57, 60, 64, 67, 72], [50, 57, 62, 66, 72], [55, 59, 62, 67, 71]], BR = B.flatMap(m => [0, 1, 2, 3, 4, 2, 3, 4, 0, 1, 2, 3, 4, 2, 3, 4].map(i => m[i])), N = BR.length, VEL = 7, PAG = 48, DOD = 12;
   const NOMI = ['do', 'do♯', 're', 'mi♭', 'mi', 'fa', 'fa♯', 'sol', 'la♭', 'la', 'si♭', 'si'], nome = m => NOMI[m % 12] + (Math.floor(m / 12) - 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  const S = { sc: 0.001, segno: '-', sis: 'lorenz', h: 0.01, ogni: 5, dec: 2, j: 9, uni: 100 };
-  const parte2 = () => [1 + (S.segno === '-' ? -S.sc : S.sc), 1, 1], due = (n, dec) => [M.traiettoria(M.DABBY[S.sis], [1, 1, 1], n, S.h, S.ogni, dec), M.traiettoria(M.DABBY[S.sis], parte2(), n, S.h, S.ogni, dec)];
-  let x, xn, g; function calcola() { [x, xn] = due(N, S.dec); g = M.mappaDabby(x, xn); }
+  const S = { sc: 0.001, segno: '-', sis: 'lorenz', h: 0.01, ogni: 5, dec: 2, j: 10, p: 8.5, uni: 100 };
+  const UNO = [1, 1, 1], parte2 = sc => [1 + (S.segno === '-' ? -sc : sc), 1, 1], tr = (da, n, dec) => M.traiettoria(M.DABBY[S.sis], da, n, S.h, S.ogni, dec);
+  const num = v => it(v, S.dec), elenco = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+  let x, xn, g;
+  function calcola() { x = tr(UNO, N, S.dec); xn = tr(parte2(S.sc), N, S.dec); g = M.mappaDabby(x, xn); limiti(); }
   /* dove nessun x è abbastanza grande Dabby suggerisce di rimettere la nota originale */
-  const nota = j => g[j] < 0 ? BR[j] : BR[g[j]], cambia1 = j => nota(j) !== BR[j];
+  const notaDi = (gg, j) => gg[j] < 0 ? BR[j] : BR[gg[j]], nota = j => notaDi(g, j), cambia1 = j => nota(j) !== BR[j];
+  function limiti() { const a = x.slice(0, DOD), lo = Math.min(...a), hi = Math.max(...a), d = (hi - lo) * 0.05 || 0.1, i = $('p'); i.min = Math.floor((lo - d) * 100) / 100; i.max = Math.ceil((hi + d) * 100) / 100; if (S.p < +i.min || S.p > +i.max) S.p = Math.round((lo + hi) * 50) / 100; }
+  /* tacche tonde: passo 1, 2 o 5 per una potenza di dieci */
+  function tonde(lo, hi, n) { const g0 = (hi - lo) / n, e = Math.pow(10, Math.floor(Math.log10(g0))), p = [1, 2, 5, 10].map(k => k * e).find(k => k >= g0 * 0.99), d = Math.max(0, -Math.floor(Math.log10(p) + 1e-9)), o = []; for (let k = Math.ceil(lo / p - 1e-9); k * p <= hi + 1e-9; k++) o.push([k * p, d]); return o; }
+  const riga = (cls, x1, y1, x2, y2) => '<line class="' + cls + '" x1="' + q(x1) + '" y1="' + q(y1) + '" x2="' + q(x2) + '" y2="' + q(y2) + '"/>';
+  const testo = (t, px, py, anc, cls) => '<text' + (cls ? ' class="' + cls + '"' : '') + ' x="' + q(px) + '" y="' + q(py) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + '>' + t + '</text>';
+
+  /* ---- 1. note e numeri affiancati ---- */
+  let pagina = 0, tutti = [];
+  function disegnaCoppie(k0) {
+    const j = k0 === undefined ? S.j - 1 : k0; pagina = Math.floor(j / PAG) * PAG;
+    const da = pagina, a = Math.min(N, da + PAG), n = a - da, xt = []; for (let i = da; i < a; i += 8) xt.push(i + 1);
+    $('t-coppie').textContent = 'Note da ' + (da + 1) + ' a ' + a + ', battute ' + (da / 16 + 1) + '-' + Math.ceil(a / 16);
+    const o = { xd: [da + 0.5, da + PAG + 0.5], xt, m: { l: 48 } }, p = plot($('c-note'), Object.assign({ h: 170, yd: [48, 83], yt: [48, 60, 72], yf: nome, yl: 'altezza' }, o)), w = (p.w - p.m.l - p.m.r) / PAG;
+    mount($('c-note'), p, riga('mark', p.X(j + 1), p.m.t, p.X(j + 1), p.h - p.m.b) + BR.slice(da, a).map((m, i) => '<rect class="orig" x="' + q(p.X(da + i + 1) - w * 0.42) + '" y="' + q(p.Y(m) - 3) + '" width="' + q(w * 0.84) + '" height="6" rx="1.5"/>').join('') + '<circle class="qui" r="5" cx="' + q(p.X(j + 1)) + '" cy="' + q(p.Y(BR[j])) + '"/>',
+      BR.slice(da, a).map((m, i) => ({ x: q(p.X(da + i + 1)), y: q(p.Y(m)), v: nome(m), s: 'nota ' + (da + i + 1) })), 'Le note del Preludio');
+    const fino = Math.min(tutti.length, (a - 1) * S.ogni + 1), fetta = tutti.slice(da * S.ogni, fino), lo = Math.min(...tutti), hi = Math.max(...tutti), mg = (hi - lo) * 0.05, T = tonde(lo, hi, 4);
+    const p2 = plot($('c-orb'), Object.assign({ h: 210, yd: [lo - mg, hi + mg], yt: T.map(t => t[0]), yf: v => it(v, T[0][1]), xl: 'nota', yl: 'x dell’orbita di riferimento' }, o));
+    mount($('c-orb'), p2, riga('mark', p2.X(j + 1), p2.m.t, p2.X(j + 1), p2.h - p2.m.b) + poly('guide', fetta.map((v, i) => [p2.X(da + 1 + i / S.ogni), p2.Y(v)])) + x.slice(da, a).map((v, i) => '<circle class="punto" r="3" cx="' + q(p2.X(da + i + 1)) + '" cy="' + q(p2.Y(v)) + '"/>').join('') + '<circle class="qui" r="5" cx="' + q(p2.X(j + 1)) + '" cy="' + q(p2.Y(x[j])) + '"/>',
+      x.slice(da, a).map((v, i) => ({ x: q(p2.X(da + i + 1)), y: q(p2.Y(v)), v: 'x = ' + num(v), s: 'nota ' + (da + i + 1) + ', ' + nome(BR[da + i]) })), 'I valori x dell’orbita di riferimento');
+    $('ora-1').textContent = 'Adesso: la nota ' + (j + 1) + ' del Preludio è un ' + nome(BR[j]) + ', e l’orbita le dà x = ' + num(x[j]) + (j ? '. Quella prima, un ' + nome(BR[j - 1]) + ', aveva ricevuto ' + num(x[j - 1]) + '.' : ', cioè la partenza.');
+  }
+
+  /* ---- 2. l'orbita girata di un quarto e i segni sull'asse ---- */
+  function disegnaGira() {
+    const j = S.j - 1, lo = Math.min(...x), hi = Math.max(...x), mg = (hi - lo) * 0.05, T = tonde(lo - mg, hi + mg, 6), giu = Math.max(DOD, S.j), poche = S.j <= DOD;
+    const host = $('c-gira'), p = plot(host, { h: 360, xd: [lo - mg, hi + mg * 2.4], yd: [giu * 1.14, 0], xt: T.map(t => t[0]), xf: v => it(v, T[0][1]), yt: poche ? [1, 4, 8, 12] : [1, ...tacche(0, giu, 4).slice(1).map(Math.round)], xl: 'x', yl: 'nota', m: { l: 40 } }), fondo = p.h - p.m.b;
+    const pt = x.slice(0, S.j).map((v, i) => [p.X(v), p.Y(i + 1)]), qui = pt[j];
+    mount(host, p, x.slice(0, S.j).map(v => riga('tick', p.X(v), fondo - 14, p.X(v), fondo)).join('') + riga('preso', qui[0], fondo - 16, qui[0], fondo) + riga('scesa', qui[0], qui[1], qui[0], fondo) + poly('guide', pt) + pt.map((c, i) => '<circle class="punto" r="' + (poche ? 4 : 2.2) + '" cx="' + q(c[0]) + '" cy="' + q(c[1]) + '"/>').join('') + (poche ? pt.map((c, i) => i === j ? '' : testo(nome(BR[i]), c[0] + 8, c[1] + 4, '', 'mlab')).join('') : '') + '<circle class="qui" r="5.5" cx="' + q(qui[0]) + '" cy="' + q(qui[1]) + '"/>' + testo(nome(BR[j]) + ' (nota ' + S.j + ')', qui[0] > p.w - 100 ? qui[0] - 9 : qui[0] + 9, qui[1] + 4, qui[0] > p.w - 100 ? 'end' : '', 'mlab'),
+      pt.map((c, i) => ({ x: q(c[0]), y: q(c[1]), v: nome(BR[i]) + ' in x = ' + num(x[i]), s: 'nota ' + (i + 1) })), 'L’orbita di riferimento con il tempo verso il basso, e i segni sull’asse', 'xy');
+    const o = x.slice(0, S.j).map((v, i) => i).sort((a, b) => x[a] - x[b] || a - b), k = o.indexOf(j), a = o[k - 1], b = o[k + 1], dice = i => 'della nota ' + (i + 1) + ', un ' + nome(BR[i]);
+    $('ora-2').textContent = 'Adesso sull’asse ' + (S.j === 1 ? 'c’è un segno solo, quello della nota 1, un ' + nome(BR[0]) + ', in ' + num(x[0]) + '.' : 'ci sono ' + S.j + ' note. L’ultima, un ' + nome(BR[j]) + ', sta in ' + num(x[j]) + '. ' + (a === undefined ? 'A sinistra non ha nessuno' : 'Il segno più vicino a sinistra è ' + dice(a)) + (b === undefined ? '; a destra non c’è nessuno.' : '; a destra ' + dice(b) + '.'));
+  }
+
+  /* ---- l'asse con i segni, la freccia e i territori: serve alle sezioni 3 e 4 ---- */
+  /* nomi a bandierina, da destra verso sinistra: ogni asta sale quanto basta per non toccare i nomi alla sua destra */
+  function bandiere(L) { const fatte = []; for (const b of [...L].sort((u, v) => v.px - u.px)) { const f = b.px + b.t.length * 6.6 + 9; let r = 0; for (const c of fatte) if (c.px < f) r = Math.max(r, c.r + 1); fatte.push(Object.assign({}, b, { r })); } return fatte; }
+  /* segni = [{ x, i, cls, primo }], i = indice della nota; restituisce il disegno e l'altezza usata */
+  function asse(o) {
+    const { w, X, segni, xp, iScelto, righe, su, clsScelto } = o, dentro = segni.filter(s => X(s.x) >= 14 && X(s.x) <= w - 14), per = new Map();
+    for (const s of dentro) { const k = per.get(s.x); if (!k || s.i > k.i || s.primo) per.set(s.x, s); }
+    const eti = s => ({ px: X(s.x), t: nome(BR[s.i]) + ' (' + (s.i + 1) + ')', cls: s.i === iScelto ? 'mlab' : '' });
+    let L = dentro.filter(s => s.primo).map(eti); for (const s of [...per.values()].filter(s => !s.primo).sort((a, b) => Math.abs(a.x - xp) - Math.abs(b.x - xp))) { const e = eti(s); if (e.px + e.t.length * 6.6 > w) continue; const prova = [...L, e]; if (Math.max(0, ...bandiere(prova).map(b => b.r)) < righe) L = prova; }
+    const F = bandiere(L), nr = Math.max(0, ...F.map(b => b.r)) + 1, yL = su + nr * 16 + 6, yA = yL + 26; let s = '';
+    const bordi = [...new Set(segni.map(a => a.x))].sort((a, b) => a - b), clip = v => Math.max(14, Math.min(w - 14, X(v))), px = X(xp), sc = iScelto >= 0 ? X(segni.find(a => a.i === iScelto).x) : null;
+    bordi.forEach((b, k) => { const a = k ? clip(bordi[k - 1]) : 14, c = clip(b); if (c > a && k % 2) s += '<rect class="campo" x="' + q(a) + '" y="' + yL + '" width="' + q(c - a) + '" height="26"/>'; });
+    if (iScelto >= 0) { const v = segni.find(a => a.i === iScelto).x, k = bordi.indexOf(v), a = k ? clip(bordi[k - 1]) : 14; s += '<rect class="mio" x="' + q(a) + '" y="' + yL + '" width="' + q(Math.max(1, clip(v) - a)) + '" height="26"/>'; }
+    for (const b of F) s += riga('filetto', b.px, yL, b.px, su + (nr - 1 - b.r) * 16 + 4);
+    s += riga('axis', 14, yA, w - 14, yA) + dentro.map(a => riga(a.cls || 'tick', X(a.x), yL, X(a.x), yA)).join('');
+    if (sc !== null) s += riga(clsScelto, sc, yL - 5, sc, yA + 3);
+    if (sc !== null && sc - px > 12) s += '<path class="frec" d="M' + q(px + 7) + ',' + (yL + 13) + ' H' + q(sc - 4) + ' m-6,-4 l6,4 l-6,4"/>';
+    if (sc === null) s += '<path class="frec" d="M' + q(px + 7) + ',' + (yL + 13) + ' H' + (w - 16) + ' m-6,-4 l6,4 l-6,4" stroke-dasharray="4 4"/>';
+    s += riga('frec', px, yL + 13, px, yA + 22) + '<circle class="dot" r="6.5" cx="' + q(px) + '" cy="' + (yL + 13) + '"/>';
+    for (const b of F) s += testo(b.t, b.px + 3, su + (nr - 1 - b.r) * 16 + 12, '', b.cls);
+    for (const [t, d] of tonde(o.lo, o.hi, w < 500 ? 3 : 6)) { const a = X(t); if (Math.abs(a - px) > 42 && a > 14 && a < w - 14) s += testo(it(t, d), a, yA + 17, 'middle'); }
+    s += testo('x′ = ' + o.val, Math.max(40, Math.min(w - 40, px)), yA + 37, 'middle', 'mlab'); return { s, h: yA + 44 };
+  }
+  const svg = (w, h, s, label) => '<svg width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '">' + s + '</svg>';
+
+  /* ---- 3. la regola con dodici segni ---- */
+  let XR = null;
+  function disegnaRegola() {
+    const host = $('c-regola'), w = Math.max(280, host.clientWidth), a = x.slice(0, DOD), lo = +$('p').min, hi = +$('p').max, X = v => 14 + (v - lo) / (hi - lo) * (w - 84), i = M.mappaDabby(a, [S.p])[0]; XR = pxl => lo + (pxl - 14) / (w - 84) * (hi - lo);
+    const r = asse({ w, X, lo, hi, segni: a.map((v, k) => ({ x: v, i: k })), xp: S.p, val: it(S.p, 2), iScelto: i, clsScelto: 'preso', righe: 12, su: 4 });
+    host.innerHTML = svg(w, r.h, r.s, 'L’asse con i segni delle prime dodici note');
+    const o = [...new Set(a)].sort((u, v) => u - v), k = i < 0 ? -1 : o.indexOf(a[i]);
+    $('ora-3').textContent = 'Adesso x′ = ' + it(S.p, 2) + '. ' + (i < 0 ? 'A destra non c’è più nessun segno: la regola non dà nessuna nota.' : (S.p === a[i] ? 'Sotto c’è proprio il segno della nota ' : 'Verso destra il primo segno è a ' + num(a[i]) + ', quello della nota ') + (i + 1) + ': suona un ' + nome(BR[i]) + '. ' + (k ? 'La risposta è la stessa da dopo ' + num(o[k - 1]) + ' fino a ' + num(a[i]) + ' compreso.' : 'È il primo segno dell’asse, e risponde per tutto quello che gli sta a sinistra.'));
+  }
+  { const host = $('c-regola'); let giu = false; const va = e => { S.p = Math.max(+$('p').min, Math.min(+$('p').max, Math.round(XR(e.clientX - host.getBoundingClientRect().left) * 100) / 100)); agg(); disegnaRegola(); };
+    host.addEventListener('pointerdown', e => { giu = true; host.setPointerCapture(e.pointerId); va(e); }); host.addEventListener('pointermove', e => { if (giu) va(e); }); for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { giu = false; }); }
+
+  /* ---- 4. una nota alla volta ---- */
   function disegnaAsse() {
-    const j = S.j - 1, host = $('c-asse'), w = Math.max(280, host.clientWidth), h = 210, lo = Math.min(...x, ...xn) - 1, hi = Math.max(...x, ...xn) + 1, X = v => 14 + (v - lo) / (hi - lo) * (w - 28), v = xn[j], i = g[j], z = [...x].sort((a, b) => Math.abs(a - v) - Math.abs(b - v)), semi = Math.max(Math.abs(z[Math.min(N - 1, 9)] - v), i < 0 ? 1 : (x[i] - v) * 1.3, Math.pow(10, -S.dec) * 2, 1e-5), Z = a => w / 2 + (a - v) / semi * (w / 2 - 30); let s = '<svg width="' + w + '" height="' + h + '" role="img" aria-label="Asse x con le note assegnate">';
-    s += '<line class="axis" x1="14" x2="' + (w - 14) + '" y1="46" y2="46"/>' + x.map(a => '<line class="tick" x1="' + q(X(a)) + '" x2="' + q(X(a)) + '" y1="36" y2="46"/>').join('') + '<path class="band" d="M' + q(X(v - semi)) + ',46 L' + q(X(v + semi)) + ',46 L' + (w - 14) + ',120 L14,120Z"/><circle class="dot" r="5" cx="' + q(X(v)) + '" cy="46"/>';
-    for (const t of tacche(Math.ceil(lo), Math.floor(hi), 4)) s += '<text x="' + q(X(t)) + '" y="18" text-anchor="middle">' + it(t, 0) + '</text>';
-    s += '<line class="axis" x1="14" x2="' + (w - 14) + '" y1="140" y2="140"/>'; const vis = x.map((a, k) => [a, k]).filter(a => Math.abs(a[0] - v) <= semi).sort((a, b) => a[0] - b[0]); let ult = -99; const pref = new Set([i]); for (const [a, k] of vis) { const on = k === i, px = Z(a); s += '<line class="tick' + (on ? ' on' : '') + '" x1="' + q(px) + '" x2="' + q(px) + '" y1="' + (on ? 118 : 124) + '" y2="140"/>'; if (on || (px - ult > 58 && (i < 0 || Math.abs(px - Z(x[i])) > 58))) { s += '<text class="' + (on ? 'mlab' : '') + '" x="' + q(px) + '" y="112" text-anchor="middle">' + nome(BR[k]) + ' (' + (k + 1) + ')</text>'; ult = px; } }
-    s += '<circle class="dot" r="6" cx="' + w / 2 + '" cy="140"/><text class="mlab" x="' + w / 2 + '" y="196" text-anchor="middle">x′ = ' + it(v, Math.max(2, S.dec)) + '</text>'; if (i >= 0) { const px = Z(x[i]); s += '<path class="frec" d="M' + w / 2 + ',150 Q' + q((w / 2 + px) / 2) + ',182 ' + q(px) + ',150 l-6,9 m6,-9 l-9,4"/>'; }
-    host.innerHTML = s + '</svg>'; $('t-asse').textContent = 'Nota ' + S.j + ' di ' + N;
-    $('nota-j').textContent = i < 0 ? 'x′ è più grande di tutti i segni: non c’è nessuna nota da assegnare. Dabby suggerisce di metterne una a mano o di tenere l’originale.' : 'Il primo segno a destra di x′ è quello della nota ' + (i + 1) + ' (x = ' + it(x[i], Math.max(2, S.dec)) + '), un ' + nome(BR[i]) + '. Nell’originale al posto ' + S.j + ' c’è un ' + nome(BR[j]) + (i === j ? ': le due orbite si inseguono.' : BR[i] === BR[j] ? ': è la stessa altezza, presa da un altro punto del brano.' : ': la nota cambia.');
+    const j = S.j - 1, host = $('c-asse'), w = Math.max(280, host.clientWidth), v = xn[j], i = g[j], mn = Math.min(...x, ...xn), mx = Math.max(...x, ...xn), bo = (mx - mn) * 0.03, X = a => 14 + (a - mn + bo) / (mx - mn + 2 * bo) * (w - 28);
+    const vic = x.map(a => Math.abs(a - v)).sort((a, b) => a - b), base = Math.max(vic[8], i < 0 ? 0 : (x[i] - v) * 1.35, Math.pow(10, -S.dec) * 2, 1e-5), suo = Math.abs(x[j] - v) * 1.2, semi = suo > base && suo < base * 4 ? suo : base, lo = v - semi, hi = v + semi, Z = a => w / 2 + (a - v) / semi * (w / 2 - 24);
+    let s = ''; for (const [t, d] of tonde(mn, mx, w < 500 ? 4 : 8)) s += testo(it(t, d), X(t), 12, 'middle');
+    s += '<path class="band" d="M' + q(X(lo)) + ',36 L' + q(X(hi)) + ',36 L' + (w - 14) + ',58 L14,58Z"/>' + riga('axis', 14, 36, w - 14, 36) + x.map(a => riga('tick', X(a), 24, X(a), 36)).join('') + '<circle class="dot" r="5" cx="' + q(X(v)) + '" cy="36"/>';
+    const r = asse({ w, X: Z, lo, hi, segni: x.map((a, k) => ({ x: a, i: k, cls: k === j ? 'suo' : '', primo: k === j || k === i })), xp: v, val: num(v), iScelto: i, clsScelto: i === j ? 'suo' : cambia1(j) ? 'altra' : 'preso', righe: w < 500 ? 5 : 3, su: 64 });
+    host.innerHTML = svg(w, r.h, s + r.s, 'Asse con tutti i segni, e l’ingrandimento attorno a x′');
+    $('t-asse').textContent = 'Nota ' + S.j + ' di ' + N + ', battuta ' + (Math.floor(j / 16) + 1);
+    const m = ['La seconda orbita, arrivata alla nota ' + S.j + ', vale x′ = ' + num(v) + '.', i < 0 ? 'Verso destra non c’è nessun segno: x′ è più grande di tutti.' : v === x[i] ? 'In quel punto c’è un segno. ' + (x.filter(a => a === v).length > 1 ? 'Lo hanno lasciato le note ' + elenco(x.map((a, k) => a === v ? k + 1 : 0).filter(Boolean)) + ', e vale l’ultima.' : 'Lo aveva lasciato la nota ' + (i + 1) + '.') : 'Andando verso destra, il primo segno è a ' + num(x[i]) + '. Lo aveva lasciato la nota ' + (i + 1) + (x.filter(a => a === x[i]).length > 1 ? ', l’ultima fra quelle con quel valore.' : '.'), i < 0 ? 'La pagina tiene la nota dell’originale, un ' + nome(BR[j]) + '.' : 'La nota ' + (i + 1) + ' del Preludio è un ' + nome(BR[i]) + '. La variazione, al posto ' + S.j + ', suona quella.'];
+    $('mosse').innerHTML = m.map(t => '<li>' + t + '</li>').join('');
+    const dv = Math.abs(v - x[j]), dove = v === x[j] ? 'x′ è caduta esattamente sul segno della nota ' + S.j : 'x′ è caduta ' + it(dv, S.dec) + (v < x[j] ? ' prima del' : ' dopo il') + ' segno della nota ' + S.j + ', che è a ' + num(x[j]);
+    $('nota-j').textContent = 'Nell’originale qui c’è un ' + nome(BR[j]) + ', quindi la nota ' + (cambia1(j) ? 'cambia. ' : 'resta. ') + dove + (i < 0 ? '.' : i === j ? (v === x[j] ? '.' : ', e andando a destra lo incontra per primo.') : v > x[j] ? ', e quel segno è già alle spalle.' : v === x[j] ? ', che però è anche quello della nota ' + (i + 1) + '.' : ', ma prima ne incontra un altro.') + (i !== j && i >= 0 && !cambia1(j) ? ' Il segno scelto è di un’altra nota, con la stessa altezza.' : '');
+    const da = Math.min(N - DOD, Math.floor(j / DOD) * DOD); let t = '';
+    for (let k = da; k < da + DOD; k++) t += '<tr data-j="' + (k + 1) + '"' + (k === j ? ' class="ora"' : '') + '><td class="num">' + (k + 1) + '</td><td class="num">' + num(x[k]) + '</td><td class="num">' + num(xn[k]) + '</td><td class="num">' + (g[k] < 0 ? 'nessuno' : num(x[g[k]]) + ', nota ' + (g[k] + 1)) + '</td><td>' + nome(BR[k]) + '</td><td' + (cambia1(k) ? ' class="muta"' : '') + '>' + nome(nota(k)) + '</td></tr>';
+    $('passi-t').tBodies[0].innerHTML = t;
   }
-  $('avanti').addEventListener('click', () => { for (let k = 1; k <= N; k++) { const j = (S.j - 1 + k) % N; if (cambia1(j)) { S.j = j + 1; agg(); disegnaAsse(); return; } } $('nota-j').textContent = 'Con questa partenza non cambia nessuna nota.'; });
+  $('passi-t').addEventListener('click', e => { const r = e.target.closest('tr[data-j]'); if (r) { S.j = +r.dataset.j; agg(); cambia(['j']); } });
+  $('uno').addEventListener('click', () => { S.j = S.j % N + 1; agg(); cambia(['j']); });
+  $('avanti').addEventListener('click', () => { for (let k = 0; k < N; k++) { const j = (S.j + k) % N; if (cambia1(j)) { S.j = j + 1; agg(); cambia(['j']); return; } } $('nota-j').textContent = 'Con questi valori non cambia nessuna nota.'; });
+
+  /* ---- 5. la variazione ---- */
   function disegnaVar() {
-    const p = plot($('c-var'), { h: 280, xd: [0, N], yd: [48, 83], xt: tacche(0, N, 11).slice(0, 11), xf: v => String(v / 16 + 1), yt: [48, 60, 72], yf: nome, xl: 'battuta', yl: 'altezza' }), w = (p.w - p.m.l - p.m.r) / N; let b = ''; const pts = [];
-    for (let j = 0; j < N; j++) { const c = cambia1(j), y = p.Y(nota(j)); b += '<rect class="' + (c ? 'bar2' : 'ug') + '" x="' + q(p.X(j)) + '" y="' + q(y - 3) + '" width="' + q(Math.max(2, w - 1)) + '" height="6" rx="1.5"/>'; pts.push({ x: q(p.X(j + 0.5)), y: q(y), v: nome(nota(j)) + (c ? ' invece di ' + nome(BR[j]) : ''), s: 'nota ' + (j + 1) + ', battuta ' + (Math.floor(j / 16) + 1) }); }
-    mount($('c-var'), p, b, pts, 'La variazione, nota per nota'); const st = BR.filter((_, j) => !cambia1(j)).length, id = g.filter((a, j) => a === j).length;
-    fillRead('read-v', [['note uguali all’originale', st + ' su ' + N], ['orbite che si inseguono', id + ' volte su ' + N], ['x′ senza nota alla sua destra', String(g.filter(a => a < 0).length)], ['note che il brano non aveva', '0']]);
+    const p = plot($('c-var'), { h: 280, xd: [0, N], yd: [48, 83], xt: tacche(0, N, 11).slice(0, 11), xf: v => String(v / 16 + 1), yt: [48, 60, 72], yf: nome, xl: 'battuta', yl: 'altezza', m: { l: 48 } }), w = (p.w - p.m.l - p.m.r) / N; let b = riga('mark', p.X(S.j - 0.5), p.m.t, p.X(S.j - 0.5), p.h - p.m.b); const pts = [], rett = (cls, j, y, h) => '<rect class="' + cls + '" x="' + q(p.X(j)) + '" y="' + q(y - h / 2) + '" width="' + q(Math.max(2, w - 1)) + '" height="' + h + '" rx="1"/>';
+    for (let j = 0; j < N; j++) { const c = cambia1(j), y = p.Y(nota(j)); b += (c ? rett('ombra', j, p.Y(BR[j]), 2) : '') + rett(c ? 'bar2' : 'orig', j, y, 6); pts.push({ x: q(p.X(j + 0.5)), y: q(y), v: nome(nota(j)) + (c ? ' invece di ' + nome(BR[j]) : ''), s: 'nota ' + (j + 1) + ', battuta ' + (Math.floor(j / 16) + 1) }); }
+    mount($('c-var'), p, b, pts, 'La variazione, nota per nota');
+    const st = BR.filter((_, j) => !cambia1(j)).length, id = g.filter((a, j) => a === j).length, v0 = g.filter(a => a < 0).length, prima = BR.findIndex((_, j) => cambia1(j));
+    $('ora-5').textContent = 'Adesso la seconda orbita parte da x = ' + it(parte2(S.sc)[0], 6).replace(/0+$/, '').replace(/,$/, '') + '. ' + (prima < 0 ? 'Le note sono tutte uguali all’originale.' : 'Le note uguali all’originale sono ' + st + ' su ' + N + ', le altre ' + (N - st) + ' cambiano. La prima a cambiare è la ' + (prima + 1) + ': ' + nome(nota(prima)) + ' invece di ' + nome(BR[prima]) + '.');
+    fillRead('read-v', [['al loro posto (inseguimento)', id + ' su ' + N], ['uguali, prese da un altro posto', String(st - id - v0)], ['cambiate', String(N - st)], ['senza segno a destra', String(v0)]]);
   }
-  const suona = f => Suono.rifinisci([Suono.note(BR.map((_, j) => ({ t: j / VEL, hz: hz(f(j)), dur: 1.6 / VEL, amp: 0.5 })), N / VEL + 0.6)]), cur = t => { const j = t === null ? null : Math.min(N - 1, Math.floor(t * VEL)); G.cursore($('c-var'), j === null ? null : j + 0.5); };
-  const lO = Suono.lettore($('l-ori'), { nome: 'preludio', rendi: () => suona(j => BR[j]), tempo: cur }), lV = Suono.lettore($('l-var'), { nome: 'variazione', rendi: () => suona(nota), tempo: cur });
+  const suona = f => Suono.rifinisci([Suono.note(BR.map((_, j) => ({ t: j / VEL, hz: hz(f(j)), dur: 1.6 / VEL, amp: 0.5 })), N / VEL + 0.6)]), quale = t => t === null ? null : Math.min(N - 1, Math.floor(t * VEL)), cur = t => { const j = quale(t); G.cursore($('c-var'), j === null ? null : j + 0.5); };
+  Suono.lettore($('l-uno'), { nome: 'preludio', rendi: () => suona(j => BR[j]), tempo: t => { const j = quale(t), c = j === null ? S.j - 1 : j; if (j === null || Math.floor(c / PAG) * PAG !== pagina) disegnaCoppie(c); G.cursore($('c-note'), j === null ? null : j + 1); G.cursore($('c-orb'), j === null ? null : j + 1, j === null ? undefined : x[j]); } });
+  Suono.lettore($('l-ori'), { nome: 'preludio', rendi: () => suona(j => BR[j]), tempo: cur });
+  const lV = Suono.lettore($('l-var'), { nome: 'variazione', rendi: () => suona(nota), tempo: cur });
+
+  /* ---- 6. la differenza ---- */
   function disegnaDif() {
-    const n = 1000, a = M.traiettoria(M.DABBY[S.sis], [1, 1, 1], n, S.h, 1, 6), b = M.traiettoria(M.DABBY[S.sis], parte2(), n, S.h, 1, 6), d = a.map((v, i) => v - b[i]), m = Math.max(1e-6, ...d.map(Math.abs)), dc = Math.max(1, Math.ceil(-Math.log10(m)) + 1), p = plot($('c-dif'), { h: 200, xd: [0, n], yd: [-m, m], xt: tacche(0, n, 5), yt: [-m, 0, m], yf: v => it(v, dc), xl: 'passi di calcolo', yl: 'x − x′', m: { l: 64 } });
-    mount($('c-dif'), p, poly('ln" style="stroke-width:1.3', d.map((v, i) => [p.X(i), p.Y(v)])), d.map((v, i) => ({ x: q(p.X(i)), y: q(p.Y(v)), v: it(v, dc + 2), s: 'passo ' + i + (v > 0 ? ': può inseguire' : v < 0 ? ': supera' : '') })).filter((_, i) => i % 4 === 0), 'Differenza fra le due orbite'); let k = 0, u = 0; for (const v of d) { const s = Math.sign(v); if (s && u && s !== u) k++; if (s) u = s; } const pos = d.filter(v => v >= 0).length / n;
-    fillRead('read-d', [['alternanze di segno', String(k)], ['tempo con differenza positiva o nulla', it(pos * 100, 0) + '%'], ['distanza massima', it(m, dc)]]);
+    const n = 1000, a = M.traiettoria(M.DABBY[S.sis], UNO, n, S.h, 1, 6), b = M.traiettoria(M.DABBY[S.sis], parte2(S.sc), n, S.h, 1, 6), d = a.map((v, i) => v - b[i]), m = Math.max(1e-6, ...d.map(Math.abs)), dc = Math.max(1, Math.ceil(-Math.log10(m)) + 1), p = plot($('c-dif'), { h: 220, xd: [0, n], yd: [-m, m], xt: tacche(0, n, w5()), yt: [-m, 0, m], yf: v => it(v, dc), xl: 'passi di calcolo', yl: 'x − x′', m: { l: 74 } }), s = (S.j - 1) * S.ogni, y0 = q(p.Y(0));
+    const area = (cls, f) => '<path class="' + cls + '" d="M' + q(p.X(0)) + ',' + y0 + d.map((v, i) => 'L' + q(p.X(i)) + ',' + q(p.Y(f(v)))).join('') + 'L' + q(p.X(n - 1)) + ',' + y0 + 'Z"/>';
+    mount($('c-dif'), p, (s < n ? riga('mark', p.X(s), p.m.t, p.X(s), p.h - p.m.b) : '') + area('area1', v => Math.max(0, v)) + area('area2', v => Math.min(0, v)), d.map((v, i) => ({ x: q(p.X(i)), y: q(p.Y(v)), v: it(v, Math.min(6, dc + 2)), s: 'passo ' + i + (v > 0 ? ': può inseguire' : v < 0 ? ': ha superato' : ': uguali') })).filter((_, i) => i % 4 === 0), 'Differenza fra le due orbite');
+    let k = 0, u = 0; for (const v of d) { const z = Math.sign(v); if (z && u && z !== u) k++; if (z) u = z; } const pos = d.filter(v => v > 0).length / n;
+    fillRead('read-d', [['volte che cambia lato', String(k)], ['passi con differenza positiva', it(pos * 100, 0) + '%'], ['distanza massima', it(m, Math.min(6, dc + 1))]]);
+    const c = { p: [0, 0], z: [0, 0], d: [0, 0] }; x.forEach((v, j) => { c[xn[j] < v ? 'p' : xn[j] === v ? 'z' : 'd'][cambia1(j) ? 1 : 0]++; });
+    $('tre-casi').tBodies[0].innerHTML = [['p', 'prima del suo segno (differenza positiva)'], ['z', 'proprio sul suo segno (zero)'], ['d', 'oltre il suo segno (negativa)']].map(([r, t]) => '<tr><td class="testo">' + t + '</td><td class="num">' + (c[r][0] + c[r][1]) + '</td><td class="num">' + c[r][0] + '</td><td class="num">' + c[r][1] + '</td></tr>').join('');
+    const tot = c.p[1] + c.z[1] + c.d[1], om = t => t === 1 ? 'una' : t, perche = [[c.d[1], 'perché x′ ha superato il segno'], [c.z[1], 'perché il segno è anche di una nota successiva'], [c.p[1], 'perché x′ ne ha incontrato un altro prima']].filter(a => a[0]).map(a => om(a[0]) + ' ' + a[1]);
+    $('ora-6').textContent = 'Adesso, con ' + S.dec + (S.dec === 1 ? ' decimale' : ' decimali') + (tot ? (tot === 1 ? ', cambia una nota: ' : ', cambiano ' + tot + ' note: ') + elenco(perche) + '.' : ', non cambia nessuna nota.');
   }
-  /* ---- frammenti ---- */
-  let src = Suono.scena(), gf = [], uf = 1;
-  function frammenti() { uf = Math.round(S.uni / 1000 * SR); const n = Math.max(2, Math.floor(src.length / uf)), [a, b] = due(n, S.dec); gf = M.mappaDabby(a, b).map((v, j) => v < 0 ? j : v); }
-  function disegnaFra() { const n = gf.length, L = n * uf / SR, o = { h: 260, xd: [0, L], yd: [0, L], xt: tacche(0, L, 5), yt: tacche(0, L, 5), xf: v => it(v, 1), yf: v => it(v, 1), xl: 'secondi nella variazione', yl: 'secondi nella registrazione' }, p = plot($('c-fra'), o), u = uf / SR; let b = ''; const pts = []; gf.forEach((i, j) => { const x1 = p.X(j * u), y1 = p.Y(i * u), w = Math.max(1.5, p.X(u) - p.X(0)); b += '<line x1="' + q(x1) + '" y1="' + q(y1) + '" x2="' + q(x1 + w) + '" y2="' + q(p.Y((i + 1) * u)) + '" style="stroke:var(' + (i === j ? '--ref' : '--series2') + ');stroke-width:2.5"/>'; if (n <= 400 || j % Math.ceil(n / 400) === 0) pts.push({ x: q(x1 + w / 2), y: q(y1), v: i === j ? 'al suo posto' : 'viene da ' + it(i * u, 2) + ' s', s: 'frammento ' + (j + 1) + ' · ' + it(j * u, 2) + ' s' }); }); mount($('c-fra'), p, b, pts, 'Da dove viene ogni frammento', 'xy'); const id = gf.filter((i, j) => i === j).length; fillRead('read-f', [['frammenti', String(n)], ['rimasti al loro posto', id + ' (' + it(id / n * 100, 0) + '%)'], ['frammenti diversi usati', String(new Set(gf).size)]]); }
+  const w5 = () => $('c-dif').clientWidth < 500 ? 4 : 5;
+
+  /* ---- 7. quante note restano, al variare di distanza e decimali ---- */
+  function colonne(host, p, V, pts, label, sotto) { const w = (p.w - p.m.l - p.m.r) / V.length; mount(host, p, V.map((v, i) => { const a = p.m.l + i * w, y = p.Y(v), gap = Math.min(4, w * 0.18); return '<rect class="bar2" x="' + q(a + gap / 2) + '" y="' + q(p.Y(N)) + '" width="' + q(w - gap) + '" height="' + q(y - p.Y(N)) + '"/><rect class="orig" x="' + q(a + gap / 2) + '" y="' + q(y) + '" width="' + q(w - gap) + '" height="' + q(p.Y(0) - y) + '"/>'; }).join('') + (sotto || ''), pts(w), label); }
+  function disegnaDist() {
+    const conta = (a, b) => { const gg = M.mappaDabby(a, b); return BR.filter((m, j) => notaDi(gg, j) === m).length; }, NC = 49, D = tacche(-6, 0, NC - 1).map(e => Math.pow(10, e)), V = D.map(d => conta(x, tr(parte2(d), N, S.dec))), mz = 3 / (NC - 1), yt = [0, 44, 88, 132, 176], stretto = $('c-dist').clientWidth < 500;
+    const p = plot($('c-dist'), { h: 230, xd: [-6 - mz, mz], yd: [0, N], xt: stretto ? [-6, -4, -2, 0] : [-6, -5, -4, -3, -2, -1, 0], xf: e => it(Math.pow(10, e), -e), yt, xl: 'distanza fra le partenze', yl: 'note', m: { r: 26 } }), e = Math.log10(S.sc);
+    colonne($('c-dist'), p, V, w => V.map((v, i) => ({ x: q(p.m.l + (i + 0.5) * w), y: q(p.Y(v)), v: v + ' uguali, ' + (N - v) + ' cambiate', s: 'distanza ' + it(D[i], 6) })), 'Note uguali all’originale al variare della distanza', riga('preso', p.X(e), p.m.t - 4, p.X(e), p.h - p.m.b));
+    const da1 = tr(UNO, N, 12), db1 = tr(parte2(S.sc), N, 12), ar = (v, d) => { const k = Math.pow(10, d); return Math.round(v * k) / k; }, W = [0, 1, 2, 3, 4, 5, 6].map(d => conta(da1.map(v => ar(v, d)), db1.map(v => ar(v, d))));
+    const p2 = plot($('c-dec'), { h: 190, xd: [-0.5, 6.5], yd: [0, N], xt: [0, 1, 2, 3, 4, 5, 6].filter(d => d !== S.dec), yt, xl: 'decimali tenuti', yl: 'note', m: { r: 26, b: 42 } });
+    colonne($('c-dec'), p2, W, w => W.map((v, i) => ({ x: q(p2.m.l + (i + 0.5) * w), y: q(p2.Y(v)), v: v + ' uguali, ' + (N - v) + ' cambiate', s: i + ' decimali' })), 'Note uguali all’originale al variare dei decimali', testo('<tspan style="font-weight:700">' + S.dec + '</tspan>', p2.X(S.dec), p2.h - p2.m.b + 16, 'middle', 'mlab'));
+    const best = W.indexOf(Math.max(...W)), ora = conta(x, xn), nd = d => d === 1 ? 'un decimale' : d + ' decimali';
+    $('ora-7').textContent = 'Adesso, a distanza ' + it(S.sc, 6) + ' e con ' + nd(S.dec) + ', restano uguali ' + ora + ' note su ' + N + '. Con questa distanza l’originale si conserva di più con ' + nd(best) + ' (' + W[best] + ' note) e di meno con ' + nd(W.indexOf(Math.min(...W))) + ' (' + Math.min(...W) + '). I segni diversi sull’asse sono adesso ' + new Set(x).size + '.';
+  }
+
+  /* ---- 8. frammenti ---- */
+  let src = Suono.scena(), gf = [], uf = 1, fileNome = 'originale.wav';
+  function frammenti() { uf = Math.round(S.uni / 1000 * SR); const n = Math.max(2, Math.floor(src.length / uf)); gf = M.mappaDabby(tr(UNO, n, S.dec), tr(parte2(S.sc), n, S.dec)).map((v, j) => v < 0 ? j : v); }
+  function disegnaFra() {
+    const n = gf.length, L = n * uf / SR, p = plot($('c-fra'), { h: 260, xd: [0, L], yd: [0, L], xt: tacche(0, L, 5), yt: tacche(0, L, 5), xf: v => it(v, 1), yf: v => it(v, 1), xl: 'secondi nella variazione', yl: 'secondi nella registrazione' }), u = uf / SR; let b = ''; const pts = [];
+    gf.forEach((i, j) => { const x1 = p.X(j * u), y1 = p.Y(i * u), w = Math.max(1.5, p.X(u) - p.X(0)); b += '<line x1="' + q(x1) + '" y1="' + q(y1) + '" x2="' + q(x1 + w) + '" y2="' + q(p.Y((i + 1) * u)) + '" style="stroke:var(' + (i === j ? '--ref' : '--series2') + ');stroke-width:3"/>'; if (n <= 400 || j % Math.ceil(n / 400) === 0) pts.push({ x: q(x1 + w / 2), y: q(y1), v: i === j ? 'al suo posto' : 'viene da ' + it(i * u, 2) + ' s', s: 'frammento ' + (j + 1) + ' · ' + it(j * u, 2) + ' s' }); });
+    mount($('c-fra'), p, b, pts, 'Da dove viene ogni frammento', 'xy'); const id = gf.filter((i, j) => i === j).length, div = new Set(gf).size;
+    $('ora-8').textContent = 'Adesso i frammenti sono ' + n + ', da ' + it(u * 1000, 0) + ' ms. Al loro posto ' + (id === 1 ? 'ne resta uno' : 'ne restano ' + id) + '; gli altri ' + (n - id) + ' vengono da altrove. Frammenti che non si sentono mai: ' + (n - div) + '.';
+    if (n === id) $('ora-8').textContent = 'Adesso i frammenti sono ' + n + ' e stanno tutti al loro posto: si sente la registrazione com’era.';
+    fillRead('read-f', [['frammenti', String(n)], ['al loro posto', id + ' (' + it(id / n * 100, 0) + '%)'], ['frammenti diversi usati', String(div)], ['mai sentiti', String(n - div)]]);
+  }
   function montaF() { const X = Math.min(uf >> 1, 400), o = new Float32Array(gf.length * uf + X); gf.forEach((i, j) => { for (let k = 0; k < uf + X; k++) { const v = src[i * uf + k] || 0; o[j * uf + k] += v * (k < X ? k / X : k >= uf ? (uf + X - k) / X : 1); } }); return Suono.rifinisci([o]); }
   const lS = Suono.lettore($('l-so'), { nome: 'originale', rendi: () => [src], tempo: t => G.cursore($('c-fra'), t) }), lF = Suono.lettore($('l-sv'), { nome: 'variazione-del-suono', rendi: montaF, tempo: t => G.cursore($('c-fra'), t) });
-  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { src = await Suono.apri(f); Suono.rifinisci([src]); $('t-src').textContent = 'Il tuo suono, ' + it(src.length / SR, 1) + ' secondi'; lS.ferma(); lS.sporca(); frammenti(); disegnaFra(); lF.sporca(); } catch (x2) { $('t-src').textContent = 'Questo file non si riesce a leggere come audio.'; } });
-  const fr2 = G.ritardato(() => { frammenti(); disegnaFra(); lF.sporca(); }, 60);
-  function cambia(k) { if (k.join() === 'j') { disegnaAsse(); return; } if (k.join() === 'uni') { fr2(); return; } calcola(); disegnaAsse(); disegnaVar(); disegnaDif(); lV.sporca(); fr2(); }
-  const agg = G.lega(S, cambia), tutto = () => { disegnaAsse(); disegnaVar(); disegnaDif(); disegnaFra(); }; calcola(); frammenti(); tutto(); G.osserva(tutto);
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { src = await Suono.apri(f); Suono.rifinisci([src]); fileNome = f.name; $('t-src').textContent = 'Il tuo suono, ' + it(src.length / SR, 1) + ' secondi'; lS.ferma(); lS.sporca(); frammenti(); disegnaFra(); scriviYaml(); lF.sporca(); } catch (x2) { $('t-src').textContent = 'Questo file non si riesce a leggere come audio.'; } });
+
+  /* ---- 9. lo YAML per PGE ---- */
+  const MAXY = 400;
+  function scriviYaml() {
+    const u = uf / SR, n = Math.min(MAXY, gf.length), d = v => String(+v.toFixed(5)), P = gf.slice(0, n).map((i, j) => '[' + d(Math.max(0, (j - 0.5) * u)) + ', ' + d(i * uf / src.length) + ']'), R = []; for (let k = 0; k < n; k += 5) R.push('        ' + P.slice(k, k + 5).join(', '));
+    $('yaml').textContent = 'streams:\n  - stream_id: "dabby"\n    onset: 0\n    duration: ' + d((n + 1.5) * u) + '\n    sample: ' + JSON.stringify(fileNome) + '\n    grain:\n      iot: ' + d(u) + '\n      duration: ' + d(2 * u) + '\n    pointer:\n      position:\n        type: step\n        points: [\n' + R.join(',\n') + ']\n';
+    $('yaml-n').textContent = (fileNome === 'originale.wav' ? 'Il file originale.wav è la scena finta: si salva dal lettore della sezione 8 con «salva WAV», e va messo nella cartella dei campioni di PGE.' : 'Il file è quello che hai caricato: va messo nella cartella dei campioni di PGE.') + (gf.length > n ? ' Per brevità ci sono solo i primi ' + n + ' frammenti su ' + gf.length + '.' : ''); $('copiato').textContent = '';
+  }
+  $('copia').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('yaml').textContent); $('copiato').textContent = 'copiato'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('yaml')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copiato').textContent = 'selezionato: copialo con Cmd+C'; } });
+
+  const lenti = G.ritardato(() => { frammenti(); disegnaFra(); scriviYaml(); disegnaDist(); lF.sporca(); }, 60), fr2 = G.ritardato(() => { frammenti(); disegnaFra(); scriviYaml(); lF.sporca(); }, 60);
+  function nuove() { calcola(); tutti = M.traiettoria(M.DABBY[S.sis], UNO, (N - 1) * S.ogni + 1, S.h, 1, 6); }
+  function note1() { disegnaCoppie(); disegnaGira(); disegnaAsse(); disegnaVar(); disegnaDif(); }
+  function cambia(k) {
+    if (k.every(c => c === 'j')) { note1(); return; } if (k.every(c => c === 'p')) { disegnaRegola(); return; } if (k.every(c => c === 'uni')) { fr2(); return; }
+    nuove(); agg(); note1(); disegnaRegola(); lV.sporca(); lenti();
+  }
+  nuove(); const agg = G.lega(S, cambia), tutto = () => { note1(); disegnaRegola(); disegnaDist(); disegnaFra(); };
+  frammenti(); scriviYaml(); tutto(); G.sezioni(); G.osserva(tutto);
 })();
 </script>
 </body>

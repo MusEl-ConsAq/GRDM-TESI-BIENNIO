@@ -5,114 +5,370 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Truax 2008: riconoscere un luogo</title>
 <link rel="stylesheet" href="../comune/stile.css">
-<style>#c-map { cursor: pointer; } #c-gon svg .ph { display: none; } .coperto { color: var(--bad); } svg .fasc { fill: var(--wash); }</style>
+<style>
+#c-map, #c-ord { cursor: pointer; }
+#c-gon svg .ph { display: none; }
+.coperto { color: var(--bad); }
+svg .lab-c { text-anchor: middle; }
+svg .colpo { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .p-colpo { fill: var(--ink); }
+svg .anello { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.k-anello { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); }
+.k-nero { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.k-tratto { width: 18px; border-top: 2px dashed var(--ink); }
+.riepilogo td { white-space: normal; vertical-align: top; }
+/* la sorgente sta nella barra: il campo del file è nascosto, si vede il suo bottone */
+.fonte-s { flex: 0 1 auto; flex-wrap: wrap; font-size: 13px; }
+.fonte-s output { max-width: 15ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fonte-s .btn { padding: 3px 10px; font-size: 13px; min-width: 0; }
+#file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#file:focus-visible + .btn { outline: 2px solid var(--series); outline-offset: 2px; }
+@media (min-width: 721px) { #altri { min-height: 41px; align-items: center; } .rbar-in { min-height: 45px; } }
+/* la barra cambia altezza da una sezione all'altra: senza ancoraggio il contenuto si sposta con lei, e il titolo non oscilla al confine */
+html { overflow-anchor: none; }
+@media (max-width: 720px) { .fonte-s .lab { display: none; } .rbar-in { gap: 8px 10px; min-height: 73px; align-content: flex-start; } .rbar-in .piu { order: 1; margin-left: auto; } .rbar-in .rmain { order: 2; } }
+</style>
 </head>
 <body>
 <header class="top wrap">
   <p class="nav"><a href="../index.html">Pagine di studio</a> · riassunto: <code>riassunti/truax2008.md</code></p>
   <h1>Riconoscere un luogo</h1>
-  <p class="lede">Quanto puoi trasformare una registrazione prima che il luogo scompaia? È la prima condizione che Truax pone a una <i>soundscape composition</i>: chi ascolta deve riconoscere il materiale di partenza. Qui la metti alla prova con una scena finta, o con una tua registrazione.</p>
-  <p class="fonte">Barry Truax, «Soundscape Composition as Global Music», <i>Organised Sound</i> 13(2), 2008, pp. 103-109.</p>
+  <p class="lede">Si registra un posto e si lavora la registrazione. Fino a quando chi ascolta lo riconosce? Per Truax il riconoscimento è la prima condizione di una <i>soundscape composition</i>, cioè di un brano fatto con i suoni di un ambiente. In questa pagina non ci sono mappe caotiche: ci sono una scena di dieci secondi, che puoi sostituire con una tua registrazione, e quattro modi di toccarla.</p>
+  <ol class="filo">
+    <li><a href="#scena">La scena</a>: che cosa si sente, e come si legge il grafico che la mostra.</li>
+    <li><a href="#traffico">I suoni e il traffico</a>: a che cosa serve ogni suono, e quale sparisce per primo quando un rumore li copre.</li>
+    <li><a href="#dilatare">Dilatare il tempo</a>: niente viene coperto, ma la scena rallenta. I colpi secchi si disfano.</li>
+    <li><a href="#riordinare">Riordinare i frammenti</a>: i suoni restano come sono e cambia il loro posto. Si perde la storia.</li>
+    <li><a href="#canali">Due canali</a>: gli stessi suoni, distribuiti fra due altoparlanti. Si perde o si ritrova lo spazio.</li>
+    <li><a href="#principi">Che cosa chiede Truax</a>: i quattro principi, e quali di questi una prova d'ascolto può toccare.</li>
+    <li><a href="#riepilogo">Riepilogo</a>: i grafici a confronto, e perché un articolo senza caos sta in questa raccolta.</li>
+  </ol>
+  <p class="fonte">Barry Truax, «Soundscape Composition as Global Music: Electroacoustic music as soundscape», <i>Organised Sound</i> 13(2), 2008, pp. 103-109. I numeri di pagina nel testo si riferiscono a questo articolo.</p>
 </header>
-<main class="wrap">
-<section>
-  <h2>1. Dal paesaggio trovato a quello astratto</h2>
-  <p>Truax dispone le pratiche su un continuo: a un capo la registrazione quasi intatta, all'altro un paesaggio astratto ma ancora identificabile. Qui hai due modi di allontanarti: <strong>dilatare</strong> il tempo con i grani, e <strong>cambiare l'ordine</strong> dei frammenti.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="file">usa un tuo suono</label><input type="file" id="file" accept="audio/*"></div><button class="btn" type="button" id="finta" hidden>Torna alla scena finta</button>
+
+<div class="rbar"><div class="wrap">
+  <div class="bsez"><span class="n" id="sez-n"></span><span class="t" id="sez-t"></span><nav aria-label="Sezioni"><a id="sez-su">prima</a><a id="sez-giu">dopo</a></nav></div>
+  <div class="rbar-in">
+    <div class="ctl fonte-s" data-comando="src"><span class="lab">suono</span><output id="nome-src">scena finta</output><input type="file" id="file" accept="audio/*"><label class="btn" for="file">Usa un tuo suono</label><button class="btn" type="button" id="finta" hidden>Torna alla scena finta</button></div>
+    <div class="rmain solo-qui" data-comando="tra"><label for="tra">traffico</label><input type="range" id="tra" data-k="tra" data-u=" dB" min="-60" max="0" step="1"><output></output></div>
+    <div class="rmain solo-qui" data-comando="dil"><label for="dil">dilatazione</label><input type="range" id="dil" data-k="dil" data-log="1,60" data-d="1" data-u=" volte"><output></output></div>
+    <div class="rmain solo-qui" data-comando="com"><label for="com">grani in comune</label><input type="range" id="com" data-k="com" data-u="%" min="0" max="100" step="1"><output></output></div>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
-  <div class="card"><h3 id="t-src">La scena finta</h3><div class="chart" id="c-src"></div><div id="l-src"></div></div>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="dil">dilatazione</label><input type="range" id="dil" data-k="dil" data-log="1,60" data-d="1" data-u=" volte"><output></output></div>
-    <div class="ctl"><label class="lab" for="gd">durata del grano</label><input type="range" id="gd" data-k="gd" data-log="10,400" data-u=" ms"><output></output></div>
-    <div class="ctl"><span class="lab">ordine dei frammenti</span><span class="seg" role="radiogroup" aria-label="Ordine"><input type="radio" name="ord" id="o1" data-k="ord" value="tempo"><label for="o1">come nella scena</label><input type="radio" name="ord" id="o2" data-k="ord" value="cen"><label for="o2">dal più scuro al più brillante</label><input type="radio" name="ord" id="o3" data-k="ord" value="caso"><label for="o3">a caso</label></span></div>
-    <div class="ctl" id="box-uni"><label class="lab" for="uni">durata del frammento</label><input type="range" id="uni" data-k="uni" data-log="30,2000" data-u=" ms"><output></output></div>
+  <div class="controls altri" id="altri">
+    <div class="checks solo-qui" data-comando="nomi"><label><input type="checkbox" data-k="nomi"> nomi dei suoni sul grafico</label></div>
+    <div class="checks solo-qui" data-comando="strati"><label><input type="checkbox" data-k="key"> ronzio</label><label><input type="checkbox" data-k="pas"> passi</label><label><input type="checkbox" data-k="ucc"> uccello</label><label><input type="checkbox" data-k="cam"> campana</label></div>
+    <div class="chips solo-qui" data-comando="strati"><button class="chip" type="button" data-set='{"tra":-60}'>senza traffico</button><button class="chip" type="button" data-set='{"tra":-30}'>−30 dB</button><button class="chip" type="button" data-set='{"tra":-12}'>−12 dB</button><button class="chip" type="button" data-set='{"tra":0}'>0 dB</button></div>
+    <div class="ctl solo-qui" data-comando="gd"><label class="lab" for="gd">grano</label><input type="range" id="gd" data-k="gd" data-log="10,400" data-u=" ms"><output></output></div>
+    <div class="chips solo-qui" data-comando="chip-dil"><button class="chip" type="button" data-set='{"dil":1}'>1 volta</button><button class="chip" type="button" data-set='{"dil":2}'>2</button><button class="chip" type="button" data-set='{"dil":5}'>5</button><button class="chip" type="button" data-set='{"dil":10}'>10</button><button class="chip" type="button" data-set='{"dil":30}'>30</button></div>
+    <div class="ctl solo-qui" data-comando="ord"><span class="lab">ordine</span><span class="seg" role="radiogroup" aria-label="Ordine dei frammenti"><input type="radio" name="ord" id="o1" data-k="ord" value="tempo"><label for="o1">della scena</label><input type="radio" name="ord" id="o3" data-k="ord" value="caso"><label for="o3">a caso</label><input type="radio" name="ord" id="o2" data-k="ord" value="cen"><label for="o2">dallo scuro al chiaro</label></span></div>
+    <div class="ctl solo-qui" data-comando="uni"><label class="lab" for="uni">frammento</label><input type="range" id="uni" data-k="uni" data-log="30,2000" data-u=" ms"><output></output></div>
+    <div class="chips solo-qui" data-comando="com"><button class="chip" type="button" data-set='{"com":100}'>canali uguali</button><button class="chip" type="button" data-set='{"com":50}'>metà e metà</button><button class="chip" type="button" data-set='{"com":0}'>indipendenti</button></div>
+    <span class="now solo-qui" data-comando="niente">Questa sezione non ha niente da regolare.</span>
   </div>
-  <div class="card"><h3>Che cosa si legge, e quando</h3><p class="sub">In orizzontale il suono nuovo, in verticale il punto della registrazione. Una diagonale è il tempo della scena. Clicca per partire da un altro punto.</p><div class="chart" id="c-map" tabindex="0"></div><div id="l-map"></div><dl class="read" id="read-m"></dl></div>
+</div></div>
+
+<main class="wrap numerate">
+<section id="scena" data-usa="src nomi">
+  <h2>La scena</h2>
+  <p>Ascoltala una volta senza guardare il grafico. Dura dieci secondi e l'ho costruita al computer: un ronzio, dei passi, un uccello, una campana. Non è un posto vero, ma i quattro suoni messi insieme bastano per immaginarne uno. È questo che le prossime sezioni proveranno a rompere.</p>
+  <div class="card"><h3 id="t-src">La scena finta</h3><div class="chart" id="c-src"></div><div id="l-src"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo, in secondi. Durante l'ascolto una linea verticale segna il punto in cui sei.</dd>
+      <dt>in verticale</dt><dd>la frequenza: i suoni gravi in basso, gli acuti in alto. A distanze uguali corrispondono intervalli uguali, come su una tastiera.</dd>
+      <dt><i class="k-ser"></i>il blu</dt><dd>quanto è forte quella frequenza in quel momento. Dove è più intenso il suono è più forte, dove non c'è colore non si sente niente.</dd>
+    </dl>
+    <p class="adesso" id="ora-src"></p></div>
+  <p>Questo disegno si chiama <strong>spettrogramma</strong>, e ogni suono vi lascia una forma sua. Un suono tenuto fa una riga orizzontale: il ronzio in basso, fermo dall'inizio alla fine. Un colpo secco contiene per un attimo quasi tutte le frequenze, quindi fa una riga verticale: sono i passi. La campana comincia come un colpo e continua come un fascio di righe, che si accorciano salendo perché le componenti acute si spengono prima. Gli archetti in alto sono l'uccello, che sale e scende.</p>
+  <p>Con <b>Usa un tuo suono</b>, nella barra, metti una registrazione al posto della scena. Resta sul tuo computer, viene ridotta a un canale e tagliata a sessanta secondi. Da quel momento lavorano su di lei anche le sezioni 3, 4 e 5. La sezione 2 continua con la scena finta, perché deve poter togliere un suono alla volta.</p>
   <div class="prova"><strong>Prova così</strong><ol>
-    <li>Scena nell'ordine giusto: alza piano la dilatazione. A che punto i passi smettono di essere passi? Segna il numero.</li>
-    <li>Dilatazione a 1 e frammenti a caso: accorciali da 2000 a 30 ms. Chiediti due cose diverse: riconosci ancora i singoli suoni? Riconosci ancora la scena? Le due soglie possono non coincidere.</li>
-    <li>Passa a «dal più scuro al più brillante»: è l'ordine di un dizionario costruito sul centroide spettrale. Suoni vicini si somigliano, ma il luogo e la storia non ci sono più.</li>
-    <li>Rifai tutto con un tuo campione, per esempio uno di <i>mare-nostrum</i>: la domanda è la stessa.</li></ol></div>
+    <li>Togli i nomi con la casella nella barra e riascolta. Riesci a dire da solo quale segno è quale suono?</li>
+    <li>Carica la registrazione di un posto che conosci bene. Con la scena finta puoi riconoscere i suoni; solo con un posto tuo puoi accorgerti di quando perdi il luogo.</li></ol></div>
 </section>
-<section>
-  <h2>2. Paesaggi hi-fi e lo-fi</h2>
-  <p>In un paesaggio <i>hi-fi</i> i suoni singoli si sentono bene; in uno <i>lo-fi</i> un rumore potente li copre, e si smette di ascoltare. Truax riprende da Schafer tre ruoli: il <i>keynote</i> è lo sfondo, il <i>signal</i> porta un'informazione, il <i>soundmark</i> appartiene a quel luogo.</p>
-  <div class="controls">
-    <div class="ctl"><label class="lab" for="tra">traffico</label><input type="range" id="tra" data-k="tra" data-u=" dB" min="-60" max="0" step="1"><output></output></div>
-    <div class="checks"><label><input type="checkbox" data-k="key"> ronzio (keynote)</label><label><input type="checkbox" data-k="pas"> passi (signal)</label><label><input type="checkbox" data-k="ucc"> uccello (signal)</label><label><input type="checkbox" data-k="cam"> campana (soundmark)</label></div>
-  </div>
-  <div class="card"><div id="l-hif"></div><div class="chart" id="c-hif"></div>
-    <div class="tablebox"><table><thead><tr><th>suono</th><th>dove è più forte</th><th>sopra il traffico di</th><th></th></tr></thead><tbody id="tab-hif"></tbody></table></div>
-    <p class="sub">Il confronto è grossolano: per ogni suono si prende la banda d'ottava in cui spicca di più e la si confronta con il traffico in quella banda. L'orecchio è più complicato di così.</p></div>
+
+<section id="traffico" data-usa="tra strati">
+  <h2>I suoni e il traffico</h2>
+  <p>Togliere un suono alla scena non fa sempre lo stesso danno. Per dire quale lavoro fa ciascuno, gli studi sul paesaggio sonoro usano tre parole, che Truax riprende alle pp. 106-107:</p>
+  <dl class="leggi">
+    <dt>keynote</dt><dd>lo sfondo che dà continuità. C'è, e di solito non ci si fa caso. Qui è il ronzio.</dd>
+    <dt>signal</dt><dd>un suono in primo piano, che porta un'informazione. Qui sono i passi e l'uccello.</dd>
+    <dt>soundmark</dt><dd>un suono che per una comunità ha un valore culturale e simbolico. Qui sarebbe la campana, se in questo posto ci vivesse qualcuno.</dd>
+  </dl>
+  <p>I ruoli della scena li ho assegnati io. In un posto vero dipendono da chi ascolta, e possono cambiare: un <i>signal</i> sentito abbastanza spesso, scrive Truax, può diventare <i>keynote</i>.</p>
+  <p>Il primo modo di perdere un luogo è coprirlo. Truax chiama <i>hi-fi</i>, con Schafer, un paesaggio in cui convivono molti suoni diversi e legati al posto; <i>lo-fi</i> uno in cui pochi suoni potenti mascherano tutti gli altri, e che si somiglia ovunque (p. 104). <strong>Mascherare</strong> vuol dire che il suono c'è ancora, ma un altro più forte nelle stesse frequenze non lo lascia sentire. Alza il traffico dalla barra; con il cursore tutto a sinistra è spento.</p>
+  <div class="card"><h3>La scena con il traffico</h3><div class="chart" id="c-hif"></div><div id="l-hif"></div>
+    <p class="sub">Si legge come lo spettrogramma della sezione 1. Il traffico è un velo su tutte le frequenze. Il volume complessivo resta uguale, quindi quando il traffico sale gli altri suoni si abbassano.</p></div>
+  <p>Con molto traffico il velo nasconde le forme, ma a occhio non si dice quando un suono sparisce. Il grafico qui sotto confronta i livelli.</p>
+  <div class="card"><h3>Chi resta sopra il traffico</h3><div class="chart" id="c-ban" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>le frequenze divise in otto fasce larghe un'ottava, dai gravi agli acuti. Il numero è il centro della fascia.</dd>
+      <dt>in verticale</dt><dd>il livello, in decibel. Lo zero è il suono più forte della scena, la campana.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>un suono della scena, nella fascia in cui spicca di più e nel momento in cui è più forte.</dd>
+      <dt><i class="k-ser2"></i>linea arancione</dt><dd>il traffico, fascia per fascia. I punti che finiscono sotto sono coperti.</dd>
+    </dl>
+    <p class="adesso" id="ora-hif"></p>
+    <div class="tablebox"><table><thead><tr><th>suono</th><th>ruolo</th><th>dove spicca</th><th>sopra il traffico di</th><th></th></tr></thead><tbody id="tab-hif"></tbody></table></div>
+    <p class="sub">Il confronto è grossolano, e l'ha deciso questa pagina: una fascia per suono, «al limite» se lo scarto è sotto i 6 dB. L'orecchio è più complicato di così, e può darti torto o ragione.</p></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Parti senza traffico <button class="chip" type="button" data-set='{"tra":-60,"key":true,"pas":true,"ucc":true,"cam":true}'>imposta</button> e alza piano, ascoltando. Segna in che ordine smetti di sentire i suoni. Secondo il grafico se ne vanno il ronzio a −16 dB, l'uccello a −13, i passi a −10 e la campana a −4.</li>
+    <li>A −12 dB passi e campana sono ancora sopra. <button class="chip" type="button" data-set='{"tra":-12,"key":true,"pas":true,"ucc":true,"cam":true}'>imposta</button> Riconosci ancora lo stesso posto? Ora togli la campana: quanto ne resta?</li></ol></div>
 </section>
-<section>
-  <h2>3. Canali uguali e canali indipendenti</h2>
-  <p>Se lo stesso suono esce da due altoparlanti, l'orecchio costruisce un'immagine fantasma a metà strada, e basta spostarsi perché si muova. Se i due canali sono <strong>decorrelati</strong>, cioè simili ma indipendenti, il suono si allarga. Per questo alla Simon Fraser si usavano otto canali discreti. Qui ne hai due: lo stesso flusso di grani, con una parte in comune che scegli tu.</p>
-  <div class="controls"><div class="ctl"><label class="lab" for="com">grani in comune</label><input type="range" id="com" data-k="com" data-u="%" min="0" max="100" step="1"><output></output></div></div>
-  <div class="chips"><button class="chip" type="button" data-set='{"com":100}'>canali uguali</button><button class="chip" type="button" data-set='{"com":50}'>metà e metà</button><button class="chip" type="button" data-set='{"com":0}'>indipendenti</button></div>
-  <div class="card"><div id="l-gon"></div><div class="duo"><div class="chart" id="c-gon"></div><div><dl class="read" id="read-g"></dl><p class="note">Sinistra in orizzontale, destra in verticale. Canali uguali: una linea diagonale. Canali indipendenti: una nuvola rotonda.</p></div></div></div>
-  <p class="foot">La scena è sintetica: serve a capire i comandi, non a imitare un posto vero. I file che carichi restano sul tuo computer. Il dizionario, la tabella e i grani decorrelati sono traduzioni mie dei concetti dell'articolo.</p>
+
+<section id="dilatare" data-usa="src dil gd chip-dil">
+  <h2>Dilatare il tempo</h2>
+  <p>Il traffico toglieva suoni senza toccarli. Qui la scena resta tutta, e a cambiare è la sua velocità. Se si rallenta un nastro, il suono si allunga e diventa più grave. Con i grani si allunga e basta, e alla Simon Fraser, l'università di Truax, questa tecnica si usa sui suoni d'ambiente: è il <strong><i>time-stretching</i> granulare</strong> (p. 105).</p>
+  <p>Un <strong>grano</strong> è un pezzetto di registrazione, qui da 10 a 400 millesimi di secondo, che entra ed esce sfumando. Ogni grano si legge a velocità normale, perciò l'altezza non cambia. A rallentare è il punto da cui parte il grano successivo. Qui sotto ci sono i primi dodici grani, visti molto da vicino.</p>
+  <div class="card"><h3>I primi grani da vicino</h3><div class="duo"><div class="chart" id="c-gra"></div><div style="display:flex;flex-direction:column;gap:12px">
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo del suono nuovo.</dd>
+      <dt>in verticale</dt><dd>il punto della registrazione che si sta leggendo.</dd>
+      <dt><i class="k-ser"></i>trattini blu</dt><dd>un grano ciascuno. Sono tutti inclinati uguale: dentro il grano il tempo è quello vero.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd>la lettura normale, senza dilatazione.</dd>
+      <dt><i class="k-tratto"></i>riga tratteggiata</dt><dd>un colpo secco nella registrazione, per esempio un passo.</dd>
+      <dt><i class="k-nero"></i>punti pieni</dt><dd>gli istanti in cui quel colpo si risente.</dd>
+    </dl></div></div>
+    <p class="adesso" id="ora-gra"></p></div>
+  <p>Con dilatazione 1 i trattini cadono tutti sulla stessa diagonale. Più grani leggono il colpo, ma lo rimettono nello stesso istante, e il suono esce identico alla scena. Appena la dilatazione sale i trattini si staccano: ogni grano che contiene il colpo lo ripete un po' più tardi. Un suono tenuto se ne accorge poco, perché somiglia a sé stesso. Un colpo diventa una raffica.</p>
+  <div class="card"><h3>Tutta la lettura</h3><div class="chart" id="c-map" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>stessi assi</dt><dd>dello schema sopra, ma in secondi e per tutto il suono nuovo. Clicca a una certa altezza per partire da quel punto della registrazione.</dd>
+      <dt><i class="k-ser"></i>striscia blu</dt><dd>i grani, uno accanto all'altro. Più è piatta, più il tempo rallenta.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd>la velocità della scena.</dd>
+    </dl>
+    <p class="adesso" id="ora-map"></p><dl class="read" id="read-m"></dl>
+    <div class="controls"><button class="btn" type="button" id="capo-m">Riparti dall'inizio</button></div></div>
+  <div class="card"><h3>Il suono dilatato</h3><div class="chart" id="c-son"></div><div id="l-map"></div>
+    <p class="sub">Di nuovo uno spettrogramma, da confrontare con quello della sezione 1. Il suono nuovo si ferma comunque a venti secondi.</p></div>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Alza piano la dilatazione da 1. <button class="chip" type="button" data-set='{"dil":1,"gd":80,"da3":0}'>imposta 1</button> A che numero i passi smettono di essere passi? E la campana, quando smette di essere una campana? Segna i due numeri.</li>
+    <li>Con dilatazione 10 le righe verticali dei passi sono diventate macchie larghe, il ronzio è rimasto una riga. <button class="chip" type="button" data-set='{"dil":10,"gd":80,"da3":0}'>imposta</button></li>
+    <li>Tieni 10 e allunga il grano da 80 a 400 ms. <button class="chip" type="button" data-set='{"dil":10,"gd":400,"da3":0}'>imposta</button> Ogni grano adesso contiene passi interi, che però ritornano più volte.</li></ol></div>
+  <p class="note">Oltre 1 aggiungo a ogni grano uno spostamento casuale, al massimo il 15% della sua durata in più o in meno. Serve a spezzare la regolarità delle ripetizioni, che altrimenti si sentirebbe come una nota. Nello schema dei primi grani non l'ho disegnato.</p>
+</section>
+
+<section id="riordinare" data-usa="src dil gd ord uni">
+  <h2>Riordinare i frammenti</h2>
+  <p>Dilatando, i suoni si consumavano ma arrivavano nell'ordine giusto. Adesso il contrario. La registrazione viene tagliata in frammenti tutti lunghi uguali, e i frammenti si rimettono in fila in un altro ordine. Se il frammento è abbastanza lungo, ogni suono resta intatto. <button class="chip" type="button" data-set='{"dil":1,"gd":80,"ord":"caso","uni":400,"da4":0}'>dilatazione 1, frammenti da 400 ms, a caso</button></p>
+  <p>Gli ordini sono tre. Quello della scena serve da confronto. A caso è un mescolamento, sempre lo stesso. Il terzo va dal suono più scuro al più chiaro, e per farlo misura di ogni frammento il <strong>centroide spettrale</strong>: è il baricentro delle frequenze presenti, basso per un ronzio e alto per un uccello.</p>
+  <div class="card"><h3>Da dove viene ogni frammento</h3><div class="chart" id="c-ord" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo del suono nuovo.</dd>
+      <dt>in verticale</dt><dd>il punto della registrazione da cui si legge. Clicca un'altezza per partire dal frammento che contiene quel punto.</dd>
+      <dt><i class="k-ser"></i>tratti blu</dt><dd>i frammenti. In salita regolare c'è la scena; ogni salto è un taglio.</dd>
+      <dt><i class="k-line"></i>linea grigia</dt><dd>l'ordine e la velocità della scena.</dd>
+    </dl>
+    <h3>Quanto è chiaro ogni frammento</h3><div class="chart" id="c-cen" tabindex="0"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>lo stesso tempo del grafico sopra: i due si leggono in colonna.</dd>
+      <dt>in verticale</dt><dd>il centroide del frammento, in hertz. In alto i suoni chiari.</dd>
+    </dl>
+    <p class="adesso" id="ora-ord"></p><dl class="read" id="read-o"></dl>
+    <div id="l-ord"></div>
+    <div class="controls"><button class="btn" type="button" id="capo-o">Riparti dal primo frammento</button></div></div>
+  <p>Con l'ordine della scena il primo grafico è una diagonale e il secondo è irregolare. Con l'ordine dallo scuro al chiaro si scambiano: il secondo sale come una scala e il primo si sparpaglia. Suoni che si somigliano finiscono vicini anche se nella scena erano lontani. L'uccello, per esempio, canta a 1,5, 3,1, 5,2 e 8,3 secondi. Con frammenti da 400 ms i pezzi in cui canta vanno tutti in coda.</p>
+  <p>Questo riordino è una prova mia, l'articolo non ne parla. Lo si può leggere con i suoi termini: il centroide guarda com'è fatto un suono e non sa niente di dove e quando è successo.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Frammenti a caso da 2000 ms. <button class="chip" type="button" data-set='{"dil":1,"gd":80,"ord":"caso","uni":2000,"da4":0}'>imposta</button> Accorciali fino a 30 ms, con due domande in testa: riconosco i singoli suoni? Riconosco la scena? Le due soglie possono non coincidere.</li>
+    <li>Dallo scuro al chiaro con 400 ms. <button class="chip" type="button" data-set='{"dil":1,"gd":80,"ord":"cen","uni":400,"da4":0}'>imposta</button> Uno per uno i suoni si riconoscono. Che cosa diresti che è successo in quel posto?</li>
+    <li>Rifai le due prove con una tua registrazione, e confronta le soglie con quelle della scena finta.</li></ol></div>
+</section>
+
+<section id="canali" data-usa="src com">
+  <h2>Due canali</h2>
+  <p>Finora il suono usciva da un punto solo. In un luogo i suoni arrivano da direzioni diverse, e anche questo fa parte del posto. Con due altoparlanti si manda di solito lo stesso suono a entrambi, con livelli diversi. Nell'ambiente, scrive Truax, non succede niente di simile. L'orecchio risolve la stranezza costruendo un'<strong>immagine fantasma</strong>, un punto fra i due altoparlanti da cui il suono sembra venire. È instabile: basta spostarsi un poco e scivola verso l'altoparlante più forte (pp. 104-105).</p>
+  <p>La sua risposta è dare a ogni altoparlante un materiale proprio. Bastano otto canali <strong>non correlati</strong>, cioè che non sono copie l'uno dell'altro, perché ogni suono abbia la sua direzione. In <i>Pendlerdrøm</i> sono quattro registrazioni stereo diverse, suonate insieme.</p>
+  <p>Qui la prova è ridotta: i canali sono due e la registrazione è una. Dai suoi grani, presi a caso in una finestra di poco più di un secondo, escono due flussi, e il cursore decide quanti grani hanno in comune.</p>
+  <div class="card"><h3>I grani dei due canali</h3><div class="chart" id="c-due"></div>
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il tempo del suono nuovo, solo i primi quattro decimi di secondo.</dd>
+      <dt>in verticale</dt><dd>il punto della registrazione da cui parte il grano.</dd>
+      <dt><i class="k-dot"></i>punto blu</dt><dd>un grano del canale sinistro.</dd>
+      <dt><i class="k-anello"></i>anello</dt><dd>un grano del canale destro. Un anello attorno a un punto è un grano in comune.</dd>
+    </dl></div>
+  <div class="card"><h3>Un canale contro l'altro</h3><div class="duo"><div class="chart" id="c-gon"></div><div style="display:flex;flex-direction:column;gap:12px">
+    <dl class="leggi">
+      <dt>in orizzontale</dt><dd>il valore del segnale nel canale sinistro in un certo istante.</dd>
+      <dt>in verticale</dt><dd>il valore del destro nello stesso istante.</dd>
+      <dt><i class="k-dot"></i>ogni punto</dt><dd>un istante. Se i canali sono uguali i due valori coincidono e i punti stanno sulla diagonale. Se sono indipendenti fanno una nuvola rotonda.</dd>
+    </dl>
+    <dl class="read" id="read-g"></dl></div></div>
+    <p class="adesso" id="ora-gon"></p><div id="l-gon"></div></div>
+  <p>La <strong>correlazione</strong> riassume la nuvola in un numero: 1 se i due segnali sono uguali, attorno a 0 se sapere l'uno non dice niente dell'altro.</p>
+  <div class="prova"><strong>Prova così</strong><ol>
+    <li>Con due altoparlanti e i canali uguali, <button class="chip" type="button" data-set='{"com":100}'>imposta</button> cerca il punto da cui sembra venire il suono, poi spostati di lato. In cuffia il punto è dentro la testa.</li>
+    <li>Passa ai canali indipendenti senza muoverti. <button class="chip" type="button" data-set='{"com":0}'>imposta</button> C'è ancora un punto solo?</li></ol></div>
+</section>
+
+<section id="principi" data-usa="niente">
+  <h2>Che cosa chiede Truax</h2>
+  <p>Le prove di prima riguardano una domanda sola, se il materiale si riconosce ancora. Truax ne mette in fila altre tre. Sono i principi con cui descrive la <i>soundscape composition</i> (pp. 105-106), riassunti da me nella prima colonna.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>principio</th><th>che cosa se ne può provare qui</th></tr></thead><tbody>
+    <tr><td>Chi ascolta riconosce il materiale di partenza, anche dopo le trasformazioni.</td><td>Sezioni <a href="#traffico">2</a>, <a href="#dilatare">3</a> e <a href="#riordinare">4</a>. Tu però sai già che cosa c'è nella scena: per una prova onesta salva il WAV e fallo ascoltare a qualcun altro.</td></tr>
+    <tr><td>Il brano fa appello a ciò che chi ascolta sa di quel contesto, ambientale e psicologico, perché ne completi il significato.</td><td>Solo con una registrazione tua. Nella scena finta la campana non ricorda niente a nessuno.</td></tr>
+    <tr><td>Ciò che chi compone sa del contesto dà forma al brano a ogni livello, fino a rendere il brano inseparabile da quella realtà.</td><td>Niente: i comandi di questa pagina non sanno che cosa stanno trasformando.</td></tr>
+    <tr><td>Idealmente, il lavoro fa capire meglio il mondo e cambia il modo di ascoltarlo ogni giorno.</td><td>Niente. Si vede fuori, dopo.</td></tr>
+  </tbody></table></div></div>
+  <p>Fra le pratiche c'è una gradazione (p. 106). A un estremo sta il paesaggio trovato, o fonografia: la registrazione lasciata quasi com'è. All'altro il paesaggio astratto, con elementi allontanati dalla loro sorgente ma un soggetto ancora chiaro. Alzando la dilatazione da 1 cammini in quella direzione, e la domanda è dove ti fermi.</p>
+  <p>Truax distingue anche due complessità. Quella <strong>interna</strong> sta nell'organizzazione dei suoni fra loro, quella <strong>esterna</strong> nei rapporti con il mondo reale. La fonografia vive soprattutto della seconda, la composizione astratta della prima, la <i>soundscape composition</i> del gioco fra le due (pp. 106-107).</p>
+  <h3>Un esempio: Pendlerdrøm</h3>
+  <p>È un brano di Truax del 1997, «Il sogno del pendolare», ambientato nella stazione di Copenaghen (p. 105). Arriva un treno locale, chi ascolta sembra salirci, dopo un breve viaggio scende. In due momenti, prima in stazione e poi in treno, i suoni si trasformano a poco a poco: il pendolare è stanco e si perde in un sogno a occhi aperti. Suoni già sentiti ritornano in ciclo o dilatati, come nei ricordi, finché una porta che sbatte riporta alla realtà. La dilatazione è quella della sezione 3, e qui ha un motivo che viene dal luogo.</p>
+  <h3>L'idea rovesciata</h3>
+  <p>Ascoltare l'ambiente come se fosse musica è ormai una tradizione, da Cage a Schafer. L'articolo propone il giro opposto, che è anche il suo sottotitolo: ascoltare la musica elettroacustica come se fosse un paesaggio (pp. 106-108). Le parole della sezione 2 diventano strumenti d'analisi anche per un brano che non contiene suoni d'ambiente. Si può chiedere che cosa fa da sfondo, che cosa chiede attenzione, se il punto d'ascolto sta fermo o si sposta. Truax avverte che parla di chi ascolta, che coincida o no con le intenzioni di chi ha composto, e che il metodo rende meno con i lavori più astratti.</p>
+</section>
+
+<section id="riepilogo" data-usa="niente">
+  <h2>Riepilogo</h2>
+  <p>I grafici sono di tre tipi. Alcuni mostrano un suono (tempo e frequenza), altri mostrano da dove è stato preso (tempo nuovo e tempo della registrazione), altri ancora confrontano due cose.</p>
+  <div class="card"><div class="tablebox"><table class="riepilogo"><thead><tr><th>grafico</th><th>in orizzontale</th><th>in verticale</th><th>risponde a</th></tr></thead><tbody>
+    <tr><td><a href="#scena">1. Spettrogramma</a></td><td>tempo</td><td>frequenza</td><td>Che suoni ci sono, e quando?</td></tr>
+    <tr><td><a href="#traffico">2. Chi resta sopra</a></td><td>fascia di frequenza</td><td>livello</td><td>Quali suoni il traffico copre?</td></tr>
+    <tr><td><a href="#dilatare">3. Grani da vicino e lettura intera</a></td><td>tempo del suono nuovo</td><td>punto della registrazione</td><td>Quanto rallenta, e che fine fa un colpo?</td></tr>
+    <tr><td><a href="#riordinare">4. Da dove viene ogni frammento</a></td><td>tempo del suono nuovo</td><td>punto della registrazione</td><td>L'ordine è ancora quello della scena?</td></tr>
+    <tr><td><a href="#riordinare">4. Quanto è chiaro</a></td><td>tempo del suono nuovo</td><td>centroide</td><td>L'ordine segue la somiglianza?</td></tr>
+    <tr><td><a href="#canali">5. I grani dei due canali</a></td><td>tempo del suono nuovo</td><td>punto della registrazione</td><td>Quanti grani hanno in comune?</td></tr>
+    <tr><td><a href="#canali">5. Un canale contro l'altro</a></td><td>canale sinistro</td><td>canale destro</td><td>I due segnali sono uguali o indipendenti?</td></tr>
+  </tbody></table></div></div>
+  <p>Coprire, dilatare, riordinare e togliere lo spazio rompono cose diverse: la presenza di un suono, la sua forma, la sua storia, il suo posto. Se hai segnato i numeri delle prove, guarda quale soglia è arrivata prima.</p>
+  <h3>Perché sta in questa raccolta</h3>
+  <p>Il caos qui non c'entra. L'articolo non ne parla e nessun grafico della pagina usa una mappa. Fra i riferimenti compare un «Truax 1990», ma è l'altro, quello sulla granulazione in tempo reale: l'articolo sul caos dello stesso anno, che ha la <a href="truax1990.html">sua pagina</a>, non è citato.</p>
+  <p>Per questo manca la sezione «In PGE» che chiude altre pagine. La tesi non accosta le mappe caotiche, il motore o <i>mare-nostrum</i> alla <i>soundscape composition</i>: è una decisione tua, la D11 del piano di revisione, e questa pagina non propone di cambiarla.</p>
+  <p>Come studio serve a conoscere meglio Truax. Nel 1990 si chiede come generare suoni e controlli con un sistema caotico; qui, diciotto anni dopo, si chiede che cosa capisce chi ascolta. E la sezione 3 è un esercizio utile da sola, perché fa vedere che cosa succede a un colpo quando lo si legge a grani.</p>
+  <p class="foot">Che cosa è di chi. Di Truax: i principi, i termini del paesaggio sonoro, la gradazione, l'immagine fantasma e i canali non correlati. Della pagina: la scena, il confronto con il traffico, il riordino, i grani in comune, le frasi calcolate accanto alla riga arancione e tutti i numeri. Le registrazioni che carichi non lasciano il tuo computer.</p>
 </section>
 </main>
 <script src="../comune/grafici.js"></script><script src="../comune/mappe.js"></script><script src="../comune/suono.js"></script>
 <script>
 (() => {
-  const { $, q, it, plot, fillRead, tacche } = G, SR = Suono.SR, DS = 10, DO = 20;
-  const S = { dil: 1, gd: 80, ord: 'tempo', uni: 400, da: 0, tra: -45, key: true, pas: true, ucc: true, cam: true, com: 0 };
+  const { $, q, it, plot, mount, fillRead, tacche } = G, SR = Suono.SR, DS = 10, DO = 20;
+  const S = { nomi: true, tra: -30, key: true, pas: true, ucc: true, cam: true, dil: 5, gd: 80, ord: 'caso', uni: 400, da3: 0, da4: 0, com: 50 };
   /* ---- la scena finta, a strati ---- */
-  const strati = Suono.strati();
+  const strati = Suono.strati(), VOCI = ['key', 'pas', 'ucc', 'cam'];
   const somma = (L, gt) => { const o = new Float32Array(DS * SR); for (const k of L) { const g = k === 'tra' ? gt : 1, v = strati[k]; for (let i = 0; i < o.length; i++) o[i] += g * v[i]; } return o; };
-  const scena = somma(['key', 'pas', 'ucc', 'cam'], 0); Suono.rifinisci([scena]);
+  const scena = somma(VOCI, 0); Suono.rifinisci([scena]);
   let src = scena, mio = false; const L = () => src.length / SR;
-  /* ---- 1 ---- */
-  let unita = null, gr = [], durO = DO;
-  function frammenti() {
-    const n = Math.max(1, Math.floor(L() / (S.uni / 1000))), U = Array.from({ length: n }, (_, i) => ({ p: i * S.uni / 1000 }));
-    if (S.ord === 'cen') { const e = Math.round(S.uni / 1000 * SR); for (const u of U) u.c = Suono.centroide(src, Math.round(u.p * SR), e); U.sort((a, b) => a.c - b.c); } else if (S.ord === 'caso') { const rn = Suono.caso(42); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [U[i], U[j]] = [U[j], U[i]]; } }
-    unita = U;
+  const F0 = 40, F1 = 12000, yHz = f => Math.log(f / F0) / Math.log(F1 / F0);
+  const spettro = (id, b, D, body) => G.tela($(id), { h: 200, xd: [0, D], yd: [0, 1], xt: tacche(0, D, 5), xf: v => it(v, 1), yt: [100, 1000, 10000].map(yHz), yf: v => String(Math.round(F0 * Math.pow(F1 / F0, v))), xl: 'secondi', yl: 'Hz', m: { l: 50 } }, (c, p) => Suono.spettrogramma(c, p, b, F0, F1), body ? body(plot($(id), { h: 200, xd: [0, D], yd: [0, 1], xt: [], yt: [], m: { l: 50 } })) : '', [], 'Spettrogramma: tempo in orizzontale, frequenza in verticale');
+
+  /* ---- 1: la scena ---- */
+  const nomi = p => [['ronzio', 9.9, 62, 'end'], ['passi', 1.02, 8000, 'start'], ['uccello', 5.45, 6300, 'middle'], ['campana', 6.75, 2700, 'start']].map(([t, x, f, a]) => '<text class="mlab" text-anchor="' + a + '" x="' + q(p.X(x)) + '" y="' + q(p.Y(yHz(f))) + '">' + t + '</text>').join('');
+  function disegnaSrc() {
+    spettro('c-src', src, L(), S.nomi && !mio ? nomi : null);
+    $('t-src').textContent = mio ? 'La tua registrazione' : 'La scena finta';
+    $('ora-src').textContent = mio ? 'Adesso si lavora sulla tua registrazione, ' + it(L(), 1) + ' secondi.' : 'Adesso si lavora sulla scena finta: 14 passi, 4 richiami dell’uccello, 2 colpi di campana, e il ronzio per tutti i 10 secondi.';
   }
-  function genera() {
-    frammenti(); const d = S.gd / 1000, passo = d / 4, rn = Suono.caso(5), tot = S.ord === 'tempo' ? L() : unita.length * S.uni / 1000, resta = (1 - S.da) * tot * S.dil; durO = Math.max(0.5, Math.min(DO, resta)); gr = [];
-    for (let t = 0; t < durO - d / 2; t += passo) { const p = S.da * tot + t / S.dil; let pos; if (S.ord === 'tempo') pos = p; else { const k = Math.min(unita.length - 1, Math.floor(p / (S.uni / 1000))); pos = unita[k].p + (p - k * S.uni / 1000); } gr.push({ t, pos: Math.max(0, Math.min(L() - 0.001, pos + (S.dil > 1.05 ? (rn() - 0.5) * d * 0.3 : 0))), dur: d }); }
-  }
-  const spettro = (id, b, D) => G.tela($(id), { h: 190, xd: [0, D], yd: [0, 1], xt: tacche(0, D, 5), xf: v => it(v, 1), yt: [0, 0.5, 1], yf: v => Math.round(40 * Math.pow(300, v)), xl: 'secondi', yl: 'Hz', m: { l: 50 } }, (c, p) => Suono.spettrogramma(c, p, b, 40, 12000), '', [], 'Spettrogramma');
-  function disegnaMap() {
-    $('box-uni').hidden = S.ord === 'tempo'; const o = { h: 260, xd: [0, durO], yd: [0, L()], xt: tacche(0, durO, 5), xf: v => it(v, 1), yt: tacche(0, L(), 5), yf: v => it(v, 1), xl: 'secondi nel suono nuovo', yl: 'secondi nella registrazione' }, p0 = plot($('c-map'), o);
-    G.tela($('c-map'), o, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.75; for (const g of gr) c.fillRect(p.X(g.t), p.Y(g.pos) - 1.2, Math.max(1.5, p.X(g.t + g.dur) - p.X(g.t)), 2.4); }, '', gr.filter((_, i) => i % Math.ceil(gr.length / 2500) === 0).map(g => ({ x: q(p0.X(g.t)), y: q(p0.Y(g.pos)), v: 'legge da ' + it(g.pos, 2) + ' s', s: 'a ' + it(g.t, 2) + ' s' })), 'Punto di lettura nel tempo');
-    fillRead('read-m', [['grani', String(gr.length)], ['durata del suono nuovo', it(durO, 1) + ' s'], ['registrazione attraversata', it(Math.min(L(), durO / S.dil), 1) + ' s su ' + it(L(), 1)], ['frammenti', S.ord === 'tempo' ? 'nessun taglio' : String(unita.length)]]);
-  }
-  $('c-map').addEventListener('click', e => { const p = $('c-map')._p, y = p.invY(e.clientY - $('c-map').getBoundingClientRect().top); let k = Math.max(0, Math.min(0.95, y / L())); if (S.ord !== 'tempo') { const i = unita.findIndex(u => y >= u.p && y < u.p + S.uni / 1000); k = Math.min(0.95, Math.max(0, i) / unita.length); } S.da = k; cambia(['da']); });
-  const l1 = Suono.lettore($('l-src'), { nome: 'scena', rendi: () => [src], tempo: t => G.cursore($('c-src'), t) }), l2 = Suono.lettore($('l-map'), { nome: 'paesaggio-granulato', rendi: () => Suono.rifinisci([Suono.grani(src, gr, durO, 2)]), tempo: t => G.cursore($('c-map'), t) });
-  function nuovaSorgente(b, m) { src = b; mio = m; S.da = 0; $('finta').hidden = !m; $('t-src').textContent = m ? 'La tua registrazione' : 'La scena finta'; l1.ferma(); l1.sporca(); l2.ferma(); spettro('c-src', src, L()); cambia(['da']); cambia(['com']); }
-  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); Suono.rifinisci([b]); nuovaSorgente(b, true); } catch (x) { $('t-src').textContent = 'Questo file non si riesce a leggere come audio.'; } });
-  $('finta').addEventListener('click', () => { $('file').value = ''; nuovaSorgente(scena, false); });
-  /* ---- 2 ---- */
-  const NOMI = { key: 'ronzio', pas: 'passi', ucc: 'uccello', cam: 'campana' }, BANDE = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
+
+  /* ---- 2: il traffico ---- */
+  const NOMI = { key: 'ronzio', pas: 'passi', ucc: 'uccello', cam: 'campana' }, RUOLI = { key: 'keynote', pas: 'signal', ucc: 'signal', cam: 'soundmark' }, BANDE = [63, 125, 250, 500, 1000, 2000, 4000, 8000], dB = e => 10 * Math.log10(e + 1e-16);
   /* energia per banda d'ottava nel momento in cui lo strato è più forte */
   function bande(b) { const n = 8192; let m = -1, k0 = 0; for (let i = 0; i + n < b.length; i += n / 2) { let e = 0; for (let j = 0; j < n; j += 4) e += b[i + j] * b[i + j]; if (e > m) { m = e; k0 = i; } } const s = Suono.spettro(b, k0, n); return BANDE.map(f => { let e = 0; for (let k = Math.ceil(f / Math.SQRT2 * n / SR); k < f * Math.SQRT2 * n / SR; k++) e += s[k] * s[k]; return e; }); }
   const EB = {}; for (const k in strati) EB[k] = bande(strati[k]);
-  const gT = () => S.tra <= -60 ? 0 : Math.pow(10, S.tra / 20) * 3; let hif = null;
+  /* la fascia in cui ogni suono spicca di più sul traffico: la forma del traffico non cambia con il livello, quindi nemmeno lei */
+  const DOVE = {}; for (const k of VOCI) { const tot = Math.max(...EB[k]); let best = -Infinity; EB[k].forEach((e, i) => { if (e < tot / 1000) return; const d = dB(e / EB.tra[i]); if (d > best) { best = d; DOVE[k] = i; } }); }
+  const ZERO = Math.max(...VOCI.map(k => dB(EB[k][DOVE[k]])));
+  const gT = () => S.tra <= -60 ? 0 : Math.pow(10, S.tra / 20) * 3, elenco = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  let hif = null;
   function disegnaHif() {
-    hif = Suono.rifinisci([somma(['key', 'pas', 'ucc', 'cam'].filter(k => S[k]).concat('tra'), gT())]); spettro('c-hif', hif[0], DS); const tb = $('tab-hif'); tb.textContent = ''; const g2 = gT() * gT();
-    for (const k of ['key', 'pas', 'ucc', 'cam']) { if (!S[k]) continue; let best = -999, bi = 0; EB[k].forEach((e, i) => { const tot = Math.max(...EB[k]); if (e < tot / 1000) return; const d = 10 * Math.log10(e / (EB.tra[i] * g2 + 1e-12)); if (d > best) { best = d; bi = i; } }); const tr = document.createElement('tr'); for (const [t, c] of [[NOMI[k], ''], ['attorno a ' + BANDE[bi] + ' Hz', ''], [g2 ? it(best, 0) + ' dB' : 'non c’è traffico', 'num'], [g2 && best < 0 ? 'coperto' : g2 && best < 6 ? 'al limite' : 'si distingue', g2 && best < 0 ? 'coperto' : '']]) { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); } tb.appendChild(tr); }
+    hif = Suono.rifinisci([somma(VOCI.filter(k => S[k]).concat('tra'), gT())]); spettro('c-hif', hif[0], DS);
+    const g2 = gT() * gT(), tra = EB.tra.map(e => dB(e * g2) - ZERO), acceso = VOCI.filter(k => S[k]), scarto = k => dB(EB[k][DOVE[k]]) - ZERO - tra[DOVE[k]];
+    const o = { h: 230, xd: [-0.5, 7.5], yd: [-50, 12], xt: BANDE.map((_, i) => i), xf: i => BANDE[i] < 1000 ? String(BANDE[i]) : BANDE[i] / 1000 + 'k', yt: [-40, -20, 0], yf: v => it(v, 0), xl: 'centro della fascia, in Hz', yl: 'dB' }, p = plot($('c-ban'), o); let s = ''; const pts = [];
+    for (const k of acceso) { const x = q(p.X(DOVE[k])), v = dB(EB[k][DOVE[k]]) - ZERO, y = q(p.Y(v)); s += '<circle class="dot" r="6" cx="' + x + '" cy="' + y + '"/><text class="mlab lab-c" x="' + x + '" y="' + (k === 'key' ? y + 20 : y - 11) + '">' + NOMI[k] + '</text>'; pts.push({ x, y, v: NOMI[k] + ', ' + it(v, 0) + ' dB', s: g2 ? (scarto(k) >= 0 ? 'sopra il traffico di ' : 'sotto il traffico di ') + it(Math.abs(scarto(k)), 0) + ' dB' : 'senza traffico' }); }
+    G.tela($('c-ban'), o, (c, p) => { if (!g2) return; c.beginPath(); tra.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](p.X(i), p.Y(v))); c.strokeStyle = G.col('--series2'); c.lineWidth = 2; c.stroke(); c.lineTo(p.X(7), p.h); c.lineTo(p.X(0), p.h); c.closePath(); c.fillStyle = G.col('--series2'); c.globalAlpha = 0.13; c.fill(); }, s, pts, 'Livello di ogni suono e del traffico, per fascia di frequenza', 'xy');
+    const tb = $('tab-hif'); tb.textContent = '';
+    for (const k of acceso) { const d = scarto(k), tr = document.createElement('tr'); for (const [t, c] of [[NOMI[k], ''], [RUOLI[k], ''], ['attorno a ' + BANDE[DOVE[k]] + ' Hz', ''], [g2 ? it(d, 0) + ' dB' : 'non c’è traffico', 'num'], [g2 && d < 0 ? 'coperto' : g2 && d < 6 ? 'al limite' : 'si distingue', g2 && d < 0 ? 'coperto' : '']]) { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); } tb.appendChild(tr); }
+    const su = acceso.filter(k => !g2 || scarto(k) >= 0).map(k => NOMI[k]), giu = acceso.filter(k => g2 && scarto(k) < 0).map(k => NOMI[k]);
+    $('ora-hif').textContent = !acceso.length ? 'Tutti i suoni sono spenti: ' + (g2 ? 'resta solo il traffico.' : 'silenzio.') : !g2 ? 'Senza traffico non c’è niente che copra gli altri suoni: è il caso hi-fi.' : 'Con il traffico a ' + it(S.tra, 0) + ' dB ' + (su.length ? 'restano sopra la linea: ' + elenco(su) + '. ' : 'nessun suono resta sopra la linea. È il caso lo-fi. ') + (giu.length && su.length ? 'Sotto: ' + elenco(giu) + '.' : '');
   }
+
+  /* ---- 3 e 4: i grani ---- */
+  /* U = null legge la registrazione in ordine; altrimenti U è la lista dei frammenti nell'ordine d'ascolto */
+  function grana(U, da) {
+    const d = S.gd / 1000, u = S.uni / 1000, passo = d / 4, rn = Suono.caso(5), tot = U ? U.length * u : L(), dur = Math.max(0.5, Math.min(DO, (1 - da) * tot * S.dil)), gr = [];
+    const dove = t => { const p = da * tot + t / S.dil; if (!U) return p; const k = Math.min(U.length - 1, Math.floor(p / u)); return U[k].p + (p - k * u); };
+    for (let t = 0; t < dur - d / 2; t += passo) gr.push({ t, pos: Math.max(0, Math.min(L() - 0.001, dove(t) + (S.dil > 1.05 ? (rn() - 0.5) * d * 0.3 : 0))), dur: d });
+    return { gr, dur, dove, tot, p0: dove(0) };
+  }
+  function disegnaLettura(id, R, titolo) {
+    const o = { h: 250, xd: [0, R.dur], yd: [0, L()], xt: tacche(0, R.dur, 5), xf: v => it(v, R.dur < 5 ? 2 : 1), yt: tacche(0, L(), 5), yf: v => it(v, 1), xl: 'secondi nel suono nuovo', yl: 'secondi nella registrazione', m: { l: 50 } }, p0 = plot($(id), o), ogni = Math.ceil(R.gr.length / 2500);
+    G.tela($(id), o, (c, p) => { c.lineWidth = 1.5; c.strokeStyle = G.col('--ref'); c.beginPath(); c.moveTo(p.X(0), p.Y(R.p0)); c.lineTo(p.X(L()), p.Y(R.p0 + L())); c.stroke(); c.strokeStyle = G.col('--series'); c.lineWidth = 2.4; c.beginPath(); for (const g of R.gr) { c.moveTo(p.X(g.t), p.Y(g.pos)); c.lineTo(p.X(g.t + g.dur), p.Y(g.pos + g.dur)); } c.stroke(); }, '', R.gr.filter((_, i) => i % ogni === 0).map(g => ({ x: q(p0.X(g.t)), y: q(p0.Y(g.pos)), v: 'legge da ' + it(g.pos, 2) + ' s', s: 'a ' + it(g.t, 2) + ' s del suono nuovo' })), titolo);
+  }
+  const segui = (ids, R) => t => ids.forEach((id, i) => G.cursore($(id), t, i || t === null ? undefined : R().dove(t)));
+
+  /* 3 */
+  let R3 = null, son3 = null;
+  const suono3 = () => son3 || (son3 = Suono.rifinisci([Suono.grani(src, R3.gr, R3.dur, 2)]));
+  function disegnaGra() {
+    const d = S.gd, passo = d / 4, o = { h: 300, xd: [0, 3 * d], yd: [0, 3 * d], xt: tacche(0, 3 * d, 3), xf: v => it(v, d < 20 ? 1 : 0), yt: tacche(0, 3 * d, 3), yf: v => it(v, d < 20 ? 1 : 0), xl: 'ms nel suono nuovo', yl: 'ms nella registrazione', m: { l: 48 } }, G12 = Array.from({ length: 12 }, (_, k) => ({ t: k * passo, pos: k * passo / S.dil }));
+    const p0 = plot($('c-gra'), o), y = q(p0.Y(d)); let s = '<line class="colpo" x1="' + p0.m.l + '" x2="' + (p0.w - p0.m.r) + '" y1="' + y + '" y2="' + y + '"/><text class="mlab" x="' + (p0.m.l + 6) + '" y="' + (y - 7) + '">un colpo</text>';
+    for (const g of G12) { const x = g.t + d - g.pos; if (g.pos > 0 && g.pos < d && x <= 3 * d) s += '<circle class="p-colpo" r="3.6" cx="' + q(p0.X(x)) + '" cy="' + y + '"/>'; }
+    G.tela($('c-gra'), o, (c, p) => { c.lineWidth = 1.5; c.strokeStyle = G.col('--ref'); c.beginPath(); c.moveTo(p.X(0), p.Y(0)); c.lineTo(p.X(3 * d), p.Y(3 * d)); c.stroke(); c.strokeStyle = G.col('--series'); c.lineWidth = 2; c.beginPath(); for (const g of G12) { c.moveTo(p.X(g.t), p.Y(g.pos)); c.lineTo(p.X(g.t + d), p.Y(g.pos + d)); } c.stroke(); }, s, [], 'I primi dodici grani: tempo nuovo e punto della registrazione');
+    const n = Math.ceil(4 * S.dil - 1e-9) - 1, ogni = passo * (1 - 1 / S.dil);
+    $('ora-gra').textContent = S.dil < 1.05 ? 'Con dilatazione ' + it(S.dil, 1) + ' e grani da ' + it(d, 0) + ' ms il colpo cade in ' + n + ' grani, che lo rimettono praticamente nello stesso istante: si sente un colpo solo.' : 'Con dilatazione ' + it(S.dil, 1) + ' e grani da ' + it(d, 0) + ' ms lo stesso colpo cade in ' + n + ' grani e si risente circa ogni ' + it(ogni, ogni < 10 ? 1 : 0) + ' ms, per ' + it((n - 1) * ogni / 1000, 2) + ' secondi.';
+  }
+  function disegnaMap() {
+    disegnaLettura('c-map', R3, 'Punto di lettura nel tempo'); const visti = Math.min(L() * (1 - S.da3), R3.dur / S.dil);
+    $('ora-map').textContent = S.dil < 1.05 && !S.da3 && L() <= DO ? 'La striscia è la diagonale: il suono nuovo è la registrazione com’era.' : 'In ' + it(R3.dur, 1) + ' secondi di suono nuovo si attraversano ' + it(visti, 1) + ' secondi di registrazione, dal punto ' + it(R3.p0, 1) + ' al punto ' + it(R3.p0 + visti, 1) + ' su ' + it(L(), 1) + '.';
+    fillRead('read-m', [['grani', String(R3.gr.length)], ['durata del suono nuovo', it(R3.dur, 1) + ' s'], ['un grano parte ogni', it(S.gd / 4, S.gd < 40 ? 1 : 0) + ' ms']]); spettro('c-son', suono3()[0], R3.dur);
+  }
+  const l1 = Suono.lettore($('l-src'), { nome: 'scena', rendi: () => [src], tempo: t => G.cursore($('c-src'), t) }), l2 = Suono.lettore($('l-map'), { nome: 'paesaggio-dilatato', rendi: suono3, tempo: segui(['c-map', 'c-son'], () => R3) });
+
+  /* 4: il centroide si misura su tutto il frammento, a finestre sovrapposte (Suono.centroide guarda solo i primi 8192 campioni) */
+  function centroide(b, da, e) { let n = 1024, a = 0, s = 0; while (n < e && n < 4096) n *= 2; for (let k = da; k === da || k + n <= da + e; k += n / 2) { const m = Suono.spettro(b, k, n); for (let i = 1; i < m.length; i++) { a += m[i] * m[i] * i; s += m[i] * m[i]; } } return s > 0 ? a / s * SR / n : 0; }
+  let R4 = null, U4 = null, base = null, chiave = '';
+  function frammenti() {
+    const u = S.uni / 1000, k = S.uni + (mio ? 'm' : 'f') + src.length;
+    if (k !== chiave) { chiave = k; const e = Math.round(u * SR); base = Array.from({ length: Math.max(1, Math.floor(L() / u + 1e-9)) }, (_, i) => ({ i, p: i * u, c: centroide(src, Math.round(i * u * SR), e) })); }
+    const U = base.slice(); if (S.ord === 'cen') U.sort((a, b) => a.c - b.c); else if (S.ord === 'caso') { const rn = Suono.caso(42); for (let i = U.length - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [U[i], U[j]] = [U[j], U[i]]; } }
+    return U;
+  }
+  function disegnaOrd() {
+    disegnaLettura('c-ord', R4, 'Da quale punto della registrazione viene ogni frammento');
+    const u = S.uni / 1000, k0 = S.da4 * U4.length, o = { h: 190, xd: [0, R4.dur], yd: [Math.log2(50), Math.log2(12800)], xt: tacche(0, R4.dur, 5), xf: v => it(v, R4.dur < 5 ? 2 : 1), yt: [100, 1000, 10000].map(Math.log2), yf: v => String(Math.round(Math.pow(2, v))), xl: 'secondi nel suono nuovo', yl: 'Hz', m: { l: 50 } }, p = plot($('c-cen'), o); let s = ''; const pts = [];
+    let suonati = 0; U4.forEach((f, j) => { const a = Math.max(0, (j - k0) * u * S.dil), b = Math.min(R4.dur, (j + 1 - k0) * u * S.dil); if (b - a < 1e-6) return; suonati++; const y = q(p.Y(Math.log2(Math.max(50, f.c)))), x = q(p.X(a)), x2 = Math.max(x + 1.5, q(p.X(b)) - 1); s += '<line class="tk" style="stroke-linecap:butt;stroke-width:3" x1="' + x + '" x2="' + x2 + '" y1="' + y + '" y2="' + y + '"/>'; pts.push({ x: q((x + x2) / 2), y, v: it(f.c, 0) + ' Hz', s: 'frammento preso da ' + it(f.p, 2) + ' s' }); });
+    mount($('c-cen'), p, s, pts, 'Centroide di ogni frammento nell’ordine d’ascolto');
+    let vic = 0; for (let j = 1; j < U4.length; j++) if (U4[j].i === U4[j - 1].i + 1) vic++; const n = U4.length;
+    $('ora-ord').textContent = n + (n === 1 ? ' frammento' : ' frammenti') + ' da ' + it(S.uni, 0) + ' ms. ' + (S.ord === 'tempo' ? 'L’ordine è quello della scena, nessun taglio si sente.' : 'Su ' + (n - 1) + ' passaggi da un frammento al seguente, quelli che c’erano già nella registrazione sono ' + vic + '.') + (suonati < n ? ' Con questi valori si sentono solo ' + suonati + ' frammenti: ' + elenco([S.dil > 1.05 && n * S.uni / 1000 * S.dil > DO ? 'riporta la dilatazione a 1' : '', S.da4 > 0 ? 'riparti dal primo' : ''].filter(Boolean)) + ' per averne di più.' : '');
+    fillRead('read-o', [['frammenti ascoltati', suonati + ' su ' + n], ['durata del suono nuovo', it(R4.dur, 1) + ' s'], ['grani', String(R4.gr.length)]]);
+  }
+  const l5 = Suono.lettore($('l-ord'), { nome: 'paesaggio-riordinato', rendi: () => Suono.rifinisci([Suono.grani(src, R4.gr, R4.dur, 2)]), tempo: segui(['c-ord', 'c-cen'], () => R4) });
+  const altezza = (id, e) => $(id)._p.invY(e.clientY - $(id).getBoundingClientRect().top);
+  $('c-map').addEventListener('click', e => { S.da3 = Math.max(0, Math.min(0.95, altezza('c-map', e) / L())); cambia(['da3']); });
+  $('c-ord').addEventListener('click', e => { const y = altezza('c-ord', e), i = U4.findIndex(f => y >= f.p && y < f.p + S.uni / 1000); S.da4 = Math.min((U4.length - 1) / U4.length, Math.max(0, i) / U4.length); cambia(['da4']); });
+  $('capo-m').addEventListener('click', () => { S.da3 = 0; cambia(['da3']); }); $('capo-o').addEventListener('click', () => { S.da4 = 0; cambia(['da4']); });
+
+  /* ---- la sorgente ---- */
+  function nuovaSorgente(b, nome) { src = b; mio = !!nome; S.da3 = S.da4 = 0; $('finta').hidden = !mio; $('nome-src').textContent = $('nome-src').title = nome || 'scena finta'; l1.ferma(); l1.sporca(); l2.ferma(); l5.ferma(); l4.ferma(); disegnaSrc(); cambia(['da3', 'da4', 'com']); }
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const b = await Suono.apri(f); Suono.rifinisci([b]); nuovaSorgente(b, f.name); } catch (x) { $('nome-src').textContent = 'file non leggibile'; $('ora-src').textContent = 'Questo file non si riesce a leggere come audio. Si continua con il suono di prima.'; } $('file').value = ''; });
+  $('finta').addEventListener('click', () => nuovaSorgente(scena, ''));
   const l3 = Suono.lettore($('l-hif'), { nome: 'hi-fi-lo-fi', ciclo: true, rendi: () => hif, tempo: t => G.cursore($('c-hif'), t) });
-  /* ---- 3 ---- */
-  let gon = null;
+
+  /* ---- 5: due canali ---- */
+  let gon = null, due = null;
   function canali() {
-    const D = 8, rn = Suono.caso(88), A = [], B = [], d = 0.12, p0 = mio ? L() * 0.3 : 2.45, W = Math.min(1.2, L() * 0.5); for (let t = 0; t < D - d; t += d / 12) { const g = () => ({ t: t + rn() * 0.01, pos: p0 + W * rn(), dur: d }), a = g(), b = g(), c = rn() * 100 < S.com; A.push(a); B.push(c ? a : b); }
-    gon = Suono.rifinisci([Suono.grani(src, A, D, 2), Suono.grani(src, B, D, 2)]);
+    const D = 8, rn = Suono.caso(88), A = [], B = [], d = 0.12, p0 = mio ? L() * 0.3 : 2.45, W = Math.min(1.2, L() * 0.5); let com = 0;
+    for (let t = 0; t < D - d; t += d / 12) { const g = () => ({ t: t + rn() * 0.01, pos: p0 + W * rn(), dur: d }), a = g(), b = g(), c = rn() * 100 < S.com; A.push(a); B.push(c ? a : b); if (c) com++; }
+    due = { A, B, com, p0, W }; gon = Suono.rifinisci([Suono.grani(src, A, D, 2), Suono.grani(src, B, D, 2)]);
   }
   function disegnaGon() {
-    const [a, b] = gon, n = a.length; let ab = 0, aa = 0, bb = 0, m = 0.05; for (let i = 0; i < n; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; } m = 0.8;
-    G.tela($('c-gon'), { h: Math.min(320, Math.max(220, $('c-gon').clientWidth)), xd: [-m, m], yd: [-m, m], xt: [0], yt: [0], xf: () => '0', yf: () => '0', xl: 'sinistra', yl: 'destra', m: { l: 20 } }, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.5; for (let i = SR; i < SR * 5; i += 23) c.fillRect(p.X(a[i]) - 0.8, p.Y(b[i]) - 0.8, 1.6, 1.6); }, '', [], 'Canale sinistro contro canale destro');
-    const r = ab / Math.sqrt(aa * bb || 1); fillRead('read-g', [['correlazione misurata', it(r, 2)], ['vuol dire', r > 0.9 ? 'quasi lo stesso segnale' : r > 0.3 ? 'in parte in comune' : 'segnali indipendenti']]);
+    const T = 0.4, y0 = due.p0, y1 = due.p0 + due.W, p = plot($('c-due'), { h: 220, xd: [0, T], yd: [y0, y1], xt: tacche(0, T, 4), xf: v => it(v, 1), yt: tacche(y0, y1, 4), yf: v => it(v, 2), xl: 'secondi nel suono nuovo', yl: 'secondi nella registrazione', m: { t: 26 } });
+    const seg = (X, cls, r) => X.filter(g => g.t <= T).map(g => '<circle class="' + cls + '" r="' + r + '" cx="' + q(p.X(g.t)) + '" cy="' + q(p.Y(g.pos)) + '"/>').join('');
+    mount($('c-due'), p, seg(due.A, 'dot small', 4) + seg(due.B, 'anello', 7), [], 'Punti di partenza dei grani nei due canali');
+    const [a, b] = gon, n = a.length, m = 0.8; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < n; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }
+    G.tela($('c-gon'), { h: Math.min(320, Math.max(220, $('c-gon').clientWidth)), xd: [-m, m], yd: [-m, m], xt: [0], yt: [0], xf: () => '0', yf: () => '0', xl: 'sinistro', yl: 'destro', m: { l: 20 } }, (c, p) => { c.fillStyle = G.col('--series'); c.globalAlpha = 0.5; for (let i = SR; i < SR * 5; i += 23) c.fillRect(p.X(a[i]) - 0.8, p.Y(b[i]) - 0.8, 1.6, 1.6); }, '', [], 'Canale sinistro contro canale destro');
+    const r = ab / Math.sqrt(aa * bb || 1); fillRead('read-g', [['correlazione misurata', it(Math.abs(r) < 0.005 ? 0 : r, 2)], ['vuol dire', r > 0.9 ? 'quasi lo stesso segnale' : r > 0.3 ? 'in parte in comune' : 'segnali quasi indipendenti']]);
+    $('ora-gon').textContent = 'Dei ' + due.A.length + ' grani di ogni canale, ' + due.com + ' sono gli stessi nei due. ' + (due.com === due.A.length ? 'I canali sono copie identiche.' : due.com ? 'Gli altri sono estratti ciascuno per conto suo dallo stesso pezzo di registrazione.' : 'I due canali si somigliano perché vengono dallo stesso pezzo di registrazione, ma ciascuno ha i suoi grani.');
   }
   const l4 = Suono.lettore($('l-gon'), { nome: 'canali', ciclo: true, rendi: () => gon });
-  const rifai = G.ritardato(() => { genera(); disegnaMap(); l2.sporca(); }, 90), rifai3 = G.ritardato(() => { canali(); disegnaGon(); l4.sporca(); }, 90);
-  function cambia(k) { const ha = (...a) => k.some(x => a.includes(x)); if (ha('ord', 'uni')) S.da = 0; if (ha('dil', 'gd', 'ord', 'uni', 'da')) rifai(); if (ha('tra', 'key', 'pas', 'ucc', 'cam')) { disegnaHif(); l3.sporca(); } if (ha('com')) rifai3(); }
-  G.lega(S, cambia); genera(); canali(); const tutto = () => { spettro('c-src', src, L()); disegnaMap(); disegnaHif(); disegnaGon(); }; tutto(); G.osserva(tutto);
+
+  /* ---- insieme ---- */
+  const fai3 = () => { R3 = grana(null, S.da3); son3 = null; }, fai4 = () => { U4 = frammenti(); R4 = grana(U4, S.da4); };
+  const rifai3 = G.ritardato(() => { fai3(); disegnaMap(); l2.sporca(); }, 160), rifai4 = G.ritardato(() => { fai4(); disegnaOrd(); l5.sporca(); }, 90), rifai5 = G.ritardato(() => { canali(); disegnaGon(); l4.sporca(); }, 90);
+  function cambia(k) {
+    const ha = (...a) => k.some(x => a.includes(x)); if (ha('ord', 'uni') && !k.includes('da4')) S.da4 = 0;
+    if (ha('nomi')) disegnaSrc(); if (ha('tra', ...VOCI)) { disegnaHif(); l3.sporca(); }
+    if (ha('dil', 'gd')) disegnaGra(); if (ha('dil', 'gd', 'da3')) rifai3(); if (ha('dil', 'gd', 'ord', 'uni', 'da4')) rifai4(); if (ha('com')) rifai5();
+  }
+  G.lega(S, cambia); fai3(); fai4(); canali();
+  const tutto = () => { disegnaSrc(); disegnaHif(); disegnaGra(); disegnaMap(); disegnaOrd(); disegnaGon(); }; tutto(); G.osserva(tutto); G.sezioni();
 })();
 </script>
 </body>

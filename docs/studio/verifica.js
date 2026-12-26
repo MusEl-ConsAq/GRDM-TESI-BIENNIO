@@ -27,7 +27,7 @@ const prove = {
     assert.deepEqual(M.mappaDabby([1, 2, 2, 3], [2, 5]), [2, -1]);
   },
   'Dabby: stessa partenza, stesso brano; partenza vicina, quasi tutto uguale': () => { const t = (p, d) => M.traiettoria(M.DABBY.lorenz, p, 176, 0.01, 5, d), u = (p, d) => M.mappaDabby(t([1, 1, 1], d), t(p, d)).filter((g, j) => g === j).length; assert.equal(u([1, 1, 1], 6), 176); const a = u([0.999, 1, 1], 2), b = u([1.01, 1, 1], 2); assert(a > 130 && b > 80 && b < a, a + ' ' + b); },
-  'Mayer-Kress: le altezze di fagotto della figura 3': () => { for (const [R, giri, hz] of [[1832.5, 2, 243], [1874.5, 3, 169], [1902, 4, 132], [1925, 5, 108], [1947, 6, 91], [1967.5, 7, 78]]) { const x = M.chua(R, 22050, null, 30000).v1, p = []; for (let i = 1; i < x.length - 1; i++) if (x[i] > 0 && x[i] > x[i - 1] && x[i] >= x[i + 1]) p.push(i); const f = 44100 * (p.length - 1) / (p[p.length - 1] - p[0]); vicino(f / hz, 1.035, 0.05, giri + ' giri'); } },
+  'Mayer-Kress: le altezze di fagotto della figura 3': () => { for (const [R, giri, hz] of [[1832.5, 2, 243], [1874.5, 3, 169], [1903, 4, 132], [1925, 5, 108], [1947, 6, 91], [1967.5, 7, 78]]) { const x = M.chua(R, 22050, null, 30000).v1, p = []; for (let i = 1; i < x.length - 1; i++) if (x[i] > 0 && x[i] > x[i - 1] && x[i] >= x[i + 1]) p.push(i); const f = 44100 * (p.length - 1) / (p[p.length - 1] - p[0]); vicino(f / hz, 1.035, 0.05, giri + ' giri'); } },
   'Slater: FM caotica': () => { assert(M.lyapunovFm({ f1: 440, f2: 300, k1: 3000, k2: 0 }, 8000) < 0.01); assert(M.lyapunovFm({ f1: 440, f2: 300, k1: 14000, k2: 14000 }, 8000) > 0.3); },
   'Slater: Ueda, caos a k = 0,05 e B = 7,5, periodo 1 a k = 0,1 e B = 0,5': () => { const punti = (k, B) => { const n = 200, u = M.ueda(k, B, 3, i => Math.cos(2 * Math.PI * i / n), n * 200, 2 * Math.PI / n), o = new Set(); for (let i = 100; i < 200; i++) o.add(u.x[i * n].toFixed(2)); return o.size; }; assert(punti(0.05, 7.5) > 60); assert(punti(0.1, 0.5) <= 2); },
   'Schwarz: una frase già presente nel corpus viene scelta intera': () => { const c = C.finto(), K = C.analizza(c.b, c.unita), s = [80, 81, 82, 83, 84, 85], T = s.map(i => K.U[i]); assert.deepEqual(C.viterbi(K, T, 1, 1, 1), s); },
@@ -38,5 +38,18 @@ const prove = {
   'Suono: rifinisci non supera il picco e regge il silenzio': () => { const b = new Float32Array(2000).fill(7), z = new Float32Array(2000); assert(S.picco(S.rifinisci([b])) <= 0.8001); assert.equal(S.picco(S.rifinisci([z])), 0); },
   'Suono: WAV ben formato': () => { const w = new DataView(S.wav([new Float32Array([0, 0.5, -0.5]), new Float32Array(3)])); assert.equal(w.byteLength, 44 + 12); assert.equal(w.getUint32(24, true), 44100); assert.equal(w.getInt16(48, true), 16383); }
 };
-let ko = 0; for (const [n, f] of Object.entries(prove)) try { f(); console.log('ok   ' + n); } catch (e) { ko++; console.log('NO   ' + n + '\n     ' + e.message); }
-process.exit(ko ? 1 : 0);
+/* I gruppi sono i controlli qui sopra ('comuni') e un file per pagina in verifiche/, con i numeri scritti nel testo.
+   Non dipendono l'uno dall'altro: girano insieme, al piu' meta' dei processori. Per provarne uno solo: node docs/studio/verifica.js may1976 */
+const fs = require('fs'), path = require('path'), os = require('os'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), dir = path.join(__dirname, 'verifiche');
+if (isMainThread) (async () => {
+  const tutti = ['comuni', ...fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort()], chiesti = process.argv.slice(2), gruppi = chiesti.length ? chiesti : tutti;
+  const ignoti = gruppi.filter(g => !tutti.includes(g)); if (ignoti.length) { console.log('Gruppo che non esiste: ' + ignoti.join(', ') + '. Ci sono: ' + tutti.join(', ')); process.exit(2); }
+  const coda = [...gruppi], esiti = {}; let ko = 0;
+  const lavora = async () => { for (let g; (g = coda.shift());) esiti[g] = await new Promise(fine => { let r = null; const w = new Worker(__filename, { workerData: g }); w.on('message', m => { r = m; }); w.on('error', e => fine([['NO', g + ': il file non parte', e.message]])); w.on('exit', () => fine(r || [['NO', g + ': il controllo si e\' interrotto', '']])); }); };
+  await Promise.all(Array.from({ length: Math.min(gruppi.length, Math.max(1, os.cpus().length >> 1)) }, lavora));
+  for (const g of gruppi) for (const [e, n, m] of esiti[g]) { if (e === 'NO') ko++; console.log(e.padEnd(5) + n + (m ? '\n     ' + m : '')); }
+  process.exit(ko ? 1 : 0);
+})(); else {
+  const mie = workerData === 'comuni' ? prove : require(path.join(dir, workerData + '.js'))({ assert, vicino, M, S, C });
+  parentPort.postMessage(Object.entries(mie).map(([n, f]) => { try { f(); return ['ok', n]; } catch (e) { return ['NO', n, e.message]; } }));
+}

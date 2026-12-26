@@ -164,12 +164,12 @@ La seconda ha una proprietà che l'altra non ha: un cursore che va **da una regi
 
 | Distanza della partenza | 0,0001 | 0,001 | 0,01 | 0,1 |
 |---|---|---|---|---|
-| Frammenti rimasti al loro posto, su 100 | 94 | 92 | 65 | 23 |
+| Frammenti rimasti al loro posto, su 100 | 94 | 92 | 65 | 24 |
 | Frammenti diversi usati | 94 | 92 | 72 | 54 |
 
 Anche con distanza minima 6 frammenti cambiano, per via dell'arrotondamento a due decimali: i valori ripetuti prendono l'ultimo indice. Con sei decimali e la stessa partenza, l'originale torna identico. Ho contato i frammenti, non ho giudicato il risultato all'ascolto.
 
-**In PGE.** Oggi non si può scrivere: le mappe hanno al massimo due variabili (Lorenz ne ha tre) e un'espressione non può cercare in una tabella. Servirebbe preparare fuori la lista delle posizioni e passarla come envelope a gradini a `pointer.position`. È una strada da verificare.
+**In PGE.** Oggi non si può scrivere: le mappe hanno al massimo due variabili (Lorenz ne ha tre) e un'espressione non può cercare in una tabella. Servirebbe preparare fuori la lista delle posizioni e passarla come envelope a gradini a `pointer.position`. La pagina interattiva scrive quello YAML, e PGE lo carica.
 
 ## 9. Domande di ripasso
 

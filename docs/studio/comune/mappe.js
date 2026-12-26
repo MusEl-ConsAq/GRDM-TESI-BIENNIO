@@ -14,10 +14,15 @@ const Mappe = (() => {
   const may = (x, a) => 1 - a * x * x;
   const itera = (f, x, r, n) => { for (let i = 0; i < n; i++) x = f(x, r); return x; };
   const orbita = (f, x, r, n, scarta) => { x = itera(f, x, r, scarta || 0); const o = []; for (let i = 0; i < n; i++) { x = f(x, r); o.push(x); } return o; };
-  /* periodo dell'orbita a regime, 0 se non se ne trova uno fino a max */
+  /* periodo dell'orbita a regime, 0 se non se ne trova uno fino a max. Vicino a un raddoppio l'orbita si ferma lentissima, e l'oscillazione
+     che resta sembra un ciclo lungo il doppio: se a tempo raddoppiato si e' ristretta, il ciclo vero e' la meta' */
+  function dimezza(f, r, x, p, n) {
+    while (p % 2 === 0) { const d = v => abs(itera(f, v, r, p / 2) - v), y = itera(f, x, r, p * Math.ceil(n / p)), a = d(x); if (!(a > 0) || d(y) > 0.9 * a) break; x = y; p /= 2; }
+    return p;
+  }
   function periodo(f, r, x, max, scarta) {
     max = max || 64; const o = orbita(f, x, r, max + 130, scarta || 6000);
-    for (let p = 1; p <= max; p++) { let ok = true; for (let i = 0; i < 128; i++) if (!(abs(o[i + p] - o[i]) < 1e-6)) { ok = false; break; } if (ok) return p; }
+    for (let p = 1; p <= max; p++) { let ok = true; for (let i = 0; i < 128; i++) if (!(abs(o[i + p] - o[i]) < 1e-6)) { ok = false; break; } if (ok) return dimezza(f, r, o[0], p, scarta || 6000); }
     return 0;
   }
 
