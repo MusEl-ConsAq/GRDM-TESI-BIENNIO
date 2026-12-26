@@ -60,7 +60,6 @@ Non scriverne nella tesi come se fossero cose finite.
 - Capitolo 7: se una mappa caotica entra in *mare-nostrum*, cambia la prima frase della sezione 7.8. Dopo l'ascolto delle tre coppie cambia la fine della 7.7.
 - Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
 - PGE-ls, pull request 80 (mappe caotiche): ancora aperta il 25 dicembre.
-- granulation-studies, issue 100 (i sei test sul vecchio tetto): il codice è a posto da ottobre, la issue è ancora aperta.
 - Capitolo 11: ogni volta che si tocca una citazione dal diario o la storia del master, `verifica_storia.py`. Le citazioni nuove vanno aggiunte al suo elenco.
 - Capitolo 11, blocco 9: se il brano cambia, si ricontrolla anche «Che cosa è passato nel brano» (quattordici stream su sedici) e il primo gruppo confrontato con il 21 agosto.
 - Conclusioni, blocco 10: la riga 11 dice che il laboratorio ha una sola sessione di ascolto documentata. Vale per il diario del brano: quello di granulation-studies ora è nel capitolo 11. La riga 27 presenta PGE-ui come se il brano non fosse stato scritto lì.
@@ -69,6 +68,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 26 dicembre: granulation-studies, pull request 105. Il laboratorio si accorge se il file è cambiato su disco, come in *mare-nostrum* (issue 90); chiuse anche la 97 e la 100. Il motore degli studi resta ad `ace4ce8`, e il testo non cambia.
 - [x] 26 dicembre: gl-ls, issue 51, corretta con la pull request 69. La fine del caso della densità, nel capitolo 10, lo racconta.
 - [x] 26 dicembre: Giulio ha detto perché i repository sono separati: il motore non deve dipendere dalla parte grafica né dall'ambiente degli studi. È nel capitolo 10, in fondo a «Sette repository, un lavoro solo». Da ricontrollare con la release (blocco 9): le quattro librerie del motore e le versioni di `pygls`.
 - [x] 25 dicembre: blocco 6, #12. La figura dell'ecosistema e la seconda metà del capitolo 10, che ora si chiama «Metodo ed ecosistema». `verifica_ecosistema.py` riesegue le diagnosi citate e controlla commit, date e stato delle pull request. Quattro punti del piano corretti (sezione 6.3).
