@@ -11,13 +11,6 @@ const prove = {
   'May: soglie dei raddoppi (tabella della pagina)': () => { for (const [a, p] of [[2.999, 1], [3.001, 2], [3.449, 2], [3.4500, 4], [3.5440, 4], [3.5442, 8], [3.5643, 8], [3.5645, 16], [3.5687, 16], [3.5689, 32]]) assert.equal(M.periodo(M.logistica, a, 0.3, 64, 300000), p, 'a = ' + a); },
   'May: effetto farfalla a a = 4 in 18 passi': () => { const A = M.orbita(M.logistica, 0.3, 4, 30), B = M.orbita(M.logistica, 0.300001, 4, 30); assert.equal(A.findIndex((v, i) => Math.abs(v - B[i]) > 0.1) + 1, 18); },
   'May: a a = 4 il 41% dei valori sta nel 20% esterno': () => { const o = M.orbita(M.logistica, 0.3, 4, 200000); vicino(o.filter(v => v < 0.1 || v > 0.9).length / o.length, 0.41, 0.01); },
-  'May: i numeri scritti nella pagina': () => {
-    const L = M.logistica, F2 = (x, a) => M.itera(L, x, a, 2), pend = (g, x, a) => (g(x + 1e-6, a) - g(x - 1e-6, a)) / 2e-6, lontane = (a, e) => { const A = M.orbita(L, 0.1, a, 100), B = M.orbita(L, 0.1 + e, a, 100); return A.findIndex((v, i) => Math.abs(v - B[i]) > 0.1) + 1; };
-    for (const [a, l, l2] of [[2.8, -0.8, 0.64], [3.2, -1.2, 1.44]]) { vicino(pend(L, 1 - 1 / a, a), l, 1e-6); vicino(pend(F2, 1 - 1 / a, a), l2, 1e-6); }
-    const c = M.orbita(L, 0.1, 3.2, 2, 6000).sort(); vicino(c[0], 0.513, 5e-4); vicino(c[1], 0.7995, 5e-4);
-    assert.equal(lontane(4, 1e-4), 11); assert.equal(lontane(4, 1e-8), 24); assert.equal(lontane(3.5, 1e-2), 5); vicino(M.orbita(L, 0.1, 3.5, 100)[99], M.orbita(L, 0.11, 3.5, 100)[99], 1e-12);
-    const incroci = a => { let k = 0, p = 0; for (let i = 1; i <= 100000; i++) { const x = 1e-4 + (1 - 1e-4) * i / 100000, g = M.itera(L, x, a, 3) - x; if (p * g < 0) k++; p = g; } return k; }; assert.equal(incroci(3.82), 1); assert.equal(incroci(3.835), 7);
-  },
   'Bidlack: periodi di Hénon': () => { for (const [A, p] of [[0.2, 1], [0.5, 2], [1.0, 4], [1.046, 8], [1.302, 7]]) { let s = [0, 0]; for (let i = 0; i < 20000; i++) s = M.henon(s, A, 0.3); const a = s; let k = 0; do { s = M.henon(s, A, 0.3); k++; } while (Math.abs(s[0] - a[0]) > 1e-7 && k < 64); assert.equal(k, p, 'A = ' + A); } },
   'Bidlack: la mappa standard a K = 0,97 resta confinata, a 1,1 no': () => { const bande = K => { let s = [0.3, 0.3]; const b = new Set(); for (let i = 0; i < 200000; i++) { s = M.standard(s, K); b.add(Math.floor(s[0] / (2 * Math.PI) * 100)); } return b.size; }; assert(bande(0.97) < 95); assert.equal(bande(1.1), 100); },
   'Bidlack: Lorenz resta limitato a 28, è periodico a 155, e con Eulero esplode a 150': () => {
@@ -45,5 +38,8 @@ const prove = {
   'Suono: rifinisci non supera il picco e regge il silenzio': () => { const b = new Float32Array(2000).fill(7), z = new Float32Array(2000); assert(S.picco(S.rifinisci([b])) <= 0.8001); assert.equal(S.picco(S.rifinisci([z])), 0); },
   'Suono: WAV ben formato': () => { const w = new DataView(S.wav([new Float32Array([0, 0.5, -0.5]), new Float32Array(3)])); assert.equal(w.byteLength, 44 + 12); assert.equal(w.getUint32(24, true), 44100); assert.equal(w.getInt16(48, true), 16383); }
 };
+/* i numeri scritti nel testo di ogni pagina: un file per pagina, vedi verifiche/may1976.js */
+const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'verifiche');
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) Object.assign(prove, require(path.join(dir, f))({ assert, vicino, M, S, C }));
 let ko = 0; for (const [n, f] of Object.entries(prove)) try { f(); console.log('ok   ' + n); } catch (e) { ko++; console.log('NO   ' + n + '\n     ' + e.message); }
 process.exit(ko ? 1 : 0);

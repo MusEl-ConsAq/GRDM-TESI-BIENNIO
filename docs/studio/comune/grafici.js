@@ -146,7 +146,8 @@ const G = (() => {
     lastW = m.clientWidth;
   }
   /* La barra in cima dice in che sezione sei. Vuole <section id> con un h2, e nella barra gli elementi sez-n, sez-t,
-     sez-su e sez-giu. Con data-usa="a x0" su una sezione, i comandi [data-comando] che non ci sono si sbiadiscono. */
+     sez-su e sez-giu. Con data-usa="a x0" su una sezione, i comandi [data-comando] che non ci sono si sbiadiscono (o spariscono, con la classe solo-qui).
+     I bottoni .piu aprono la riga di comandi .altri su schermo stretto. */
   function sezioni() {
     const sez = [...document.querySelectorAll('main > section[id]')], barra = document.querySelector('.rbar, .tbar'), com = [...document.querySelectorAll('[data-comando]')];
     let ora = -1, inCoda = false;
@@ -159,6 +160,7 @@ const G = (() => {
       vai($('sez-su'), sez[k - 1], 'Sezione prima'); vai($('sez-giu'), sez[k + 1], 'Sezione dopo');
       const usa = sez[k].dataset.usa; for (const c of com) { const no = usa !== undefined && !usa.split(' ').includes(c.dataset.comando); c.classList.toggle('spento', no); c.title = no ? 'Non cambia i grafici di questa sezione' : ''; }
     }
+    document.querySelectorAll('.piu').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String($(b.getAttribute('aria-controls')).classList.toggle('aperti')))));
     const presto = () => { if (!inCoda) { inCoda = true; requestAnimationFrame(guarda); } };
     new ResizeObserver(() => { document.documentElement.style.setProperty('--barra', barra.offsetHeight + 'px'); presto(); }).observe(barra);
     addEventListener('scroll', presto, { passive: true }); addEventListener('resize', presto); guarda();

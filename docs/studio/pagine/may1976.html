@@ -6,22 +6,7 @@
 <title>May 1976: dalla parabola al caos</title>
 <link rel="stylesheet" href="../comune/stile.css">
 <style>
-main { counter-reset: sez; }
-main > section { counter-increment: sez; }
-main > section > h2::before { content: counter(sez) ". "; color: var(--muted); }
-.rbar-in { padding-block: 6px; }
-.rbar .altri { padding: 2px 0 9px; gap: 8px 20px; }
-.rbar .altri input[type=range] { width: 88px; }
-.rbar .altri output { min-width: 4ch; }
-.rbar .altri .btn { padding: 3px 10px; font-size: 13px; min-width: 0; }
-.rbar .seg label { padding: 3px 9px; }
-.altri [data-comando=eps].spento, .altri:has([data-comando=eps]:not(.spento)) [data-comando=n] { display: none; }
-#piu { display: none; }
-@media (max-width: 720px) {
-  #piu { display: inline-block; font-size: 13px; padding: 3px 10px; }
-  .rbar .altri:not(.aperti) { display: none; }
-  #chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } #chips .chip { white-space: nowrap; }
-}
+.altri:has([data-comando=eps]:not(.spento)) [data-comando=n] { display: none; }
 #c-bif { cursor: crosshair; touch-action: none; }
 #c-bif svg .sel { fill: var(--wash); stroke: var(--series); stroke-width: 1; }
 svg .diag { stroke: var(--axis); stroke-width: 1.5; }
@@ -33,7 +18,6 @@ svg .fioco { opacity: .28; }
 .k-pieno { width: 9px; height: 9px; border-radius: 50%; background: var(--series2); }
 .k-diag { width: 18px; height: 2px; background: var(--axis); }
 #conto td, #conto th { padding-right: 22px; }
-.prova .chip { margin-left: 4px; }
 .riepilogo td { white-space: normal; vertical-align: top; }
 </style>
 </head>
@@ -60,7 +44,7 @@ svg .fioco { opacity: .28; }
   <div class="rbar-in">
     <div class="rmain"><label for="a" id="nome-a">a</label><input type="range" id="a" data-k="a" data-d="3" step="0.001"><output for="a"></output></div>
     <div class="chips" id="chips" aria-label="Valori tipici"></div>
-    <button class="btn" type="button" id="piu" aria-expanded="false" aria-controls="altri">Altri comandi</button>
+    <button class="btn piu" type="button" aria-expanded="false" aria-controls="altri">Altri comandi</button>
   </div>
   <div class="controls altri" id="altri">
     <div class="ctl"><label class="lab" for="fn">mappa</label><select id="fn" data-k="fn"><option value="logistica">logistica (3)</option><option value="esponenziale">esponenziale (4)</option><option value="tenda">tenda (14)</option><option value="mezzaRetta">mezza retta (16)</option></select></div>
@@ -68,11 +52,11 @@ svg .fioco { opacity: .28; }
     <div class="ctl" data-comando="passi"><label class="lab" for="passi">passi</label><input type="range" id="passi" data-k="passi" min="0" max="100" step="1"><output></output><button class="btn" type="button" id="uno">+1</button></div>
     <div class="ctl" data-comando="n"><span class="lab">uno ogni</span><span class="seg" role="radiogroup" aria-label="Si guarda un valore ogni n passi">
       <input type="radio" name="n" id="n1" value="1"><label for="n1">1</label><input type="radio" name="n" id="n2" value="2"><label for="n2">2</label><input type="radio" name="n" id="n3" value="3"><label for="n3">3</label><input type="radio" name="n" id="n4" value="4"><label for="n4">4</label></span></div>
-    <div class="ctl" data-comando="eps"><label class="lab" for="eps">scarto: 10 alla</label><input type="range" id="eps" data-k="eps" min="-14" max="-2" step="1"><output></output></div>
+    <div class="ctl solo-qui" data-comando="eps"><label class="lab" for="eps">scarto: 10 alla</label><input type="range" id="eps" data-k="eps" min="-14" max="-2" step="1"><output></output></div>
   </div>
 </div></div>
 
-<main class="wrap">
+<main class="wrap numerate">
 <section id="conto-a-mano" data-usa="x0">
   <h2>Il conto</h2>
   <p>May comincia da una popolazione di insetti che nascono, si riproducono e muoiono nel giro di una stagione. Quanti saranno l'anno prossimo dipende solo da quanti sono adesso.</p>
@@ -398,7 +382,6 @@ grain:
   }
   document.querySelectorAll('input[name=n]').forEach(i => i.addEventListener('change', () => { S.n = +i.value; agg(); disegnaEnne(); }));
   $('uno').addEventListener('click', () => { S.passi = S.passi >= ND ? 0 : S.passi + 1; agg(); cambia(['passi']); });
-  $('piu').addEventListener('click', () => { const a = $('altri').classList.toggle('aperti'); $('piu').setAttribute('aria-expanded', String(a)); });
   funzione(); const agg = G.lega(S, cambia); radio(); tutto(); disegnaBif(); G.sezioni(); G.osserva(() => { tutto(); disegnaBif(); });
 })();
 </script>

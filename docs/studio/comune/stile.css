@@ -66,6 +66,24 @@ code { background: var(--out); padding: 1px 5px; border-radius: 4px; }
 section[id] { scroll-margin-top: calc(var(--barra, 60px) + 16px); }
 /* un comando che nella sezione corrente non cambia il grafico: resta usabile */
 .spento { opacity: .4; } .spento:hover, .spento:focus-within { opacity: 1; }
+.solo-qui.spento { display: none; }   /* un comando che serve in una sezione sola: altrove non occupa posto */
+/* seconda riga di comandi nella barra; su schermo stretto si apre con il bottone .piu (aria-controls = id della riga) */
+.controls.altri { padding: 2px 0 9px; gap: 8px 20px; }
+.controls.altri input[type=range] { width: 88px; }
+.controls.altri output { min-width: 4ch; }
+.controls.altri .btn { padding: 3px 10px; font-size: 13px; min-width: 0; }
+.controls.altri .seg label { padding: 3px 9px; }
+.bsez ~ .rbar-in, .bsez ~ .tbar-in { padding-block: 6px; }
+.piu { display: none; }
+@media (max-width: 720px) {
+  .piu { display: inline-block; font-size: 13px; padding: 3px 10px; }
+  .altri:not(.aperti) { display: none; }
+  .bsez ~ .rbar-in > .chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } .bsez ~ .rbar-in .chip { white-space: nowrap; }
+}
+/* <main class="numerate">: il numero della sezione lo mette lo stile, nel testo dell'h2 non si scrive */
+.numerate { counter-reset: sez; } .numerate > section { counter-increment: sez; }
+.numerate > section > h2::before { content: counter(sez) ". "; color: var(--muted); }
+.prova .chip { margin-left: 4px; }
 
 /* legenda ragionata di un grafico: segno a sinistra, che cosa vuol dire a destra */
 .leggi { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 0; font-size: 14px; }
