@@ -101,14 +101,7 @@ Contrapporre locale e globale, o astratto e contestuale, non gli sembra utile: u
 
 ## 7. Appunti per la tesi (non di Truax)
 
-**Con *mare-nostrum* il nodo è il primo principio.** Nella tesina il pianto granulato diventa suono di mare. Se il pianto resta riconoscibile, almeno a tratti, il brano si avvicina alla *soundscape composition*. Se si riconosce solo il mare, il paesaggio evocato non è quello registrato, e il primo principio non è soddisfatto alla lettera. In quel caso il secondo, cioè ciò che chi ascolta sa del contesto, dovrebbe passare dal titolo e dalle note di sala. Quale dei due casi sia lo si decide ascoltando.
-
-**Il dizionario sta dalla parte della complessità interna.** Ordinare le unità per centroide o energia toglie ogni suono dal suo luogo e dal suo momento: è un ordine acustico, che non sa niente del contesto. Due modi per recuperare la complessità esterna:
-
-1. conservare come descrittore l'istante o il luogo della registrazione, accanto a quelli acustici;
-2. far muovere la mappa fra unità contigue nella registrazione, così che frammenti di scena restino riconoscibili.
-
-**La durata dell'unità incide sul riconoscimento.** Un'unità lunga può conservare la sorgente, una di poche decine di millisecondi molto meno. È una variabile da provare nel progetto del dizionario, prima ancora della scelta della mappa.
+**Nessun accostamento.** La tesi non avvicina *mare-nostrum*, le mappe caotiche o il motore alla *soundscape composition*: è la decisione D11 del [piano](../../plans/2026-12-24-001-review-tesi-plan.md). Questo riassunto serve a conoscere l'articolo.
 
 **Con l'articolo del 1990.** Nel [1990](truax1990.md) Truax rifiuta le corrispondenze arbitrarie fra caos e note, perché non riflettono il comportamento del suono. Qui chiede che la forma venga dal contesto. Il filo che vedo è lo stesso: la struttura deve avere un rapporto motivato con il materiale. È una lettura mia, perché l'articolo del 2008 non cita quello del 1990 sul caos.
 

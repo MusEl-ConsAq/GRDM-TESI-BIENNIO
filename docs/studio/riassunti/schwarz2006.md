@@ -186,6 +186,8 @@ Provato su `main` di PGE (commit `ace4ce8`): le prime unità sono 167, 311, 32, 
 
 Solo a `r: 4`, e in tempi lunghi, si arriva a tutto il dizionario. Sotto, alcune unità non escono mai. Ho controllato le posizioni, non ho ascoltato il risultato.
 
+**La durata dell'unità.** Un'unità lunga può far riconoscere la sorgente, una di poche decine di millisecondi molto meno. È da provare prima ancora di scegliere la mappa.
+
 **Che cosa manca a PGE per la seconda strada.** Un'analisi del corpus e una ricerca dell'unità più vicina in due dimensioni. Oggi si possono fare fuori dal motore, preparando il dizionario prima.
 
 ## 9. Domande di ripasso

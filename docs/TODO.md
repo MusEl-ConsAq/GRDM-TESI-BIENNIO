@@ -68,6 +68,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 26 dicembre: capitolo 7, la citazione di Di Scipio 2002 è a p. 115 e non alle pp. 115-116. Tolti dal materiale di studio gli accostamenti alla *soundscape composition* (D11).
 - [x] 26 dicembre: materiale di studio, le sedici pagine interattive riscritte come lezioni: filo dichiarato, legenda per ogni grafico, titolo della sezione e comandi sempre in alto. Corretti anche alcuni errori nelle pagine e in cinque riassunti. Non tocca il testo della tesi.
 - [x] 26 dicembre: granulation-studies, pull request 105. Il laboratorio si accorge se il file è cambiato su disco, come in *mare-nostrum* (issue 90); chiuse anche la 97 e la 100. Il motore degli studi resta ad `ace4ce8`, e il testo non cambia.
 - [x] 26 dicembre: gl-ls, issue 51, corretta con la pull request 69. La fine del caso della densità, nel capitolo 10, lo racconta.

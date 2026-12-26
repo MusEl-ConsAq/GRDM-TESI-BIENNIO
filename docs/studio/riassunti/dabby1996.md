@@ -158,7 +158,7 @@ Per confrontarli disegna la differenza $x - x'$ nel tempo. Un sistema adatto alt
 | Parametro che regola la distanza | $r$, dal ciclo al caos | la distanza fra le due partenze |
 | Se il parametro è nullo | una sola unità, o un ciclo | l'originale intatto |
 
-La seconda ha una proprietà che l'altra non ha: un cursore che va **da una registrazione riconoscibile alla sua dispersione**. È la stessa domanda di [Truax 2008](truax2008.md), quanto si può trasformare un paesaggio prima che non si riconosca più.
+La seconda ha una proprietà che l'altra non ha: un cursore che va **da una registrazione riconoscibile alla sua dispersione**.
 
 **Una prova.** Ho tagliato una scena di 10 secondi in 100 frammenti da 100 ms e ho applicato la mappatura (Lorenz, un valore ogni 5 passi, due decimali):
 
