@@ -8,7 +8,7 @@ La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta 
 
 | Repository | La tesi oggi descrive | Ultimo commit visto su `origin/main` | Definitivo |
 |---|---|---|---|
-| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4, 7 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `9be719d`, 27 dicembre: `ace4ce8` più le correzioni delle issue 319, 321 e 324 | da fissare: release nuova |
+| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4, 7 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `7511190`, 27 dicembre: `ace4ce8` più le correzioni delle issue 319, 321, 323 e 324 | da fissare: release nuova |
 | mare-nostrum | `a26b0f8` | `34d1aaa`, 27 dicembre: `a26b0f8` più due correzioni, al laboratorio (issue 22) e a `make brano` (issue 26); il brano è identico | da fissare: Giulio ci lavora |
 
 Se l'ultimo commit è cambiato, qualcosa di quello che segue può essere superato: controllare prima di scrivere.
