@@ -1,6 +1,6 @@
 # Stato del lavoro sulla tesi
 
-Aggiornato il 26 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
+Aggiornato il 27 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
 
 La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta nel [piano](plans/2026-12-24-001-review-tesi-plan.md). Se i due non coincidono, vale la lista.
 
@@ -8,8 +8,8 @@ La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta 
 
 | Repository | La tesi oggi descrive | Ultimo commit visto su `origin/main` | Definitivo |
 |---|---|---|---|
-| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4, 7 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `b12a30b`, 25 dicembre: `ace4ce8` più la correzione della issue 319 | da fissare: release nuova |
-| mare-nostrum | `a26b0f8` | `6bfb614`, 26 dicembre: `a26b0f8` più una correzione del laboratorio (issue 22), il brano è identico | da fissare: Giulio ci lavora |
+| PythonGranularEngine | `ace4ce8` nei capitoli 3, 4, 7 e 10; 9.1.0 nell'introduzione e nelle conclusioni, `1188dbc` nel capitolo 11 | `3ac4780`, 27 dicembre: `ace4ce8` più le correzioni delle issue 319 e 321 | da fissare: release nuova |
+| mare-nostrum | `a26b0f8` | `34d1aaa`, 27 dicembre: `a26b0f8` più due correzioni, al laboratorio (issue 22) e a `make brano` (issue 26); il brano è identico | da fissare: Giulio ci lavora |
 
 Se l'ultimo commit è cambiato, qualcosa di quello che segue può essere superato: controllare prima di scrivere.
 
@@ -54,6 +54,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
 - Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4, 7 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
 - PythonGranularEngine, issue 319: corretta il 25 dicembre (`b12a30b`). Un'espressione costante fuori limite, come `(1/0)`, ora è un errore al caricamento. La tesi descrive ancora `ace4ce8`, che la taglia: quando passa alla release nuova (blocco 9) cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`. Fino ad allora `verifica_linguaggio.py` si ferma su `main` di PGE: si lancia con `PGE_DIR` su un clone a `ace4ce8`. Gli script dei capitoli 2, 5, 6 e 7 passano su tutti e due.
+- PythonGranularEngine, issue 321: corretta il 27 dicembre (`3ac4780`). Nell'impronta della cache entra anche il formato audio, quando non è aif. La tesi descrive ancora `ace4ce8`: con la release nuova (blocco 9) si aggiunge una voce all'elenco di «Il fingerprint», nel capitolo 8.
 - Capitolo 10, seconda metà, e figura dell'ecosistema: `verifica_ecosistema.py --github`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura ci sono i commit) o se si unisce la pull request 80 di PGE-ls: allora si riscrivono la fine del caso delle mappe caotiche e l'ultimo capoverso di quello della densità. Con la release nuova (blocco 9) cambiano anche i commit della figura.
 - Blocco 10: la figura `docs/images/ecosistema.pdf` è pronta e non è ancora nel testo. Due commenti segnano i punti, nell'introduzione e nel capitolo 10. L'introduzione dice ancora che il capitolo 10 racconta «il metodo di sviluppo [...] e il language server PGE-ls».
 - Capitolo 7: Di Scipio 1990 è citato con il titolo della sezione, perché il PDF è una ricomposizione senza i numeri di pagina degli atti. Se si trova l'originale, si mette la pagina.
