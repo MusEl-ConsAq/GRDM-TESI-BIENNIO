@@ -197,7 +197,7 @@ Prima metà, solo aggiornamenti (oggi `09`):
 | 39 | ventidue piani chiusi | 24 file in `docs/plans/done` |
 | 53 | PGE-ls: 77 commit, 11 000 righe, client per VSCode e Neovim | 188 commit, righe da ricalcolare, client per VSCode, Neovim e Pulsar |
 
-Seconda metà riscritta: sezione 6.3.
+Seconda metà riscritta: sezione 6.3. **Superato** dal 2 gennaio 2027: il capitolo segue la scaletta della issue 25.
 
 ### 11. L'uso compositivo
 
@@ -335,6 +335,8 @@ Il rischio di questa scelta è che l'unità resti detta e non mostrata. Lo riduc
 - Il caso della densità nasce dal brano: è `stream9` di `prova.yml`. Le issue a valle sono tre, non solo quella di gl-ls: PGE-ls 51 e PGE-ui 170 sono chiuse. I sei test sono caduti anche in *mare-nostrum* (`7f8a4eb`).
 
 Nel capitolo PGE-ls viene prima dei due casi, così il lettore sa già che cos'è una diagnosi, e il capitolo si chiude con la densità.
+
+**Superato** dalla issue 25 (2 gennaio 2027): quello che segue è il contenuto precedente.
 
 Contenuto del capitolo 10, seconda metà, preceduto da un capoverso che riprende la figura:
 

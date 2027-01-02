@@ -1,6 +1,6 @@
 # Stato del lavoro sulla tesi
 
-Aggiornato il 27 dicembre 2026. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
+Aggiornato il 2 gennaio 2027. **Consegna: metà gennaio 2027.** Il giorno esatto non si sa ancora.
 
 La tesi è un lavoro in corso. Questa lista dice a che punto siamo; il come sta nel [piano](plans/2026-12-24-001-review-tesi-plan.md). Se i due non coincidono, vale la lista.
 
@@ -41,6 +41,7 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
+- [ ] Capitolo 11, una domanda nel testo: se il rapporto di altezza di `stream2`, che il 22 ottobre passa da 0,2 a 0,4, viene dall'ascolto dello studio `001-41-duration-pitch`.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## In attesa
@@ -52,16 +53,16 @@ Non scriverne nella tesi come se fossero cose finite.
 ## Da ricontrollare quando si arriva lì
 
 - `file:` e le mappe caotiche non sono ancora in una release di PGE: a `ace4ce8` stanno in «[Non rilasciato]» e l'ultimo tag è `v9.1.0`. Il piano (sezione 5, capitolo 4) dà `file:` per rilasciato: con la release nuova si toglie la frase in apertura della sezione 4.6.
-- Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4, 7 e 10. Il numero di test (9 578) viene dalla CI di PGE sul commit descritto.
+- Con la release, blocco 9: i `TODO(giulio)` accanto alle frasi che nominano la versione nei capitoli 3, 4 e 7. Nel capitolo 10 i numeri del motore (classi, file, righe, test, documenti) sono ad `ace4ce8` e li controlla `verifica_ecosistema.py`.
 - PythonGranularEngine, issue 319: corretta il 25 dicembre (`b12a30b`). Un'espressione costante fuori limite, come `(1/0)`, ora è un errore al caricamento. La tesi descrive ancora `ace4ce8`, che la taglia: quando passa alla release nuova (blocco 9) cambiano la sezione 4.2, la tabella che chiude il capitolo 4 e `verifica_linguaggio.py`. Fino ad allora `verifica_linguaggio.py` si ferma su `main` di PGE: si lancia con `PGE_DIR` su un clone a `ace4ce8`. Gli script dei capitoli 2, 5, 6 e 7 passano su tutti e due.
 - PythonGranularEngine, issue 321: corretta il 27 dicembre (`3ac4780`). Nell'impronta della cache entra anche il formato audio, quando non è aif. La tesi descrive ancora `ace4ce8`: con la release nuova (blocco 9) si aggiunge una voce all'elenco di «Il fingerprint», nel capitolo 8.
 - PythonGranularEngine, issue 324: dal 27 dicembre (`9be719d`) il formato compatto accetta al più 100 000 ripetizioni. Con la release nuova (blocco 9) si può dire nel capitolo 4, dove si spiega il terzo elemento.
-- Capitolo 10, seconda metà, e figura dell'ecosistema: `verifica_ecosistema.py --github`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura ci sono i commit) o se si unisce la pull request 80 di PGE-ls: allora si riscrivono la fine del caso delle mappe caotiche e l'ultimo capoverso di quello della densità. Con la release nuova (blocco 9) cambiano anche i commit della figura.
-- Blocco 10: la figura `docs/images/ecosistema.pdf` è pronta e non è ancora nel testo. Due commenti segnano i punti, nell'introduzione e nel capitolo 10. L'introduzione dice ancora che il capitolo 10 racconta «il metodo di sviluppo [...] e il language server PGE-ls».
+- Capitolo 10 e figura dell'ecosistema: `verifica_ecosistema.py`, dopo un `git fetch` nei sette cloni. Si ferma se si sposta un sottomodulo (nella figura e nel testo ci sono i commit). L'opzione `--github` non c'è più.
+- Capitolo 10: con il brano definitivo si rifanno le schermate, `esempi/strumenti/schermate.py --brano origin/main` (meno di cinque minuti). Poi si aggiorna il commit in testa allo script e in `verifica_ecosistema.py` e si rileggono le didascalie e i numeri di `stream2`.
+- Blocco 10: la figura `docs/images/ecosistema.pdf` è pronta e non è ancora nel testo. Due commenti segnano i punti, nell'introduzione e nel capitolo 10.
 - Capitolo 7: Di Scipio 1990 è citato con il titolo della sezione, perché il PDF è una ricomposizione senza i numeri di pagina degli atti. Se si trova l'originale, si mette la pagina.
 - Capitolo 7: se una mappa caotica entra in *mare-nostrum*, cambia la prima frase della sezione 7.8. Dopo l'ascolto delle tre coppie cambia la fine della 7.7.
 - Ogni volta che si tocca un listato o un numero del capitolo 7: `verifica_mappe.py`, che genera anche i listati.
-- PGE-ls, pull request 80 (mappe caotiche): ancora aperta il 25 dicembre.
 - Capitolo 11: ogni volta che si tocca una citazione dal diario o la storia del master, `verifica_storia.py`. Le citazioni nuove vanno aggiunte al suo elenco.
 - Capitolo 11, blocco 9: se il brano cambia, si ricontrolla anche «Che cosa è passato nel brano» (quattordici stream su sedici) e il primo gruppo confrontato con il 21 agosto.
 - Conclusioni, blocco 10: la riga 11 dice che il laboratorio ha una sola sessione di ascolto documentata. Vale per il diario del brano: quello di granulation-studies ora è nel capitolo 11. La riga 27 presenta PGE-ui come se il brano non fosse stato scritto lì.
@@ -70,6 +71,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 2 gennaio: issue 25. Il capitolo 10 si chiama «Gli strumenti e il metodo» e segue `stream2` dallo studio al laboratorio a PGE-ui, con cinque figure rifatte da `esempi/strumenti/schermate.py`. Sono usciti i conteggi dei commit, le versioni, le regole delle pull request e il caso delle mappe caotiche. Nel capitolo 11 un passo su `stream2`; ritoccate le frasi che riassumono il capitolo 10 in introduzione, riassunto e conclusioni. Le voci più vecchie di questo elenco descrivono il capitolo com'era prima.
 - [x] 26 dicembre: capitolo 7, la citazione di Di Scipio 2002 è a p. 115 e non alle pp. 115-116. Tolti dal materiale di studio gli accostamenti alla *soundscape composition* (D11).
 - [x] 26 dicembre: materiale di studio, le sedici pagine interattive riscritte come lezioni: filo dichiarato, legenda per ogni grafico, titolo della sezione e comandi sempre in alto. Corretti anche alcuni errori nelle pagine e in cinque riassunti. Non tocca il testo della tesi.
 - [x] 26 dicembre: granulation-studies, pull request 105. Il laboratorio si accorge se il file è cambiato su disco, come in *mare-nostrum* (issue 90); chiuse anche la 97 e la 100. Il motore degli studi resta ad `ace4ce8`, e il testo non cambia.
