@@ -4,7 +4,7 @@ abstract: |
   
   Il problema è quello classico della granulazione: migliaia di grani al secondo non si scrivono uno per uno, e chi compone ha bisogno di descrivere il comportamento collettivo della popolazione senza perdere la possibilità di risalire dall'esito ai parametri. PGE lo affronta in tempo differito, per disporre di molto più calcolo di quello che la granulazione in tempo reale consente, e prende a modello il sistema che Barry Truax ha costruito sul DMX-1000, di cui conserva il lessico e le maschere di tendenza. Lo stream si dichiara in un file YAML che il motore traduce in una lista di grani, una rappresentazione intermedia indipendente da chi la consuma. Tre renderer (NumPy, Csound, SuperCollider) la trasformano in audio; la MAP (*Multiparametric Audio Plot*), che disegna ogni grano nel piano tempo-posizione di lettura, e tre esportazioni (Reaper, Sonic Visualiser, JSON) la leggono a loro volta. Con il seme dichiarato la specifica è il documento che si versiona e l'audio si rigenera da essa.
   
-  La tesi ricostruisce l'origine teorica della tecnica da Gabor a Xenakis, a Roads e a Truax, e descrive il motore capitolo per capitolo: l'architettura, il linguaggio, il grano e lo stream, le voci, il rendering, la MAP. Racconta poi il metodo di sviluppo (test, documentazione verificata da controlli automatici, versionamento, un language server per l'editor).
+  La tesi ricostruisce l'origine teorica della tecnica da Gabor a Xenakis, a Roads e a Truax, e descrive il motore capitolo per capitolo: l'architettura, il linguaggio, il grano e lo stream, le voci, il rendering, la MAP. Presenta poi gli strumenti costruiti attorno al motore (gli studi sui parametri, l'editor grafico, i language server) e il modo in cui si verificano.
   
   *mare-nostrum* è costruito con pianti di bambini granulati fino a diventare suono di mare, da cui il pianto emerge a poco a poco fino a un coro di persone morte: è una critica dell'indifferenza di chi riposa al mare mentre, dall'altra parte dello stesso mare, muoiono dei bambini, e vuole romperla. La spazializzazione si fonda sulla codifica Mid-Side di Blumlein e sui metodi di Gerzon per decodificarla su n altoparlanti. Le conclusioni indicano i limiti, tra cui il governo del materiale per posizione e non per contenuto, un solo file sorgente per stream e una granulazione a un solo livello, e gli sviluppi, fra cui la granulazione annidata e PGE-ui, l'interfaccia grafica con timeline che l'autore sta sviluppando.
 ---
@@ -61,7 +61,7 @@ Mi propongo quattro cose. La prima è documentare PGE per intero: il suo disegno
 
 La tesi riprende l'impostazione del paper presentato al CIM [@DeMattia2026Cim], di cui espande la materia, e ne conserva il metodo espositivo e il vocabolario. Gli esempi sono quelli del paper, con alcuni aggiunti, e sono rieseguibili: ogni listato YAML è nella cartella `esempi/` del repository della tesi e dichiara il proprio seme, per cui la realizzazione è quella che si riottiene rieseguendolo. La MAP è sempre quella generata dal motore, mai ridisegnata. La versione descritta è la 9.1.0 [@DeMattia2026Pge].
 
-L'esposizione procede dal generale al particolare. Il capitolo 2 ricostruisce l'origine della sintesi granulare, definisce il grano, i suoi parametri e i modi di organizzarlo nel tempo, e arriva alla granulazione del suono campionato. Il capitolo 3 mostra come PGE è costruito: la lista dei grani come rappresentazione intermedia fra generazione e rendering, la generazione lazy, la regola di dipendenza fra i moduli, l'uso come libreria e i punti in cui il disegno resta aperto. Il capitolo 4 descrive la grammatica del linguaggio, partendo da uno stream di due righe: i valori predefiniti, le forme che un valore può assumere (espressione, envelope, banda di variazione), il seme e l'importazione di stream da altri file. Il capitolo 5 è dedicato al grano e allo stream, con il puntatore, la griglia di emissione, le proprietà del grano (durata, finestra, altezza, verso, volume e pan) e la variazione stocastica; il capitolo 6 alla molteplicità delle voci. Il capitolo 8 descrive i tre renderer, Csound, NumPy e SuperCollider, la cache e il costo del rendering. Il capitolo 9 tratta la MAP e le esportazioni verso Reaper, Sonic Visualiser e JSON. Il capitolo 10 racconta il metodo di sviluppo, dai test alla documentazione, e il language server PGE-ls. Il capitolo 11 presenta *mare-nostrum*, il brano per cui lo strumento è usato: la poetica, lo studio sui parametri, la struttura e i punti in cui il brano arriva ai limiti dello strumento. Il capitolo 12 spiega la spazializzazione per n altoparlanti, dalla codifica Mid-Side di Blumlein alla decodifica di Gerzon, e le condizioni con cui il brano deve essere eseguito. Le conclusioni raccolgono i limiti e gli sviluppi.
+L'esposizione procede dal generale al particolare. Il capitolo 2 ricostruisce l'origine della sintesi granulare, definisce il grano, i suoi parametri e i modi di organizzarlo nel tempo, e arriva alla granulazione del suono campionato. Il capitolo 3 mostra come PGE è costruito: la lista dei grani come rappresentazione intermedia fra generazione e rendering, la generazione lazy, la regola di dipendenza fra i moduli, l'uso come libreria e i punti in cui il disegno resta aperto. Il capitolo 4 descrive la grammatica del linguaggio, partendo da uno stream di due righe: i valori predefiniti, le forme che un valore può assumere (espressione, envelope, banda di variazione), il seme e l'importazione di stream da altri file. Il capitolo 5 è dedicato al grano e allo stream, con il puntatore, la griglia di emissione, le proprietà del grano (durata, finestra, altezza, verso, volume e pan) e la variazione stocastica; il capitolo 6 alla molteplicità delle voci. Il capitolo 8 descrive i tre renderer, Csound, NumPy e SuperCollider, la cache e il costo del rendering. Il capitolo 9 tratta la MAP e le esportazioni verso Reaper, Sonic Visualiser e JSON. Il capitolo 10 presenta gli strumenti costruiti attorno al motore, cioè gli studi, il laboratorio del singolo stream, l'editor PGE-ui e i language server, seguendo uno stream del brano, e dice come si verificano. Il capitolo 11 presenta *mare-nostrum*, il brano per cui lo strumento è usato: la poetica, lo studio sui parametri, la struttura e i punti in cui il brano arriva ai limiti dello strumento. Il capitolo 12 spiega la spazializzazione per n altoparlanti, dalla codifica Mid-Side di Blumlein alla decodifica di Gerzon, e le condizioni con cui il brano deve essere eseguito. Le conclusioni raccolgono i limiti e gli sviluppi.
 
 Una nota sul lessico. Chiamo MAP l'immagine sinottica dei grani generati, come nel paper, e non la chiamo «partitura», parola che uso soltanto per il file di eventi che Csound legge. Chiamo *stream* il flusso di grani descritto da un blocco dello YAML, e *voce* ciascuna delle copie parallele con cui uno stream si moltiplica.
 
@@ -619,7 +619,7 @@ Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingres
 
 Non è un manuale: la sintassi completa è nel riferimento del progetto (`docs/reference/yaml.md`). Gli esempi vengono dal paper presentato al XXV CIM [@DeMattia2026Cim] e si rieseguono dalla cartella `esempi/`; le affermazioni sul comportamento del motore sono controllate, una per una, dallo script `esempi/linguaggio/verifica_linguaggio.py`.
 
-La scelta di YAML ha tre ragioni e un costo. Le ragioni sono quelle del progetto. Un file di testo si versiona con *git* e può essere letto e discusso con un modello linguistico. Il motore, esposto come libreria, può essere pilotato da un livello compositivo più alto che generi YAML invece di scriverlo a mano, come fa il laboratorio del capitolo 11. E la specifica dichiara soltanto la generazione dei grani, separata dal rendering. Il costo è che la sintassi è permissiva: il motore ricava i tipi dal testo, e ciò che non riconosce lo lascia passare. Il capitolo lo dichiara dove si presenta.
+La scelta di YAML ha tre ragioni e un costo. Le ragioni sono quelle del progetto. Un file di testo si versiona con *git*, e due versioni si confrontano riga per riga. Il motore, esposto come libreria, può essere pilotato da un livello compositivo più alto che generi YAML invece di scriverlo a mano, come fa il laboratorio del capitolo 11. E la specifica dichiara soltanto la generazione dei grani, separata dal rendering. Il costo è che la sintassi è permissiva: il motore ricava i tipi dal testo, e ciò che non riconosce lo lascia passare. Il capitolo lo dichiara dove si presenta.
 
 ## Lo stream come unità compositiva
 
@@ -2224,75 +2224,138 @@ L'ultima esportazione è un file JSON per ogni stream, in forma compatta. Contie
 Le quattro uscite mostrano all'opera la scelta del capitolo 3: il motore costruisce i propri oggetti una volta (gli stream e la loro lista di grani), e chi li consuma li legge. Aggiungere un'uscita significa scrivere un lettore, non toccare il motore. È anche il motivo per cui l'esportazione non rifà il lavoro di sintesi. Il costo del rendering audio, descritto nel capitolo 8, non ricade su queste uscite, che leggono soltanto ciò che il motore ha già costruito, con un costo proprio che non è stato misurato qui.
 
 
-# Metodo ed ecosistema
+# Gli strumenti e il metodo
 
-PGE è uno strumento per comporre, ma è anche un progetto software che dura da quasi undici mesi, con una storia da ricostruire. Il primo commit risale al 17 dicembre 2025 e quello descritto in questa tesi, `ace4ce8`, al 12 novembre 2026: 1 392 commit, trenta versioni rilasciate dalla 1.0.0 del 23 marzo alla 9.1.0 del 27 settembre. <!-- TODO(giulio): numero e data della release nuova? Con quella le versioni diventano almeno trentuno, e i conteggi di questo capitolo si rifanno. --> Il pacchetto conta circa 30 300 righe di Python, e la suite di test circa 95 500, con 195 file di test e 9 578 test eseguiti per default. Un rapporto di oltre tre righe di test per ogni riga di codice non è un vanto: è la conseguenza di un metodo, e questo capitolo lo descrive.
+I capitoli precedenti descrivono il motore. Per comporre, attorno al motore servono altri programmi: uno per ascoltare un parametro alla volta, uno per lavorare su un solo stream, uno per disporre gli stream nel tempo. Questo capitolo li presenta seguendo `stream2`, lo stream con cui comincia *mare-nostrum*, dallo studio sul suo frammento alla timeline del brano. L'ultima sezione spiega come si controlla che tutto questo funzioni.
 
-Una nota sul modo di lavorare precede il resto. Lo sviluppo è avvenuto in dialogo con un modello linguistico, Claude Code, che opera nel repository sotto la direzione dell'autore. Lo dichiara la storia stessa: 746 dei 1 392 commit portano Claude come autore. Il dialogo è reso possibile da una scelta del capitolo 3, la specifica in testo versionato, ed è regolato da un file di istruzioni (`CLAUDE.md`) che fissa il processo: la lingua, i test da superare prima di ogni commit, le analisi d'impatto, la forma delle pull request. Molte delle regole descritte qui nascono perciò da un bisogno preciso. Un collaboratore che non ricorda la sessione precedente ha bisogno che il metodo stia scritto nel repository, e un metodo scritto è anche un metodo verificabile da una macchina.
-
-## Sviluppo guidato dai test
-
-La regola di fondo è lo sviluppo guidato dai test, nel ciclo rosso-verde-refactor. Per una funzionalità nuova o per un cambio di comportamento si scrive prima il test e se ne verifica il fallimento, poi si scrive il codice che lo fa passare. Il codice di produzione e i suoi test non si scrivono nello stesso passo, e prima di cominciare si analizza l'impatto della modifica (chi importa il modulo, quali test lo coprono, che cosa potrebbe rompersi) e si discute il disegno. Prima di ogni commit, di ogni pull request e di ogni etichetta di versione la suite deve essere verde, e prima di una versione devono esserlo anche i test di integrazione.
-
-La suite ha due strati, divisi da un marcatore. I test unitari e quelli tra componenti girano di default e sono veloci. I test *end-to-end* (marcati `e2e`) invocano `make` come lo invocherebbe chi usa il sistema, e coprono la catena completa: la cache incrementale, gli errori del motore, l'esportazione Reaper, il renderer NumPy, il backend SuperCollider. Richiedono i programmi esterni, e per questo sono esclusi dall'esecuzione predefinita.
-
-### Test che sorvegliano l'architettura
-
-Un progetto di questa durata non teme soltanto i difetti di comportamento. Teme anche che il disegno si degradi in silenzio, perché un'architettura regge finché nessuno la scavalca e la regola che la tiene in piedi è di solito soltanto una convenzione. Una parte della suite è scritta per trasformare in errore alcune convenzioni. Sono i test più caratteristici del progetto, e quattro esempi li descrivono.
-
-**La sintassi di Csound sta in un modulo solo.** Un test legge come albero sintattico i moduli che non devono conoscere Csound (il grano, l'allocatore delle tabelle, il catalogo delle finestre) e fallisce se compare un letterale che apre una riga di score. È la regola descritta nel capitolo 3, e senza il test sarebbe un'intenzione.
-
-**Il nome di un file di test è una promessa.** `tests/<area>/test_<modulo>.py` dice di sorvegliare `src/pge/<area>/<modulo>.py`. Un test del contratto della suite pretende che il file importi il modulo che nomina e che non ne riscriva le classi pubbliche. Il caso che l'ha fatto nascere è istruttivo. Un file di 72 test, intitolato a `Parameter`, in 63 casi collaudava una copia di `Parameter` riscritta nel file stesso. La riscrittura non fallisce mai, perché resta coerente con sé stessa anche il giorno in cui il modulo vero cambia comportamento. Chi modificava il modulo apriva quel file, leggeva decine di test sul comportamento di una classe che si chiamava allo stesso modo e li vedeva restare verdi. Il test del contratto è il rumore che mancava. Dichiara anche ciò che non dice: che il modulo sia *testato*. Importarlo è il minimo osservabile da un albero sintattico, e la lista dei file che fanno eccezione ne dichiara il debito invece di nasconderlo.
-
-**Il sorgente resta leggibile dal Python più vecchio supportato.** Il progetto dichiara di funzionare da Python 3.9, ma nessuno lo sviluppa su quella versione. In locale si usa l'interprete corrente, e il rosso arriva solo dal lavoro più vecchio della matrice di integrazione, un'ora dopo, su una modifica che in locale era verde. Il caso è accaduto davvero: una guardia, scritta per tenere in piedi una regola, usava una sintassi di annotazione non valida per 3.9, e su quella versione il file non si importava. La guardia non falliva, semplicemente non esisteva più. Un test dedicato verifica ora il sorgente rispetto alla grammatica più vecchia.
-
-**La superficie che altri repository leggono.** L'interfaccia grafica del motore, PGE-ui, ne legge parti in due modi: importa alcuni simboli, e di altri legge il sorgente come albero sintattico, senza importarlo. Un registro elenca i moduli, i nomi e i letterali che ciascuno legge e verifica che si risolvano ancora dove li si cerca. Non è una promessa di interfaccia pubblica: un nome che comincia con il carattere di sottolineatura resta privato, e il motore non si impegna a mantenerlo. Si impegna a non rinominarlo per sbaglio. Una rinomina voluta passa da lì, e l'elenco è la lista di che cosa aggiornare anche altrove.
-
-### L'integrazione continua
-
-Tre lavori girano a ogni modifica. Il primo esegue la suite unitaria su sei versioni di Python (da 3.9 a 3.14), con `pytest` chiamato direttamente invece di `make`, perché la ricerca dell'interprete del Makefile sceglierebbe sempre la stessa versione e la matrice non misurerebbe niente. Il secondo esegue i test di integrazione, con Csound e SuperCollider installati su una macchina pulita; l'installazione di SuperCollider è esplicita perché senza il programma il test del terzo backend si salterebbe, e un test che si salta non verifica niente. Il terzo controlla la documentazione, come mostra la sezione che segue. I campioni audio dei test non sono nel repository: li genera uno script versionato, così che chi lavora in locale abbia esattamente ciò che ha la macchina di integrazione.
-
-## Documentazione e versionamento
-
-### Quattro quadranti
-
-La documentazione del motore segue la tassonomia Diátaxis [@procida2017diataxis]: quattro tipi di testo con funzioni diverse, che non vanno mescolati. Il repository ne usa tre. I testi di *riferimento* (`reference/`, tre documenti: la sintassi YAML, la riga di comando, gli errori) descrivono ciò che è stabile e si consultano. I testi *esplicativi* (`explanation/`, dodici documenti) spiegano un'idea e le sue ragioni. Quelli di *procedura* (`how-to/`, dodici) accompagnano un compito, per esempio aggiungere una finestra, una strategia di voce o un renderer. Mancano i tutorial.
-
-La struttura è imposta. Ogni documento ha un'intestazione con il proprio tipo, lo stato (`stable`, `draft`, `deprecated`), l'elenco dei file di codice di cui parla e l'identificativo dell'ultimo commit in cui è stato verificato. Ogni tipo ha sezioni obbligatorie, nell'ordine: un documento esplicativo ha *Problema, Modello, Trade-off, Implicazioni codice, Vedi anche*. Chi legge i capitoli di questa tesi sul rendering o sul multi-voce riconosce quella struttura, perché ne sono la fonte. Un controllo automatico (`make docs-lint`) verifica che l'intestazione sia completa, che i file citati esistano, che l'identificativo del commit sia risolvibile nella storia, che i rimandi tra documenti puntino a documenti reali e che nessun documento sia orfano. È il modo in cui la documentazione smette di essere un'affermazione e diventa un oggetto verificabile. Se un file di codice citato sparisce, il controllo fallisce, e il documento non può più restare silenziosamente fermo a una realtà passata. L'indice è generato, non scritto a mano; il controllo di integrazione verifica che sia aggiornato, e un gancio pre-commit lo rigenera.
-
-### Piani, changelog, versioni
-
-I lavori di una certa taglia cominciano con un piano in `docs/plans/`. Quando il lavoro finisce, il piano passa a `docs/plans/done/` e resta come archivio; se introduce una funzione stabile, la sua parte duratura si estrae nel documento di riferimento o esplicativo giusto. Ventiquattro piani chiusi documentano le decisioni dalle prime scelte sul formato audio al rendering parallelo, dalla riorganizzazione della documentazione alla direzione di lettura dichiarata. Un piano dice che cosa si è deciso *prima* di scrivere il codice, e un documento esplicativo dice che cosa è rimasto vero *dopo*.
-
-Le modifiche si registrano in un changelog nel formato Keep a Changelog [@lacan2017changelog], con una sezione per versione e le voci raggruppate per categoria. Le versioni seguono il versionamento semantico [@prestonwerner2013semver]: il numero maggiore cambia per modifiche incompatibili, il minore per funzioni retrocompatibili, la patch per correzioni. Le versioni principali portano anche un nome: *Range Anchor* (6.0.0), *Deviation Probability* (7.0.0), *Declared Reverse* (7.3.0), *Timeline Origin* (8.0.0), *Third Backend* (9.0.0, l'arrivo di SuperCollider), *Quiet Stdout* (9.1.0). <!-- TODO(giulio): la release nuova ha un nome da aggiungere qui? --> La procedura di rilascio è un comando che controlla di essere su `main`, esegue tutti i test compresi quelli di integrazione, chiede il numero e il nome, crea un'etichetta annotata e mostra le modifiche dall'ultima. Non pubblica l'etichetta senza conferma. La 9.1.0, l'ultima prima del commit descritto in questa tesi, è archiviata con un identificativo permanente [@DeMattia2026Pge]. <!-- TODO(giulio): la release nuova avrà un DOI su Zenodo? Se sì, qui e nella bibliografia si cita quella. -->
-
-### Le pull request
-
-Il processo si conclude con un'unità di lavoro, la pull request, che il repository descrive con una regola di forma. Il corpo comincia con una riga in inglese che dichiara l'issue chiusa (`Closes #N`), perché è l'unica cosa che GitHub legge per chiudere l'issue quando il lavoro entra in `main`. La regola nasce da un errore reale: una pull request aveva scritto «Chiude #219», in italiano, che non chiude niente, ed è stata unita con l'issue ancora aperta. Seguono tre sezioni (che cosa cambia, come si è verificato, che impatto ha sugli altri repository). L'impatto è obbligatorio e va dichiarato repository per repository, anche quando è nullo, perché la copertura di uno non implica quella degli altri.
-
-Un controllo automatico verifica la riga, e una regola del repository impone che quel controllo sia verde sul ramo principale. Le due metà sono separate per una ragione che vale la pena di notare: le regole dei rami non sanno leggere il corpo di una pull request, e quindi il lavoro di integrazione *misura* e la regola del ramo *pretende*. Il controllo è più rigido di GitHub, mai più largo: se passa, GitHub collega; il guasto che non si vede sarebbe il contrario.
-
-Lo stesso spirito si estende oltre il repository. Il motore è incluso come sottomodulo di git nel repository del paper, a un commit fisso, e ne rigenera gli esempi. Quando il motore avanza, una regola chiede se aggiornare il puntatore, e la risposta non è automatica: alcune modifiche non toccano gli esempi.
-
-## Sette repository, un lavoro solo
+## Un ambiente in sette repository
 
 <!-- Blocco 10, #15: la figura dell'ecosistema (docs/images/ecosistema.pdf) sarà nell'introduzione. Qui va il rimando: «La figura N mostra chi legge chi». -->
 
-Per scrivere un brano il motore non basta. Ci vuole un posto in cui disporre gli stream nel tempo, e un posto in cui ascoltare un parametro alla volta prima di metterlo nel brano. Nel lavoro che questa tesi raccoglie ogni strumento ha un repository suo, e i repository sono sette. PythonGranularEngine è il motore. PGE-ui è l'editor grafico in cui *mare-nostrum* è stato scritto. PGE-ls e gl-ls sono due *language server*, programmi che controllano un file mentre lo si scrive: il primo lo YAML del motore, il secondo gli `study.yml`, cioè gli studi. granulation-studies contiene gli studi e il diario d'ascolto, *mare-nostrum* il brano e il suo laboratorio, cim2026-granular-engine-paper il paper [@DeMattia2026Cim] con i suoi esempi. Il capitolo 11 racconta come studi, editor e brano si sono passati il lavoro. Questa parte racconta come restano d'accordo quando uno cambia.
+Ogni strumento ha un repository suo, e i repository sono sette. PythonGranularEngine è il motore. granulation-studies contiene gli studi, il programma che li trasforma in YAML per il motore e il diario d'ascolto. PGE-ui è l'editor grafico in cui *mare-nostrum* è stato scritto. PGE-ls e gl-ls sono due *language server*, programmi che controllano un file mentre lo si scrive: il primo lo YAML del motore, il secondo gli studi. *mare-nostrum* contiene il brano, con una copia del programma degli studi, e cim2026-granular-engine-paper il paper [@DeMattia2026Cim] con i suoi esempi.
 
-I legami sono di quattro tipi. Il brano, gli studi e il paper includono il motore come sottomodulo di git, cioè fermo a un commit: il brano a `1188dbc`, del 13 ottobre, gli studi ad `ace4ce8` dal 25 dicembre, il paper alla 9.1.0 (`38459d1`). PGE-ui e PGE-ls lo leggono dal vivo; alcune parti le ricopiano, e un test confronta le copie con l'originale. gl-ls invece non importa niente: gira dentro l'editor di testo e non deve eseguire il codice del progetto aperto. Tiene perciò una copia scritta a mano di ciò che sanno il motore e granulation-studies, con i nomi delle chiavi, i limiti dei parametri e la grammatica delle espressioni. Il quarto legame non passa dal motore. *mare-nostrum* è nato il 4 settembre come copia di granulation-studies, senza la sua storia, e per git i due repository non hanno niente in comune: una correzione fatta in uno non passa all'altro con un merge. Passa come issue, e sono le sedici «Da mare-nostrum» di cui parla il capitolo 11.
+Il codice del motore sta in un solo pacchetto Python, `pge`. Al commit `ace4ce8` conta 205 classi in 107 file, circa 30 200 righe, distribuite così:
 
-Un repository solo farebbe a meno di quasi tutti questi legami. La divisione però è una scelta di disegno, la stessa del capitolo 3. Lì il grano non conosce i renderer. Qui il motore non dipende da chi lo usa: nel suo codice non c'è un import che venga dall'editor, dai language server o dagli studi, e le librerie Python che gli servono sono quattro. PGE-ui lo lancia come un programma a parte, gli studi e il brano lo importano come libreria. L'interfaccia grafica si può quindi riscrivere, o non usare affatto, senza toccare la sintesi, e chi lavora agli studi non ha bisogno dell'editor. Anche gli strumenti sono diversi. L'editor gira nel browser ed è scritto soprattutto in JavaScript, il motore in Python. I due language server vogliono versioni incompatibili della stessa libreria (`pygls` 1.3.1 PGE-ls, dalla 2.0 in su gl-ls) e non starebbero nello stesso ambiente Python.
+| Pacchetti di `pge` | Che cosa contengono | File | Classi | Righe |
+|----------------------------|--------------------------------------------|-----:|-------:|-------:|
+| `rendering` | i tre renderer, la cache, la MAP | 33 | 38 | 8 821 |
+| `parameters`, `controllers`, `strategies` | i parametri, i loro limiti, la griglia dei grani, le voci | 33 | 73 | 8 506 |
+| `envelopes`, `maps`, `expressions` | inviluppi, mappe caotiche, espressioni | 14 | 30 | 5 012 |
+| `core`, `engine` | il grano, lo stream, la lettura del file | 10 | 9 | 2 954 |
+| `shared` | seme, distribuzioni, errori, costanti | 9 | 48 | 2 661 |
+| `export` | Reaper, Sonic Visualiser, JSON | 5 | 3 | 699 |
+| moduli alla radice | riga di comando e uso come libreria | 3 | 4 | 1 577 |
 
-Per separare i compiti basterebbero cartelle diverse dentro un repository solo. Con repository diversi ciascuno ha anche i suoi tempi. In una cartella comune il motore sarebbe uno per tutti, e ogni sua modifica arriverebbe subito agli studi, al paper e al brano, che può cambiare suono senza che nessuno ne abbia toccato il file. Con il motore fermo a un commit il brano si rende sempre allo stesso modo, finché non si decide di spostarlo, e il paper continua a rigenerare i suoi esempi. Il prezzo è l'accordo fra i pezzi: nessun commit li aggiorna tutti insieme, e bisogna accorgersi che uno è cambiato.
+Il pacchetto `rendering` da solo è il 29% delle righe, perché traduce la stessa lista di grani per tre programmi di sintesi e la disegna. Le due righe seguenti della tabella, cioè tutto ciò che decide i valori di un grano, sono il 45%. Le librerie esterne che il motore richiede sono quattro.
 
-## Il language server PGE-ls
+Un repository solo sarebbe più semplice da aggiornare. La divisione è la stessa scelta del capitolo 3, dove il grano non conosce i renderer: qui il motore non conosce chi lo usa. Nel suo codice non c'è un import che venga dall'editor, dai language server o dagli studi. PGE-ui lo lancia come un programma a parte, gli studi e il brano lo importano come libreria. L'interfaccia grafica si può riscrivere, o non usare affatto, senza toccare la sintesi, e chi lavora agli studi non ha bisogno dell'editor. Anche le tecniche sono diverse: l'editor gira nel browser ed è scritto soprattutto in JavaScript, e i due language server vogliono versioni incompatibili della stessa libreria (`pygls` 1.3.1 PGE-ls, dalla 2.0 in su gl-ls).
 
-Un linguaggio dichiarativo si scrive meglio con un editor che lo capisce. PGE-ls segue il Language Server Protocol [@microsoft2016lsp]: si attiva sui file `PGE_*.yaml`, e l'editor lo interroga per avere completamenti, descrizioni al passaggio del cursore, diagnosi degli errori, modelli per gli inviluppi e la navigazione verso i file audio citati. Ha client per VSCode, Neovim e Pulsar. Al commit `bf30624` conta 188 commit e circa 15 900 righe di Python.
+Separare i repository permette poi di tenerli a tempi diversi. Il brano, gli studi e il paper includono il motore come sottomodulo di git, cioè fermo a un commit: il brano a `1188dbc`, gli studi ad `ace4ce8`, il paper a `38459d1`. In una cartella comune ogni modifica al motore arriverebbe subito a tutti, e il brano potrebbe cambiare suono senza che nessuno ne abbia toccato il file. Con il motore fermo il brano si rende sempre allo stesso modo, finché non si decide di spostarlo.
 
-Il documento passa da un analizzatore YAML *tollerante*, che non solleva mai eccezioni, perché un testo in scrittura è quasi sempre incompleto. Ciò che il server sa dello schema (che parametri esistono, in che intervallo, quali si escludono a vicenda) viene da un unico ponte verso il motore. In sviluppo il ponte importa lo schema dal motore vivo. Nell'estensione distribuita, che non può contare sul motore, legge una copia congelata in un file JSON.
+## Scrivere uno studio
 
-Dato questo documento:
+Lo YAML del motore descrive un suono già deciso: questo campione, questi inviluppi, questa durata. Chi compone con i grani parte spesso da una domanda, per esempio come cambia un frammento quando il grano passa da un millisecondo a mezzo secondo. Per rispondere con lo YAML del motore bisognerebbe scrivere a mano un inviluppo a gradini con tutti i valori da provare, calcolarne i tempi e rifare i conti a ogni ripensamento. granulation-studies aggiunge per questo un linguaggio sopra quello del motore. In un file `study.yml` si dichiara che cosa sta fermo e che cosa si muove, e un programma ne ricava i documenti che il motore rende. L'obiettivo dichiarato nella documentazione del repository è una ricerca compositiva «riproducibile e ispezionabile», in cui ogni passaggio legge e scrive file di testo.
+
+`stream2` legge `001-41_5-5_5.wav`, cinque secondi e mezzo di pianto. Lo studio `001-41-duration-pitch` lavora su quel frammento. È riportato qui in due parti, senza i commenti e senza quattro righe che non servono a seguirlo. La prima dice che cosa resta fermo:
+
+```yaml
+study_id: 001-41-duration-pitch
+seed: 1441
+base:
+  onset: 0
+  duration: 1000
+  sample: 001-41_5-5_5.wav
+  time_mode: normalized
+  fill_factor: 2
+  grain:
+    envelope: hanning
+  pointer:
+    start: 0
+    speed_ratio: 0.1
+    loop_unit: normalized
+    offset_range: 0.01
+    loop_start: 0
+    loop_end: 0.363636363636
+  pan: 0
+  volume: 12
+```
+
+Il blocco `base` è uno stream del motore, con le chiavi del capitolo 4. Il campione, la finestra e la velocità del puntatore sono quelli di `stream2`. Altri valori sono dello studio. Il fattore di riempimento è 2 e non 4, il volume è più alto perché il frammento è registrato piano, le bande casuali sulla durata, sull'altezza e sul pan sono tolte, e il verso di lettura, che nel brano alterna avanti e indietro, qui è sempre in avanti. Il puntatore gira in un loop di due secondi, che alla velocità di 0,1 si percorre in venti, quanto dura un gradino. La `duration` di 1 000 secondi è provvisoria, e il programma la sostituisce con quella vera.
+
+La seconda parte dice che cosa si muove, e come:
+
+```yaml
+sweep:
+  mode: envelope
+  transition: 20
+  orderings:
+    - [grain.duration, pitch.ratio]
+    - [pitch.ratio, grain.duration]
+axes:
+  interpolation: step
+  grain.duration:
+    values: [0.000020833333333333333, 0.00004, 0.00008,
+             0.00016, 0.00025, 0.00035, 0.0004, 0.00045,
+             0.0005, 0.0006, 0.0007, 0.0008, 0.0009,
+             0.001, 0.0014, 0.002, 0.004, 0.008, 0.016,
+             0.032, 0.064, 0.128, 0.256, 0.512]
+  pitch.ratio:
+    baseline: 0.2
+    values: [0.2, 0.299, 0.447, 0.669, 0.75, 0.9, 1.0]
+```
+
+`axes` elenca i parametri sotto osservazione e i valori da provare. Del tempo non dice niente. Le durate sono ventiquattro, da un campione (circa 21 microsecondi a 48 kHz) a mezzo secondo. Raddoppiano a ogni passo, tranne quelle la cui inversa cade fra 500 e 5 000 Hz (da 0,2 a 2 millisecondi): lì i passi si infittiscono, perché l'orecchio discrimina meglio le altezze e, avverte il commento nel file, «un salto di ottava si sente come un buco». I rapporti di altezza sono sette, da 0,2 a 1.
+
+Come percorrere quei valori lo decide `sweep`. Con `mode: envelope` tutte le combinazioni stanno una dopo l'altra nello stesso file audio, e ciascuna dura i venti secondi di `transition`. Ventiquattro durate per sette rapporti fanno 168 gradini, cinquantasei minuti di ascolto. `orderings` chiede di percorrerli in due modi, e da qui vengono due documenti per il motore (@fig:studio). Nel primo la durata cambia piano e a ogni durata scorrono tutti i rapporti; nel secondo è il contrario. I valori sono gli stessi e cambia che cosa si trova accanto a che cosa. Nel primo si confrontano sette altezze della stessa grana, nel secondo ventiquattro grane alla stessa altezza.
+
+![Ciò che il programma genera dallo studio `001-41-duration-pitch`: due documenti, uno per ordinamento, a sinistra e a destra. Ogni curva è un inviluppo a gradini di 168 punti, letto dallo YAML generato. La durata del grano è in scala logaritmica.](docs/images/studio_sweep.pdf){#fig:studio width=100%}
+
+Ciascuno dei due documenti occupa più di cento righe, quasi tutte coppie di numeri. L'inizio dell'inviluppo del rapporto di altezza, nel primo, è questo:
+
+```yaml
+pitch:
+  ratio:
+    type: step
+    points: [[0.0, 0.2], [0.005952, 0.299], ...]
+```
+
+0,005952 è un gradino su 168, in tempo normalizzato. Se si aggiunge una durata alla lista nello studio, il programma ricalcola tutti i punti, che nessuno scrive né corregge a mano. Il documento generato resta però un normale file di PGE, che si apre, si legge e si rende anche senza granulation-studies.
+
+`sweep` ha un secondo modo, `discrete`, che scrive un file breve per ogni combinazione invece di uno lungo. Le altre chiavi del linguaggio rispondono a domande diverse. `stack` somma più stream in un documento solo e serve ad ascoltarli insieme. Le loro liste di valori non si combinano, e ognuna diventa un inviluppo del proprio stream. `versions` ripete quella somma più volte, una per ogni combinazione di certe variabili, e mette le repliche in fila; il capitolo 11 ne mostra un uso del 14 luglio, per cercare un battimento. `percorso` colloca le repliche su un tempo scelto da chi scrive, e da una all'altra i valori cambiano insieme, secondo una legge. È il passaggio dall'analisi alla scrittura: `versions` muove una variabile e tiene ferme le altre per osservarla, `percorso` le muove tutte per disegnare un andamento.
+
+Un asse in più moltiplica la durata del file, e due valori da confrontare possono finire a mezz'ora di distanza. `for_each` mette l'asse fuori dal file: un rendering intero per ogni valore. La documentazione dà un criterio per scegliere. Un asse è interno «se il confronto sta nella giustapposizione», esterno «se sta nel riascolto», cioè se bisogna risentire la stessa cosa da capo. Lo studio `001-41`, sullo stesso frammento, usa le due forme. All'interno ha una griglia di 120 combinazioni di durata e fattore di riempimento, in file da otto secondi, e all'esterno sette parametri, dalla finestra alla velocità del puntatore. Le combinazioni esterne sono 453 600, e renderle tutte, dice il commento nel file, «non e' il modo di usarlo»: lo studio dichiara lo spazio, e una variabile della riga di comando (`COMBO`) ne sceglie la fetta da ascoltare.
+
+## Il laboratorio del singolo stream
+
+Uno studio raccoglie i valori che vale la pena sentire. Per metterli insieme in uno stream c'è il laboratorio, una pagina web che il programma degli studi genera e serve dal computer di chi lavora. La pagina tiene aperto un solo stream, in un file YAML del motore: nel repository del brano `stream2` è `configs/streams/stream2.yml`, lo stesso file che il brano importa.
+
+La colonna dei comandi (@fig:lab-comandi) ha in alto ciò che non cambia nel tempo, come il campione e la durata, e sotto i parametri che possono cambiare. Accanto a `grain.duration` e a `pitch.ratio` c'è un menu. Contiene i valori degli assi dello studio con cui la pagina è stata aperta, qui `001-41-duration-pitch`: le ventiquattro durate e i sette rapporti si riprendono con un clic, e nel campo accanto si può scrivere un valore che nello studio non c'è. La riga in basso è il tempo dello stream, da 0 a 1. I cerchi sono i breakpoint dei due inviluppi, e cliccandone uno si leggono e si modificano i valori in quel punto.
+
+![`stream2` nel laboratorio: i comandi. In rosso il breakpoint selezionato, al tempo 0; sotto, gli inviluppi della durata del grano e del rapporto di altezza come sono scritti nel file.](docs/images/laboratorio_comandi.png){#fig:lab-comandi width=78%}
+
+Con «rendi e ascolta» il laboratorio passa il documento al motore e ne mostra il risultato (@fig:lab-viste). Il sonogramma è quello dell'audio reso, e i numeri in alto sono i breakpoint. Sotto ci sono gli inviluppi, ciascuno sulla propria escursione. La densità nel file non è scritta. `stream2` dichiara un fattore di riempimento 4, e il motore la ricava dalla durata (capitolo 5), da 4 000 grani al secondo quando il grano dura un millisecondo a 444 quando ne dura nove.
+
+![`stream2` reso dal laboratorio. Dall'alto: il sonogramma, gli inviluppi con la loro legenda, i grani. La figura accosta tre viste della pagina, che ne ha altre.](docs/images/laboratorio_viste.png){#fig:lab-viste width=74%}
+
+Nella vista dei grani l'ordinata è la posizione di lettura nel campione, come nella MAP del capitolo 9, e il colore è l'altezza. Le diagonali sono il puntatore che avanza a un decimo della velocità: in 178 secondi attraversa il frammento tre volte e un quarto. Per questo nel sonogramma le stesse bande verticali tornano tre volte. Sono i punti più forti del pianto, attraversati dieci volte più lentamente che nella registrazione. Il colore cambia al quarto breakpoint, dove il rapporto di altezza passa da 0,2 a 0,4, cioè sale di un'ottava. I grani sono 304 042 e la pagina ne disegna uno ogni otto.
+
+## PGE-ui: il brano sulla timeline
+
+Il laboratorio non sa quando comincia lo stream né che cosa suona insieme a lui. Questo si decide in PGE-ui, che apre il master di *mare-nostrum* e ne mostra gli stream come clip su una timeline (@fig:ui-timeline). Una clip si sposta trascinandola, e il suo punto d'inizio è l'`onset` scritto nel master. Dentro la clip si vede la forma d'onda dello stem, il file audio di quel solo stream. Nella figura si riconoscono i due gruppi di stream di cui parla il capitolo 11, che si separano dopo quattro minuti e mezzo. `stream2` è la prima riga, e dura quasi tre minuti.
+
+![*mare-nostrum* in PGE-ui, dall'inizio alla fine. Ogni riga è una traccia. In otto casi il nome della traccia, a sinistra, è diverso da quello dello stream che contiene, scritto sulla clip: la traccia `stream14`, per esempio, contiene `stream23`.](docs/images/pge-ui_timeline.png){#fig:ui-timeline width=100%}
+
+Le due parti dell'editor sono una pagina nel browser e un piccolo server sullo stesso computer, che legge e scrive i file e lancia il motore. Il pulsante «Render» lo avvia con la cache per stream del capitolo 8: la prima volta si rendono tutti e sedici gli stem, in seguito soltanto quelli degli stream modificati. L'editor ricorda con quali parametri ogni stem è stato reso e segnala gli stem invecchiati. Nella figura sono tutti aggiornati, come dice la riga in basso («16 stems · all fresh»).
+
+Selezionando una clip si apre il pannello dei suoi inviluppi (@fig:ui-inviluppi). La curva della durata del grano di `stream2` ha gli stessi quattro punti che nel laboratorio si leggevano come testo: 1 millisecondo all'inizio, 1,9 dopo un sesto dello stream, di nuovo 1 poco oltre un terzo, 9 quasi alla fine. Qui i punti si trascinano, se ne aggiungono altri, e un tratto si può ripetere in loop. Il menu a sinistra passa agli altri inviluppi, il verso di lettura e il rapporto di altezza.
+
+![`stream2` selezionato in PGE-ui, con l'inviluppo della durata del grano in secondi. Le ascisse vanno da 0 a 1, come nel laboratorio.](docs/images/pge-ui_inviluppi.png){#fig:ui-inviluppi width=100%}
+
+Il formato del file è ciò che tiene insieme i due programmi. Il laboratorio e PGE-ui non si parlano: leggono e scrivono lo stesso `stream2.yml`, che il motore sa rendere da solo. Uno stream cominciato in uno si può continuare nell'altro, oppure in un editor di testo. Se nel file c'è una chiave che PGE-ui non conosce, l'editor non la mostra ma la riscrive com'era quando salva: una funzione nuova del motore si può usare prima che l'interfaccia la preveda.
+
+## I language server
+
+Molto YAML si scrive comunque a mano. I due language server seguono il Language Server Protocol [@microsoft2016lsp], lo standard con cui un editor di testo interroga un programma esterno mentre si scrive, e funzionano in VSCode, Neovim e Pulsar. Propongono le chiavi, ne danno la descrizione e segnalano gli errori senza aspettare il rendering. PGE-ls lo fa per lo YAML del motore. Dato questo documento:
 
 ```yaml
 streams:
@@ -2307,7 +2370,7 @@ streams:
       semitones: 80
 ```
 
-il server segnala tre problemi, qui abbreviati e con a capo aggiunti (motore ad `ace4ce8`):
+il server segnala tre problemi, qui abbreviati e con a capo aggiunti:
 
 ```
 6  Warning  Exclusive group 'density_mode': 'fill_factor' ha
@@ -2317,75 +2380,26 @@ il server segnala tre problemi, qui abbreviati e con a capo aggiunti (motore ad 
 10 Error    'pitch.semitones': valore 80.0 fuori range [-36, 36].
 ```
 
-Le prime due segnalazioni dicono la stessa cosa dai due lati: `density` e `fill_factor` specificano la stessa grandezza (capitolo 5), e quando ci sono entrambi il motore usa il secondo. È una scelta sospetta, non un errore, e il server avverte. Il valore fuori dall'intervallo è invece un errore: il motore lo rifiuterebbe.
+I primi due dicono la stessa cosa dai due lati: `density` e `fill_factor` fissano la stessa grandezza (capitolo 5), e quando ci sono entrambi il motore usa il secondo. È una scelta sospetta, e il server avverte. Il terzo è un errore, perché il motore rifiuterebbe il valore.
 
-## Come ci si accorge di un cambiamento
-
-Quando il motore cambia, la notizia non arriva a tutti nello stesso modo.
-
-| Chi | Come dipende dal motore | Se il motore cambia |
-|---|---|---|
-| *mare-nostrum*, granulation-studies, paper | sottomodulo fermo a un commit | niente, finché non si sposta il commit |
-| PGE-ui | lo legge, e i test di parità lo interrogano | la CI diventa rossa, se è cambiato qualcosa che i test confrontano |
-| PGE-ls | come PGE-ui, con una copia di riserva | come PGE-ui |
-| gl-ls | copia a mano | niente: il confronto esiste, ma la sua CI lo salta |
-| questa tesi | script eseguiti su un commit dichiarato | gli script si fermano, quando li si lancia sul motore nuovo |
-
-Con il sottomodulo si sceglie di non accorgersene. Fra il motore del brano e quello che questa tesi descrive c'è un mese di lavoro, e il brano si rende ancora con il suo. L'aggiornamento è a sua volta un commit, fatto quando lo si decide e con la suite del repository a dire che cosa si rompe. Il paper non ha una suite: lì vale la regola già vista, che chiede ogni volta se aggiornare.
-
-PGE-ui riscrive in JavaScript alcune regole del motore, per mostrare un limite o disegnare una curva mentre si lavora. Queste copie avevano già i loro test, che però le confrontavano con sé stesse, e il documento dei test di parità ricorda che cosa faceva un errore: «Produceva un'anteprima plausibile e sbagliata». Ora un processo Python importa dal motore vero e risponde alle domande dei test. La CI di PGE-ui scarica il ramo principale del motore, quindi una modifica fatta là può rendere rossa una pull request dell'editor che non c'entra niente.
-
-Anche PGE-ls ha un test di *parità*. Nel suo commento sono elencati tre scarti che avrebbe trovato: tre strategie di pan rinominate nel motore e non nel server, il limite minimo del rapporto di altezza passato da 0,125 a 0,001, un alias di finestra (`triangle`) che il server non conosceva. Erano errori silenziosi: il server avrebbe segnalato YAML validi, o taciuto su YAML sbagliati. Fino a novembre poteva tacere anche il test. Se una costante del motore cambiava nome, il ponte ripiegava sulla propria copia senza dirlo, e il test si saltava come davanti a un motore più vecchio. Le correzioni sono due. Dal 10 novembre il motore ha un registro di ciò che PGE-ls legge, gemello di quello descritto per PGE-ui, e una rinomina fallisce già nel motore. Dal 13 novembre PGE-ls dichiara ogni ripiego, e nella sua CI un nome che manca è un errore.
-
-gl-ls ha soltanto la copia. I test che la confrontano con i sorgenti veri girano solo quando li trovano: il confronto dei limiti vuole che gli si indichi dov'è granulation-studies, e la CI non scarica né gli studi né il motore. Senza, al commit `202d5b4`, 936 test passano e 71 si saltano, e l'esito è verde.
-
-Anche questa tesi legge il motore. I numeri dei capitoli sono controllati da script, e quando la descrizione è passata ad `ace4ce8` due script su otto si sono fermati, ciascuno su un'affermazione che non era più vera.
-
-Tutti questi controlli confrontano cose che qualcuno ha già elencato, e di una chiave nata ieri non sanno niente. Per le chiavi nuove c'è una regola scritta, in un file che Claude legge quando lavora al motore (`.claude/rules/cross-repo-impact.md`): per ogni modifica che si vede da fuori si valuta l'effetto su PGE-ls, PGE-ui e gl-ls, uno per uno, e dove c'è si apre una issue in quel repository. granulation-studies ha una regola uguale per gl-ls. I due casi che seguono mostrano gli uni e l'altra al lavoro.
-
-## Una funzione nuova: le mappe caotiche
-
-Il 10 novembre 2026, alle 21:23, la prima parte delle mappe caotiche (capitolo 7) è pronta sul suo ramo. La pull request non è ancora aperta. In quarantanove secondi compaiono tre issue, una in PGE-ls, una in PGE-ui, una in gl-ls. La pull request del motore arriva due minuti dopo.
-
-Le tre issue sono diverse, perché ciascuna misura che cosa fa quel repository davanti allo stesso YAML. gl-ls ha un vocabolario chiuso, e una chiave che non conosce è un refuso. Uno studio con una mappa logistica sull'attesa e sulla durata riceve quattro avvisi, su `maps`, `m1`, `r` e `iot`, benché lo YAML sia giusto. PGE-ui non perde niente. Apre il file, lo salva, e la mappa è ancora lì. I suoi gesti però trattano l'espressione come un numero: se si passa la durata del grano da secondi a millisecondi l'unità cambia e il testo resta, e lo stesso testo vale mille volte meno. PGE-ls tace. Davanti a una mappa di tipo `lorenz`, che non esiste, non dice niente, mentre il motore si ferma con un errore.
-
-I test di parità di PGE-ui e PGE-ls sono verdi, e a ragione: niente di ciò che confrontano è cambiato. I rossi arrivano con la seconda parte del lavoro, e sono due. In PGE-ui un test pretende che ogni limite di un parametro abbia sei campi. Sul ramo il motore ne aveva aggiunto un settimo, e il test falliva su tutti e 22 i parametri: una volta unito, avrebbe reso rossa ogni pull request dell'editor. Il campo è stato tolto dal motore prima ancora di proporre la modifica. L'altro rosso è una virgola. Il motore riconosce con un'espressione regolare le formule da calcolare al caricamento, e la virgola serve ad accettare `(max(3, 7))`. PGE-ls ha una copia di quell'espressione regolare, e un test la confronta carattere per carattere. La seconda parte entra nel motore il 12 novembre alle 16:11; alle 17:15 la virgola è anche in PGE-ls.
-
-Di tutto il resto si occupano le issue. Il 13 novembre gl-ls conosce le mappe alle 9:22, PGE-ui alle 14:29. Per PGE-ls c'è una pull request (la 80) aperta il 12 novembre, e il 25 dicembre è ancora aperta: sul suo ramo `lorenz` è un errore, sul ramo principale il server continua a tacere. Il brano ne è rimasto fuori, perché il motore che ha fissato è del 13 ottobre e non ha le mappe. Gli studi sono passati ad `ace4ce8` il 25 dicembre, per le tre coppie da ascoltare di cui parla il capitolo 7.
-
-## Un limite tolto: la densità
-
-Il secondo caso comincia dal brano. `stream9` chiede un fattore di riempimento 4 con grani che all'inizio durano 0,4 millisecondi, cioè 10 000 grani al secondo. Il motore si fermava a 4 000. Tagliava il quoziente fra i due valori senza un errore né una riga di log, e a quel limite il fattore di riempimento reale è 1,6. Il 17 settembre 2026 il difetto diventa una issue del motore, la 272, che nasce da quello stream, nel progetto `prova` da cui viene il brano (capitolo 11). Il 21 il limite non c'è più. Nella misura della pull request i grani della prima voce di `stream9` passano da 461 003 a 764 199.
-
-La sera del 17 settembre le issue a valle sono di nuovo tre, in quaranta secondi, e descrivono tre difetti diversi. PGE-ui legge dal motore che il massimo manca e tiene il proprio, perché per altri parametri un massimo assente vuol dire questo: la manopola si fermerebbe a 4 000. PGE-ls legge la stessa cosa e ne conclude che i limiti non si conoscono, così smette di controllare anche il minimo, e `density: 0` passa. Tutti e due leggevano il valore giusto e gli davano un senso vecchio. Sono corretti entro la fine di settembre.
-
-Nel brano e negli studi non succede niente, finché il commit del sottomodulo resta fermo. Quando si sposta falliscono sei test, gli stessi in tutti e due, perché si aspettano 4 000. Succede al brano il 28 settembre e agli studi in ottobre, e il commit che sposta il motore corregge anche i test. Quello del brano avverte: «Il brano cambia suono».
-
-gl-ls ha il numero scritto a mano, e lì il 4 000 resta. Finché granulation-studies usava il motore vecchio i due erano d'accordo. Dal 21 ottobre, quando l'aggiornamento degli studi entra nel ramo principale, non lo sono più. Questo studio si rende, a 10 000 grani al secondo, e gl-ls (al commit `202d5b4`) lo segna come errore:
-
-```yaml
-study_id: prova
-base:
-  onset: 0
-  duration: 6
-  sample: corpus.wav
-  density: 10000
-axes:
-  volume:
-    baseline: -6
-    values: [-12, -6]
-stack: {}
-```
+gl-ls fa lo stesso per gli studi, dove un refuso può passare inosservato. Se nello studio della sezione precedente si scrive `transitions` invece di `transition`, il programma degli studi non protesta: ignora la chiave e usa la durata predefinita di cinque secondi. I cinquantasei minuti diventano quattordici, e il puntatore non fa più in tempo a percorrere il suo loop in un gradino. gl-ls lo dice subito:
 
 ```
-6  Error  density: 10000 fuori bounds [0.01, 4000] per 'density'.
+Warning  Chiave 'transitions' non prevista nel contesto 'sweep'.
+         Forse intendevi 'transition'?
 ```
 
-La stessa densità, scritta in uno stream del motore, per PGE-ls va bene; `density: 0` è di nuovo un errore, «fuori range ≥ 0.01».
+I due server sanno queste cose in modi diversi. PGE-ls legge nomi, limiti ed esclusioni dal codice del motore, o da una copia quando il motore non c'è. gl-ls gira dentro l'editor di testo e non deve eseguire il codice del progetto aperto, quindi tiene un elenco scritto a mano: quando il motore o il linguaggio degli studi cambiano, l'elenco va aggiornato.
 
-Intanto la CI di gl-ls è verde. Il test che se ne accorgerebbe c'è, e quando trova gli studi e il loro motore fallisce scrivendo `gl-ls (0.01, 4000), engine (0.01, None)`, ma nella CI si salta. Il 13 novembre una pull request che correggeva un altro limite ha notato la differenza e l'ha lasciata dov'era, perché non era il suo argomento. A ricordarla resta la issue 51 di gl-ls, scritta il 17 settembre. Si chiude il 26 dicembre, durante la revisione di questo capitolo: il massimo sparisce dalla copia, e lo studio qui sopra passa senza errori.
+## Come si verifica
 
-Negli studi e nel brano il 4 000 era scritto in un test, e nessuno ha potuto spostare il motore senza correggerlo. In gl-ls era scritto in una copia, e per più di tre mesi l'editor ha segnalato come errore di chi scrive un limite che il motore non aveva più. Nessun controllo lo diceva. Lo diceva una issue, come per le mappe caotiche che mancano ancora a PGE-ls. La regola arriva fin lì, e una issue può restare aperta a lungo: correggere è un altro lavoro.
+Lo sviluppo del motore è guidato dai test. Per una funzione nuova si scrive prima il test, lo si vede fallire, e poi si scrive il codice che lo fa passare. I file di test sono 195. I test veloci girano a ogni modifica su sei versioni di Python; quelli che attraversano l'intera catena, dal file YAML all'audio dei tre renderer, richiedono Csound e SuperCollider e si eseguono a parte. Alcuni sorvegliano il disegno descritto nel capitolo 3. Uno, per esempio, legge il codice di alcuni moduli e fallisce se vi trova la sintassi di Csound, che solo il renderer corrispondente deve conoscere. Un altro controlla che ogni file di test importi davvero il modulo di cui porta il nome, perché un test che collauda una copia resta verde anche quando l'originale cambia.
+
+La documentazione del motore segue la tassonomia Diátaxis [@procida2017diataxis], che distingue i testi secondo l'uso che se ne fa. Ci sono tre documenti di riferimento, dodici che spiegano un'idea e le sue ragioni, dodici procedure. Ciascuno dichiara i file di codice di cui parla e il commit a cui è stato verificato, e un controllo automatico fallisce se uno di quei file non esiste più. Questa tesi segue un criterio simile: i suoi numeri e i suoi listati sono controllati da script, nella cartella `esempi/` del suo repository.
+
+Editor, language server e motore conoscono gli stessi limiti e le stesse regole, e possono smettere di essere d'accordo. PGE-ui, per esempio, ricalcola in JavaScript alcune curve del motore, per disegnarle mentre si trascina un punto. I suoi test di parità fanno la stessa domanda alla copia e al motore vero e confrontano le risposte. PGE-ls ha un test dello stesso tipo per i nomi e i limiti dei parametri. Per il brano, gli studi e il paper il problema si presenta soltanto quando si sposta il sottomodulo, e a dire che cosa si rompe sono la suite del brano e quella degli studi. Il paper non ne ha una: i suoi esempi vanno rigenerati e riletti.
+
+I test controllano ciò che qualcuno ha pensato di chiedere, e altri difetti si trovano componendo. `stream9` chiede un fattore di riempimento 4 con grani che all'inizio durano 0,4 millisecondi, cioè 10 000 grani al secondo. Il motore si fermava a 4 000 senza dirlo, e a quel limite il fattore di riempimento reale era 1,6. Nel settembre 2026 il limite è stato tolto, e nella misura fatta allora i grani della prima voce dello stream sono passati da 461 003 a 764 199. Lo stesso file YAML produce da quel momento un altro suono, con il riempimento che vi è scritto. Nel brano la correzione è arrivata quando se ne è spostato il sottomodulo, e il messaggio di quel commit lo annota: «Il brano cambia suono».
 
 
 # Uso compositivo
@@ -2462,9 +2476,11 @@ L'esecuzione è pensata per otto altoparlanti disposti in un cerchio attorno al 
 
 ### Dal materiale al mare: uno studio sui parametri
 
-Il bersaglio è un percetto, la *connotazione della marea*, come lo chiama il diario di ascolto dell'autore, e non una configurazione. Per raggiungerlo l'autore ha scritto studi nuovi con il laboratorio di granulation-studies, che ora vive anche nel repository del brano. Uno studio (`study.yml`) dichiara uno stream di base, preso dal brano, e uno o più assi che si muovono mentre il resto sta fermo. Il motore rende un unico file audio in cui, nello studio principale, ogni valore dura venti secondi, così che si possa ascoltare un parametro alla volta.
+Il bersaglio è un percetto, la *connotazione della marea*, come lo chiama il diario di ascolto dell'autore, e non una configurazione. Per raggiungerlo l'autore ha scritto studi nuovi con il laboratorio di granulation-studies, che ora vive anche nel repository del brano. Come si scrive uno studio, e che cosa ne esce, è nel capitolo 10.
 
-Gli studi sono cinque, tutti sul frammento *001-41*, quello di `stream2`, il primo stream del master. Quattro incrociano due parametri: la durata del grano con il rapporto di altezza (lo studio principale), con il fattore di riempimento e con la velocità del puntatore, e la velocità del puntatore con il rapporto di altezza. Il quinto tiene come griglia la sola coppia durata e fattore di riempimento e mette gli altri parametri su selettori: si tiene ferma una cella e si gira una manopola sola. Nello studio principale la durata va da un campione (circa 21 microsecondi a 48 kHz) a mezzo secondo, in ventiquattro valori. I passi raddoppiano, tranne per le durate la cui inversa cade fra 500 e 5 000 Hz (da 0,2 a 2 millisecondi): lì si infittiscono, perché l'orecchio discrimina meglio le altezze e un salto d'ottava si sente come un buco. Il rapporto di altezza va da 0,2 a 1 in sette valori, per lo più a passi geometrici, perché l'altezza è una grandezza esponenziale e passi uguali all'orecchio sono passi uguali di rapporto.
+Gli studi sono cinque, tutti sul frammento *001-41*, quello di `stream2`, il primo stream del master. Quattro incrociano due parametri: la durata del grano con il rapporto di altezza (lo studio principale, quello che il capitolo 10 mostra per intero), con il fattore di riempimento e con la velocità del puntatore, e la velocità del puntatore con il rapporto di altezza. Il quinto tiene come griglia la sola coppia durata e fattore di riempimento e mette gli altri parametri su selettori: si tiene ferma una cella e si gira una manopola sola.
+
+`stream2` si può seguire dallo studio al brano. Quando lo studio principale nasce, il 4 settembre, lo stream esiste già: è nel progetto `prova` del 21 agosto, con la curva della durata del grano che ha ancora oggi. Lo studio ne riprende il frammento e mette sugli assi la durata del grano e il rapporto di altezza. Il diario di quel giorno dice a che scopo: capire «quale insieme di parametri renda meglio la connotazione della marea che sto cercando». Il 22 ottobre lo stream si allunga di cinque secondi, a 178,5, e la durata del grano conserva gli stessi valori agli stessi secondi. È lo stream che nel capitolo 10 si vede nel laboratorio e sulla timeline.
 
 Il lessico è quello di granulation-studies, dove è nato fra il 1° e il 5 luglio. Anche il vocabolario del repository del brano chiama la densità «l'unica altezza del sistema», benché due di questi studi abbiano come asse proprio il rapporto di altezza. Il fattore di riempimento attraversa la *cresta* nei due studi che lo hanno come asse, dove va da 0,5 a 8 in uno e a 2 nell'altro. Una *zona d'ombra* è ancora un tratto in cui si può muovere molto un valore senza che l'orecchio senta una differenza. Il diario di ascolto del brano ha, finora, soltanto la prima sessione (4 settembre 2026), che apre la scala sul frammento 001-41: la tabella delle regioni e delle soglie è ancora vuota, e regioni, soglie e zone d'ombra del frammento principale vanno ancora scritte a partire dall'ascolto.
 
@@ -2706,7 +2722,7 @@ Per *mare-nostrum* ciò che conta è che i pan del brano coprono già 360 gradi 
 
 ## Che cosa ho fatto
 
-Ho descritto Python Granular Engine nella versione 9.1.0 [@DeMattia2026Pge]. Il problema è quello classico della sintesi granulare: una popolazione di migliaia di grani al secondo non si specifica grano per grano, e chi compone ha bisogno di descriverne il comportamento collettivo senza perdere la possibilità di risalire dall'esito ai parametri che lo hanno prodotto (capitolo 2). La risposta di PGE ha tre parti. La prima è un linguaggio dichiarativo in YAML, in cui ogni parametro è un valore centrale che varia nel tempo e una banda di variazione, la maschera di tendenza di Truax in forma testuale (capitolo 4). La seconda è la lista dei grani, una rappresentazione intermedia che fissa che cosa suonare senza dire come lo scrive un programma di sintesi (capitoli 3 e 5), e che il motore moltiplica in voci parallele (capitolo 6). La terza è l'insieme dei suoi consumatori: tre renderer, Csound, NumPy e SuperCollider, che la trasformano in audio (capitolo 8), la MAP, che la trasforma in un'immagine, e tre esportazioni, verso Reaper, Sonic Visualiser e JSON (capitolo 9). Lo strumento è sviluppato con test, documentazione verificata da controlli automatici e versionamento (capitolo 10).
+Ho descritto Python Granular Engine nella versione 9.1.0 [@DeMattia2026Pge]. Il problema è quello classico della sintesi granulare: una popolazione di migliaia di grani al secondo non si specifica grano per grano, e chi compone ha bisogno di descriverne il comportamento collettivo senza perdere la possibilità di risalire dall'esito ai parametri che lo hanno prodotto (capitolo 2). La risposta di PGE ha tre parti. La prima è un linguaggio dichiarativo in YAML, in cui ogni parametro è un valore centrale che varia nel tempo e una banda di variazione, la maschera di tendenza di Truax in forma testuale (capitolo 4). La seconda è la lista dei grani, una rappresentazione intermedia che fissa che cosa suonare senza dire come lo scrive un programma di sintesi (capitoli 3 e 5), e che il motore moltiplica in voci parallele (capitolo 6). La terza è l'insieme dei suoi consumatori: tre renderer, Csound, NumPy e SuperCollider, che la trasformano in audio (capitolo 8), la MAP, che la trasforma in un'immagine, e tre esportazioni, verso Reaper, Sonic Visualiser e JSON (capitolo 9). Lo strumento è sviluppato con test e con una documentazione verificata da controlli automatici (capitolo 10).
 
 Il disegno regge su due scelte che ritrovo in ogni capitolo. La prima è la separazione fra generazione e rendering, e quindi fra il compositore e il programma di sintesi: aggiungere un renderer, una finestra o una strategia non richiede di toccare il nucleo, e l'esistenza di tre renderer indipendenti rende il rendering falsificabile. La seconda è la riproducibilità: la specifica con il seme dichiarato è il documento che si conserva, e l'audio si rigenera da essa. Il tempo differito, che è la ragione per cui ho scritto lo strumento, ha consentito densità e numeri di voci che il tempo reale non offre.
 
