@@ -41,7 +41,6 @@ Non scriverne nella tesi come se fossero cose finite.
 - [ ] Il brano riascoltato con il seme 1441.
 - [ ] Mappa logistica contro le stesse attese rimescolate: che cosa si sente. Tre coppie, a `r` fermo; i file e l'ordine sono in granulation-studies, `studies/ascolto/2026-12-25.md`. Serve per D10 e per la sezione 7.7.
 - [ ] Capitolo 7, due domande nel testo: se le mappe caotiche hanno un legame con il repository del 28 gennaio 2025 su Di Scipio 1990 (sezione 7.1), e che cosa si sente nelle tre coppie (sezione 7.7, la stessa voce di questa lista). La risposta va nel punto segnato.
-- [ ] Capitolo 11, una domanda nel testo: se il rapporto di altezza di `stream2`, che il 22 ottobre passa da 0,2 a 0,4, viene dall'ascolto dello studio `001-41-duration-pitch`.
 - [ ] I TODO nel testo: `grep -rn 'TODO(giulio)' docs/sezioni`.
 
 ## In attesa
@@ -71,6 +70,7 @@ Non scriverne nella tesi come se fossero cose finite.
 
 ## Fatto
 
+- [x] 2 gennaio: il rapporto di altezza di `stream2`, che il 22 ottobre passa da 0,2 a 0,4. Giulio non sa da dove venga, e il capitolo 11 non ne parla.
 - [x] 2 gennaio: issue 25. Il capitolo 10 si chiama «Gli strumenti e il metodo» e segue `stream2` dallo studio al laboratorio a PGE-ui, con cinque figure rifatte da `esempi/strumenti/schermate.py`. Sono usciti i conteggi dei commit, le versioni, le regole delle pull request e il caso delle mappe caotiche. Nel capitolo 11 un passo su `stream2`; ritoccate le frasi che riassumono il capitolo 10 in introduzione, riassunto e conclusioni. Le voci più vecchie di questo elenco descrivono il capitolo com'era prima.
 - [x] 26 dicembre: capitolo 7, la citazione di Di Scipio 2002 è a p. 115 e non alle pp. 115-116. Tolti dal materiale di studio gli accostamenti alla *soundscape composition* (D11).
 - [x] 26 dicembre: materiale di studio, le sedici pagine interattive riscritte come lezioni: filo dichiarato, legenda per ogni grafico, titolo della sezione e comandi sempre in alto. Corretti anche alcuni errori nelle pagine e in cinque riassunti. Non tocca il testo della tesi.

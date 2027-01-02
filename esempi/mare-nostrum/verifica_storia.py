@@ -248,19 +248,17 @@ def stream2():
     agosto = next(s for s in yaml.safe_load(mostra(MN, "d477eb9", "mare-nostrum.yml"))["streams"]
                   if s["stream_id"] == "stream2")
     ottobre8, ottobre22, oggi = (master(c)[1]["stream2"] for c in ("584e387", "1979ce1", BRANO))
-    assert agosto["pitch"]["ratio"] == ottobre8["pitch"]["ratio"] == 0.2
-    assert ottobre22["pitch"]["ratio"] == oggi["pitch"]["ratio"]
-    assert oggi["pitch"]["ratio"] == {"type": "step", "points": [[0, 0.2], [0.792, 0.4], [1, 0.2]]}
     assert curva(agosto) == curva(ottobre8) == curva(ottobre22) == curva(oggi)
-    assert round(ottobre8["duration"], 1) == 173.5 and round(oggi["duration"], 1) == 178.5
+    assert round(ottobre8["duration"], 1) == 173.5
+    assert round(ottobre22["duration"], 1) == round(oggi["duration"], 1) == 178.5
     nato = git(MN, "log", "--diff-filter=A", "--format=%as", "114f3a2", "--", "studies/grana-001-41/study.yml")
     assert nato.strip() == "2026-09-04"
     studio = yaml.safe_load(mostra(MN, BRANO, "studies/001-41-duration-pitch/study.yml"))
     assert studio["base"]["sample"] == oggi["sample"]
-    assert 0.4 not in studio["axes"]["pitch.ratio"]["values"]
+    assert {"grain.duration", "pitch.ratio"} <= set(studio["axes"])
     frase = "quale insieme di parametri renda meglio la connotazione della marea che sto cercando"
     assert frase in CAPITOLO and frase in piano(mostra(MN, BRANO, "studies/ascolto/2026-09-04.md"))
-    ok("`stream2`: stessa curva della durata in secondi da agosto; il 22 ottobre 178,5 s e il rapporto a 0,4")
+    ok("`stream2`: stessa curva della durata in secondi da agosto, 178,5 s dal 22 ottobre; gli assi dello studio")
 
 
 if __name__ == "__main__":
