@@ -4,7 +4,7 @@ Il capitolo precedente ha collocato il linguaggio nell'architettura: è l'ingres
 
 Non è un manuale: la sintassi completa è nel riferimento del progetto (`docs/reference/yaml.md`). Gli esempi vengono dal paper presentato al XXV CIM [@DeMattia2026Cim] e si rieseguono dalla cartella `esempi/`; le affermazioni sul comportamento del motore sono controllate, una per una, dallo script `esempi/linguaggio/verifica_linguaggio.py`.
 
-La scelta di YAML ha tre ragioni e un costo. Le ragioni sono quelle del progetto. Un file di testo si versiona con *git* e può essere letto e discusso con un modello linguistico. Il motore, esposto come libreria, può essere pilotato da un livello compositivo più alto che generi YAML invece di scriverlo a mano, come fa il laboratorio del capitolo 11. E la specifica dichiara soltanto la generazione dei grani, separata dal rendering. Il costo è che la sintassi è permissiva: il motore ricava i tipi dal testo, e ciò che non riconosce lo lascia passare. Il capitolo lo dichiara dove si presenta.
+La scelta di YAML ha tre ragioni e un costo. Le ragioni sono quelle del progetto. Un file di testo si versiona con *git*, e due versioni si confrontano riga per riga. Il motore, esposto come libreria, può essere pilotato da un livello compositivo più alto che generi YAML invece di scriverlo a mano, come fa il laboratorio del capitolo 11. E la specifica dichiara soltanto la generazione dei grani, separata dal rendering. Il costo è che la sintassi è permissiva: il motore ricava i tipi dal testo, e ciò che non riconosce lo lascia passare. Il capitolo lo dichiara dove si presenta.
 
 ## Lo stream come unità compositiva
 
