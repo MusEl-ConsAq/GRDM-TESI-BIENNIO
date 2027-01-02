@@ -12,7 +12,8 @@ script li legge con `git show`, senza cambiare branch, e controlla con `assert`:
   2. le pagine senza ascolto, le fasce del 5 luglio, lo studio con `versions`;
   3. la storia del master: la prima versione, i salvataggi di ottobre, i nove stream
      in coda, il coro anticipato, `stream6` tagliato, gli stream scritti nel master;
-  4. che cosa del vincolo dei due parametri non e' passato nel brano.
+  4. che cosa del vincolo dei due parametri non e' passato nel brano;
+  5. `stream2` da agosto a oggi, e lo studio sul suo frammento.
 Vuole solo PyYAML: il motore non serve.
 """
 import re
@@ -240,7 +241,27 @@ def vincolo():
     ok("negli studi del brano il rapporto di altezza e' asse in due, il fattore di riempimento in due")
 
 
+def stream2():
+    def curva(s):
+        return [(round(t * s["duration"], 2), v) for t, v in s["grain"]["duration"]]
+
+    agosto = next(s for s in yaml.safe_load(mostra(MN, "d477eb9", "mare-nostrum.yml"))["streams"]
+                  if s["stream_id"] == "stream2")
+    ottobre8, ottobre22, oggi = (master(c)[1]["stream2"] for c in ("584e387", "1979ce1", BRANO))
+    assert curva(agosto) == curva(ottobre8) == curva(ottobre22) == curva(oggi)
+    assert round(ottobre8["duration"], 1) == 173.5
+    assert round(ottobre22["duration"], 1) == round(oggi["duration"], 1) == 178.5
+    nato = git(MN, "log", "--diff-filter=A", "--format=%as", "114f3a2", "--", "studies/grana-001-41/study.yml")
+    assert nato.strip() == "2026-09-04"
+    studio = yaml.safe_load(mostra(MN, BRANO, "studies/001-41-duration-pitch/study.yml"))
+    assert studio["base"]["sample"] == oggi["sample"]
+    assert {"grain.duration", "pitch.ratio"} <= set(studio["axes"])
+    frase = "quale insieme di parametri renda meglio la connotazione della marea che sto cercando"
+    assert frase in CAPITOLO and frase in piano(mostra(MN, BRANO, "studies/ascolto/2026-09-04.md"))
+    ok("`stream2`: stessa curva della durata in secondi da agosto, 178,5 s dal 22 ottobre; gli assi dello studio")
+
+
 if __name__ == "__main__":
-    for prova in (citazioni, pagine, zona_d_ombra, versions, prima_versione, ottobre, vincolo):
+    for prova in (citazioni, pagine, zona_d_ombra, versions, prima_versione, ottobre, vincolo, stream2):
         prova()
     print("\ntutte le verifiche passano")
